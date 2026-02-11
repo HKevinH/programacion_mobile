@@ -1,0 +1,63 @@
+import { Injectable } from '@angular/core';
+import { Observable, map, tap } from 'rxjs';
+import { ApiService } from '../../../../core/services/api.service';
+import { ApiResponse, AuthResponseDto, UserDto } from '../../application/dtos/auth.dto';
+import { AuthSession } from '../../domain/entities/auth-session.entity';
+import { User } from '../../domain/entities/user.entity';
+import { AuthRepository, LoginParams, RegisterParams } from '../../domain/repositories/auth.repository';
+import { AuthMapper } from '../mappers/auth.mapper';
+import { TokenService } from '../services/token.service';
+
+/**
+ * HttpAuthRepository — Infrastructure layer.
+ * Concrete implementation of AuthRepository using HTTP.
+ * This is the ONLY place where API calls for auth happen.
+ */
+@Injectable()
+export class HttpAuthRepository extends AuthRepository {
+
+    constructor(
+        private readonly api: ApiService,
+        private readonly tokenService: TokenService,
+    ) {
+        super();
+    }
+
+    register(params: RegisterParams): Observable<AuthSession> {
+        return this.api.post<ApiResponse<AuthResponseDto>>('/users/register', params).pipe(
+            map(res => AuthMapper.toDomainSession(res.data)),
+            tap(session => this.persistSession(session)),
+        );
+    }
+
+    login(params: LoginParams): Observable<AuthSession> {
+        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', params).pipe(
+            map(res => AuthMapper.toDomainSession(res.data)),
+            tap(session => this.persistSession(session)),
+        );
+    }
+
+    logout(): Observable<void> {
+        const refreshToken = this.tokenService.getRefreshToken();
+        return this.api.post<void>('/auth/logout', { refreshToken }).pipe(
+            tap(() => this.tokenService.clearTokens()),
+        );
+    }
+
+    getCurrentUser(): Observable<User> {
+        return this.api.get<ApiResponse<UserDto>>('/auth/me').pipe(
+            map(res => AuthMapper.toDomainUser(res.data)),
+        );
+    }
+
+    refreshToken(refreshToken: string): Observable<AuthSession> {
+        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/refresh', { refreshToken }).pipe(
+            map(res => AuthMapper.toDomainSession(res.data)),
+            tap(session => this.persistSession(session)),
+        );
+    }
+
+    private persistSession(session: AuthSession): void {
+        this.tokenService.setTokens(session.accessToken, session.refreshToken);
+    }
+}

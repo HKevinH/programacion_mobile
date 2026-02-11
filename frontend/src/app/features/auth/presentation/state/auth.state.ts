@@ -1,0 +1,145 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable, of, EMPTY } from 'rxjs';
+import { catchError, finalize, tap } from 'rxjs/operators';
+import { User } from '../../domain/entities/user.entity';
+import { AuthSession } from '../../domain/entities/auth-session.entity';
+import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
+import { LoginUserUseCase } from '../../application/use-cases/login-user.use-case';
+import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
+import { TokenService } from '../../infrastructure/services/token.service';
+
+/**
+ * AuthState — Presentation layer.
+ * Reactive state management for authentication.
+ * Components observes this, never calls use cases directly.
+ */
+export interface AuthStateModel {
+    readonly user: User | null;
+    readonly isAuthenticated: boolean;
+    readonly isLoading: boolean;
+    readonly error: string | null;
+}
+
+const initialState: AuthStateModel = {
+    user: null,
+    isAuthenticated: false,
+    isLoading: false,
+    error: null,
+};
+
+@Injectable()
+export class AuthState {
+    private readonly stateSubject = new BehaviorSubject<AuthStateModel>(initialState);
+    readonly state$ = this.stateSubject.asObservable();
+
+    // Selectors
+    readonly user$: Observable<User | null> = new Observable(subscriber => {
+        this.state$.subscribe(state => subscriber.next(state.user));
+    });
+
+    readonly isAuthenticated$: Observable<boolean> = new Observable(subscriber => {
+        this.state$.subscribe(state => subscriber.next(state.isAuthenticated));
+    });
+
+    readonly isLoading$: Observable<boolean> = new Observable(subscriber => {
+        this.state$.subscribe(state => subscriber.next(state.isLoading));
+    });
+
+    readonly error$: Observable<string | null> = new Observable(subscriber => {
+        this.state$.subscribe(state => subscriber.next(state.error));
+    });
+
+    constructor(
+        private readonly registerUseCase: RegisterUserUseCase,
+        private readonly loginUseCase: LoginUserUseCase,
+        private readonly logoutUseCase: LogoutUserUseCase,
+        private readonly tokenService: TokenService,
+    ) {
+        // Checkear sesión existente
+        this.checkExistingSession();
+    }
+
+    get snapshot(): AuthStateModel {
+        return this.stateSubject.value;
+    }
+
+    register(email: string, password: string, displayName: string, lastName: string, birthDate: string): Observable<AuthSession> {
+        this.patchState({ isLoading: true, error: null });
+        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate).pipe(
+            tap(session => this.onAuthSuccess(session)),
+            catchError(err => {
+                console.log(err);
+                this.patchState({ error: this.extractError(err), isLoading: false });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    login(email: string, password: string): Observable<AuthSession> {
+        this.patchState({ isLoading: true, error: null });
+        return this.loginUseCase.execute(email, password).pipe(
+            tap(session => this.onAuthSuccess(session)),
+            catchError(err => {
+                console.log(err);
+                this.patchState({ error: this.extractError(err), isLoading: false });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    logout(): Observable<void> {
+        this.patchState({ isLoading: true, error: null });
+        return this.logoutUseCase.execute().pipe(
+            tap(() => this.onLogout()),
+            catchError(() => {
+                // Even if API fails, clear local session
+                this.onLogout();
+                return EMPTY;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    clearError(): void {
+        this.patchState({ error: null });
+    }
+
+    private onAuthSuccess(session: AuthSession): void {
+        this.patchState({
+            user: session.user,
+            isAuthenticated: true,
+            error: null,
+        });
+    }
+
+    private onLogout(): void {
+        this.tokenService.clearTokens();
+        this.patchState({ ...initialState });
+    }
+
+    private checkExistingSession(): void {
+        if (this.tokenService.hasTokens()) {
+            const token = this.tokenService.getAccessToken();
+            if (token && !this.tokenService.isTokenExpired(token)) {
+                this.patchState({ isAuthenticated: true });
+            } else {
+                this.tokenService.clearTokens();
+            }
+        }
+    }
+
+    private patchState(patch: Partial<AuthStateModel>): void {
+        this.stateSubject.next({ ...this.stateSubject.value, ...patch });
+    }
+
+    private extractError(err: unknown): string {
+        if (err instanceof Error) return err.message;
+        if (typeof err === 'object' && err !== null && 'error' in err) {
+            const httpErr = err as { error?: { message?: string } };
+            return httpErr.error?.message ?? 'Error desconocido';
+        }
+        return 'Error desconocido';
+    }
+}

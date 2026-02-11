@@ -1,0 +1,66 @@
+<ion-content class="auth-content" [fullscreen]="true">
+  <div class="auth-container">
+
+    <!-- Logo / Header -->
+    <div class="auth-header">
+      <div class="auth-logo">
+        <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+      </div>
+      <h1 class="auth-title">Bienvenido</h1>
+      <p class="auth-subtitle">Inicia sesión para continuar</p>
+    </div>
+
+    <ion-card *ngIf="error$ | async as error" class="error-card" color="danger">
+      <ion-card-content class="error-content">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ error }}</span>
+      </ion-card-content>
+    </ion-card>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+
+      <div class="form-field">
+        <ion-item lines="none" class="custom-input"
+          [class.input-error]="emailControl?.touched && emailControl?.invalid">
+          <ion-icon name="mail-outline" slot="start" class="field-icon"></ion-icon>
+          <ion-input formControlName="email" type="email" placeholder="Correo electrónico" autocomplete="email"
+            inputmode="email">
+          </ion-input>
+        </ion-item>
+        <div class="field-errors" *ngIf="emailControl?.touched && emailControl?.invalid">
+          <span *ngIf="emailControl?.errors?.['required']">El correo es requerido</span>
+          <span *ngIf="emailControl?.errors?.['email']">Formato de correo inválido</span>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <ion-item lines="none" class="custom-input"
+          [class.input-error]="passwordControl?.touched && passwordControl?.invalid">
+          <ion-icon name="lock-closed-outline" slot="start" class="field-icon"></ion-icon>
+          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="Contraseña"
+            autocomplete="current-password">
+          </ion-input>
+          <ion-button fill="clear" slot="end" (click)="togglePassword()" class="toggle-pwd-btn" type="button">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+        <div class="field-errors" *ngIf="passwordControl?.touched && passwordControl?.invalid">
+          <span *ngIf="passwordControl?.errors?.['required']">La contraseña es requerida</span>
+        </div>
+      </div>
+
+      <ion-button expand="block" type="submit" class="btn-gradient submit-btn" [disabled]="(isLoading$ | async)">
+        <ion-spinner *ngIf="isLoading$ | async" name="crescent" slot="start"></ion-spinner>
+        <span *ngIf="!(isLoading$ | async)">Iniciar Sesión</span>
+        <span *ngIf="isLoading$ | async">Ingresando...</span>
+      </ion-button>
+    </form>
+
+    <div class="auth-footer">
+      <p>¿No tienes cuenta?
+        <a routerLink="/auth/register" class="auth-link">Regístrate aquí</a>
+      </p>
+    </div>
+
+  </div>
+</ion-content>

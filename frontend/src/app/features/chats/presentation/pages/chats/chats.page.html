@@ -1,0 +1,25 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar>
+        <ion-title>Chats</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="chats-content">
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-title size="large">Chats</ion-title>
+        </ion-toolbar>
+    </ion-header>
+
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+        </div>
+        <h2>Tus Chats</h2>
+        <p>Inicia una conversación con tus contactos</p>
+        <ion-button class="btn-gradient" shape="round">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Nuevo Chat
+        </ion-button>
+    </div>
+</ion-content>

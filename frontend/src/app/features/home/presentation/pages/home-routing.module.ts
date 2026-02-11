@@ -1,0 +1,36 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+
+import { MainTabsComponent } from '../../../../layouts/main-tabs/main-tabs.component';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: MainTabsComponent,
+    children: [
+      {
+        path: 'chats',
+        loadChildren: () => import('../../../chats/presentation/chats.module').then(m => m.ChatsModule)
+      },
+      {
+        path: 'groups',
+        loadChildren: () => import('../../../groups/presentation/groups.module').then(m => m.GroupsModule)
+      },
+      {
+        path: 'profile',
+        loadChildren: () => import('../../../profile/presentation/profile.module').then(m => m.ProfileModule)
+      },
+      {
+        path: '',
+        redirectTo: 'chats',
+        pathMatch: 'full'
+      }
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class HomePageRoutingModule {}

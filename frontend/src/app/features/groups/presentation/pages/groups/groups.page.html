@@ -1,0 +1,25 @@
+<ion-header class="ion-no-border">
+    <ion-toolbar>
+        <ion-title>Grupos</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="groups-content">
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-title size="large">Grupos</ion-title>
+        </ion-toolbar>
+    </ion-header>
+
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <h2>Tus Grupos</h2>
+        <p>Aquí aparecerán tus grupos de conversación</p>
+        <ion-button class="btn-gradient" shape="round">
+            <ion-icon name="add-outline" slot="start"></ion-icon>
+            Crear Grupo
+        </ion-button>
+    </div>
+</ion-content>

@@ -1,0 +1,83 @@
+import * as admin from 'firebase-admin';
+import { User } from '../../domain/entities/User';
+import { UserRepository } from '../../domain/repositories/UserRepository';
+
+/**
+ * Firestore implementacion de UserRepository
+ * @description El dominio no sabe que utiliza Firestore para persistir los datos
+ */
+export class FirestoreUserRepository implements UserRepository {
+    private readonly collection: admin.firestore.CollectionReference;
+
+    constructor(firestore: admin.firestore.Firestore) {
+        this.collection = firestore.collection('users');
+    }
+
+    async save(user: User): Promise<void> {
+        const data = user.toPrimitives();
+        await this.collection.doc(data.id).set({
+            ...data,
+            birthDate: admin.firestore.Timestamp.fromDate(data.birthDate),
+            createdAt: admin.firestore.Timestamp.fromDate(data.createdAt),
+            updatedAt: admin.firestore.Timestamp.fromDate(data.updatedAt),
+        }, { merge: true });
+    }
+
+    async findById(id: string): Promise<User | null> {
+        const doc = await this.collection.doc(id).get();
+        if (!doc.exists) return null;
+        return this.toDomain(doc);
+    }
+
+    async findByEmail(email: string): Promise<User | null> {
+        const snapshot = await this.collection
+            .where('email', '==', email.toLowerCase().trim())
+            .limit(1)
+            .get();
+
+        if (snapshot.empty) return null;
+        return this.toDomain(snapshot.docs[0]);
+    }
+
+    async findAll(): Promise<User[]> {
+        const snapshot = await this.collection.get();
+        return snapshot.docs.map((doc) => this.toDomain(doc));
+    }
+
+    async findOnlineUsers(): Promise<User[]> {
+        const snapshot = await this.collection
+            .where('isOnline', '==', true)
+            .get();
+
+        return snapshot.docs.map((doc) => this.toDomain(doc));
+    }
+
+    async delete(id: string): Promise<void> {
+        await this.collection.doc(id).delete();
+    }
+
+    /**
+     * @description Mapea un documento de Firestore a una entidad de dominio User.
+     * Los Timestamps de Firestore se convierten de nuevo a JS Dates.
+     */
+    private toDomain(doc: admin.firestore.DocumentSnapshot): User {
+        const data = doc.data()!;
+        return User.create({
+            id: doc.id,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            email: data.email,
+            birthDate: data.birthDate instanceof admin.firestore.Timestamp
+                ? data.birthDate.toDate()
+                : new Date(data.birthDate),
+            isOnline: data.isOnline ?? false,
+            createdAt: data.createdAt instanceof admin.firestore.Timestamp
+                ? data.createdAt.toDate()
+                : new Date(data.createdAt),
+            updatedAt: data.updatedAt instanceof admin.firestore.Timestamp
+                ? data.updatedAt.toDate()
+                : new Date(data.updatedAt),
+            role: data.role,
+        });
+    }
+}

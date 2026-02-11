@@ -1,0 +1,79 @@
+import express, { Application, Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import { envConfig } from '../../shared/env/envConfig';
+import { DomainError } from '../../domain/errors/DomainErrors';
+import { Logger } from '../../shared/logger/Logger';
+
+export class ExpressServer {
+    private app: Application;
+
+    constructor(private readonly logger: Logger) {
+        this.app = express();
+        this.setupMiddleware();
+        this.setupHealthCheck();
+    }
+
+    private setupMiddleware(): void {
+        // CORS 
+        const corsOptions: cors.CorsOptions = {
+            origin: envConfig.isDevelopment
+                ? true
+                : envConfig.wsCorsOrigin.split(',').map(o => o.trim()),
+            credentials: true,
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+        };
+
+        this.app.use(cors(corsOptions));
+        this.app.use(express.json());
+        this.app.use(express.urlencoded({ extended: true }));
+
+        // Logger de peticiones
+        this.app.use((req: Request, _res: Response, next: NextFunction) => {
+            this.logger.info(`[HTTP] ${req.method} ${req.url}`);
+            next();
+        });
+    }
+
+    private setupHealthCheck(): void {
+        this.app.get('/health', (_req: Request, res: Response) => {
+            res.json({
+                status: 'ok',
+                timestamp: new Date().toISOString(),
+                uptime: process.uptime(),
+            });
+        });
+    }
+
+    /**
+     * Error Global para manejar los errores que puedan ocurrir
+     */
+    setupErrorHandler(): void {
+        this.app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+            if (err instanceof DomainError) {
+                this.logger.warn(`[HTTP] Domain error: ${err.message}`, { code: err.code });
+                res.status(err.httpStatus).json({
+                    error: err.code,
+                    message: err.message,
+                });
+                return;
+            }
+
+            this.logger.error(`[HTTP] Unexpected error: ${err.message}`, {
+                stack: err.stack,
+            });
+
+            res.status(500).json({
+                error: 'INTERNAL_SERVER_ERROR',
+                message: envConfig.isDevelopment ? err.message : 'An unexpected error occurred',
+            });
+        });
+    }
+
+    /**
+     * @returns {Application} Application
+     */
+    getApp(): Application {
+        return this.app;
+    }
+}

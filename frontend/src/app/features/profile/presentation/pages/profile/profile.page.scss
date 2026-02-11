@@ -1,0 +1,112 @@
+.profile-content {
+    --background: var(--app-background);
+}
+
+// ─── Profile Card ───
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px 24px;
+}
+
+.avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--app-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
+
+    ion-icon {
+        font-size: 42px;
+        color: #fff;
+    }
+}
+
+.user-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--app-text-primary);
+    margin: 0 0 4px;
+}
+
+.user-email {
+    font-size: 14px;
+    color: var(--app-text-secondary);
+    margin: 0;
+}
+
+// ─── Settings List ───
+.settings-list {
+    background: transparent;
+    padding: 8px 16px;
+}
+
+.settings-item {
+    --background: var(--app-surface);
+    --border-radius: var(--app-radius-sm);
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --min-height: 64px;
+    margin-bottom: 10px;
+    border-radius: var(--app-radius-sm);
+    box-shadow: var(--app-shadow);
+    transition: background-color 0.2s ease;
+
+    h3 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--app-text-primary);
+        margin: 0;
+    }
+
+    p {
+        font-size: 12px;
+        color: var(--app-text-muted);
+        margin: 2px 0 0;
+    }
+}
+
+.setting-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+
+    ion-icon {
+        font-size: 20px;
+        color: #fff;
+    }
+
+    &--theme {
+        background: var(--app-gradient-primary);
+    }
+
+    &--notif {
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+    }
+
+    &--security {
+        background: linear-gradient(135deg, #10b981, #06b6d4);
+    }
+}
+
+// ─── Logout ───
+.logout-section {
+    padding: 24px 16px 40px;
+}
+
+.logout-btn {
+    --border-radius: var(--app-radius-sm);
+    height: 48px;
+    font-weight: 600;
+    text-transform: none;
+    font-size: 15px;
+}

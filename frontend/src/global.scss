@@ -1,0 +1,122 @@
+/*
+ * App Global CSS
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+// ──────────────────────────────────────────────
+// Global App Styles
+// ──────────────────────────────────────────────
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// ─── Transitions ───
+ion-content,
+ion-page,
+ion-toolbar,
+ion-card,
+ion-item {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// ─── Custom scrollbar ───
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--app-text-muted);
+    border-radius: 3px;
+}
+
+// ─── Form elements ───
+ion-input,
+ion-textarea {
+    --border-radius: var(--app-radius-sm) !important;
+}
+
+// ─── Cards ───
+ion-card {
+    border-radius: var(--app-radius) !important;
+    box-shadow: var(--app-shadow) !important;
+}
+
+// ─── Buttons ───
+.btn-gradient {
+    --background: var(--app-gradient-primary);
+    --border-radius: var(--app-radius-sm);
+    --box-shadow: var(--app-shadow);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+// ─── Loading overlay ───
+.global-loading {
+    --background: rgba(0, 0, 0, 0.5);
+    --spinner-color: var(--ion-color-primary);
+}
+
+// ─── Utility classes ───
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: var(--app-text-muted);
+}
+
+.mt-1 {
+    margin-top: 8px;
+}
+
+.mt-2 {
+    margin-top: 16px;
+}
+
+.mt-3 {
+    margin-top: 24px;
+}
+
+.mb-1 {
+    margin-bottom: 8px;
+}
+
+.mb-2 {
+    margin-bottom: 16px;
+}
+
+.mb-3 {
+    margin-bottom: 24px;
+}
+
+.px-2 {
+    padding-left: 16px;
+    padding-right: 16px;
+}
