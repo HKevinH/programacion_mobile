@@ -11,6 +11,7 @@ dist/
 # 🔥 Firebase credentials — NEVER commit these
 firebase-service-account.json
 *-firebase-adminsdk-*.json
+package-lock.json
 
 # IDE
 .vscode/
