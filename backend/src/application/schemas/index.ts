@@ -1,0 +1,11 @@
+/**
+ * Barrel export para todos los schemas de validación.
+ * Facilita importar schemas desde un único punto.
+ * 
+ * @example
+ * ```typescript
+ * import { createUserSchema, loginUserSchema } from '../schemas';
+ * ```
+ */
+
+export * from './user.schema';

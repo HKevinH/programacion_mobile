@@ -1,8 +1,8 @@
 import { Socket, Server } from 'socket.io';
 import { injectable, inject } from 'tsyringe';
-import { ConnectUserUseCase } from '../../application/use-cases/ConnectUser.usecase';
-import { DisconnectUserUseCase } from '../../application/use-cases/DisconnectUser.usecase';
-import { GetOnlineUsersUseCase } from '../../application/use-cases/GetOnlineUsers.usecase';
+import { ConnectUserUseCase } from '../../application/use-cases/users/ConnectUser.usecase';
+import { DisconnectUserUseCase } from '../../application/use-cases/users/DisconnectUser.usecase';
+import { GetOnlineUsersUseCase } from '../../application/use-cases/users/GetOnlineUsers.usecase';
 import { Logger } from '../../shared/logger/Logger';
 import { ConnectUserDTO } from '../../application/dto/UserDTO';
 

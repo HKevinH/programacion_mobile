@@ -39,3 +39,25 @@ export class InvalidUserDataError extends DomainError {
         super(message);
     }
 }
+
+/**
+ * Error de validación de esquema (Zod).
+ * Contiene los detalles de cada campo que falló la validación.
+ */
+export class ValidationError extends DomainError {
+    readonly code = 'VALIDATION_ERROR';
+    readonly httpStatus = 400;
+    readonly details: ValidationErrorDetail[];
+
+    constructor(message: string, details: ValidationErrorDetail[]) {
+        super(message);
+        this.details = details;
+    }
+}
+
+export interface ValidationErrorDetail {
+    field: string;
+    message: string;
+    code?: string;
+}
+

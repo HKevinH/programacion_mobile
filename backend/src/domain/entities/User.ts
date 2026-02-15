@@ -8,8 +8,9 @@ import { Email } from '../value-objects/Email';
 
 
 export enum UserRole {
-    USER = 'USER',
-    ADMIN = 'ADMIN',
+    USER = 'user',
+    ADMIN = 'admin',
+    ATHLETE = 'athlete',
 }
 
 export interface UserProps {

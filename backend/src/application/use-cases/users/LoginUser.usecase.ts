@@ -1,7 +1,7 @@
 import { UserRepository } from "@domain/repositories/UserRepository";
 import { Logger } from "@shared/logger/Logger";
 import { inject, injectable } from "tsyringe";
-import { FirebaseAuthService } from '../../infrastructure/auth/FirebaseAuthService';
+import { FirebaseAuthService } from '../../../infrastructure/auth/FirebaseAuthService';
 
 export interface LoginUserDTO {
     email: string;

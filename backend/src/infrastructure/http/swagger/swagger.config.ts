@@ -28,6 +28,17 @@ const swaggerOptions: swaggerJsdoc.Options = {
                 },
             },
             schemas: {
+                Sports: {
+                    type: 'object',
+                    properties: {
+                        id: { type: 'string', format: 'uuid', example: '550e8400-e29b-41d4-a716-446655440000' },
+                        name: { type: 'string', example: 'Football' },
+                        icon: { type: 'string', example: 'tennis_outline' },
+                        isActive: { type: 'boolean', example: true },
+                        createdAt: { type: 'string', format: 'date-time' },
+                        updatedAt: { type: 'string', format: 'date-time' },
+                    },
+                },
                 User: {
                     type: 'object',
                     properties: {
@@ -52,7 +63,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
                         birthDate: { type: 'string', format: 'date', example: '1990-05-15' },
                     },
                 },
-                RegisterUserRequest : {
+                RegisterUserRequest: {
                     type: 'object',
                     required: ['firstName', 'lastName', 'email', 'password', 'birthDate'],
                     properties: {
@@ -118,6 +129,15 @@ const swaggerOptions: swaggerJsdoc.Options = {
                         message: { type: 'string', example: 'User not found: abc123' },
                     },
                 },
+                CreateSportRequest: {
+                    type: 'object',
+                    required: ['name', 'description'],
+                    properties: {
+                        name: { type: 'string', minLength: 2, example: 'Football', description: 'Name of the sport (min 2 characters)' },
+                        icon: { type: 'string', format: 'uri', example: 'tennis_outline', description: 'Icon representing the sport' },
+                        isActive: { type: 'boolean', example: true, description: 'Indicates if the sport is active' },
+                    },
+                }
             },
         },
     },

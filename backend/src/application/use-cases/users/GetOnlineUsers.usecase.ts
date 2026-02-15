@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { UserRepository } from '../../domain/repositories/UserRepository';
-import { UserResponseDTO } from '../dto/UserDTO';
-import { Logger } from '../../shared/logger/Logger';
+import { UserRepository } from '../../../domain/repositories/UserRepository';
+import { UserResponseDTO } from '../../dto/UserDTO';
+import { Logger } from '../../../shared/logger/Logger';
 
 /**
  * @title Use Case.

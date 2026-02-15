@@ -25,7 +25,6 @@ export class FirebaseInitializer {
 
         try {
             if (envConfig.hasFirebaseServiceAccountFile) {
-                // Strategy 1: Service Account JSON file
                 const absolutePath = path.resolve(firebase.serviceAccountPath);
 
                 if (!fs.existsSync(absolutePath)) {

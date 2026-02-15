@@ -6,6 +6,7 @@ import { envConfig } from '../../shared/env/envConfig';
 import { FirestoreUserRepository } from '../persistence/FirestoreUserRepository';
 import { FirebaseAuthService } from '../auth/FirebaseAuthService';
 import { FirebaseInitializer } from './firebase';
+import { FirestoreSportsRepository } from 'infrastructure/persistence/FirestoreSportsRepository';
 
 /**
  * Inyeccion de dependencias
@@ -33,6 +34,11 @@ export function configureDependencies(): void {
             useValue: new FirebaseAuthService(logger),
         });
         logger.info('[DI] FirebaseAuthService → FirebaseAuthService');
+
+        container.register('SportsRepository', {
+            useValue: new FirestoreSportsRepository(firestore),
+        });
+        logger.info('[DI] SportsRepository → FirestoreSportsRepository');
     } else {
         logger.warn('[DI] UserRepository  (no Firebase credentials found)');
     }

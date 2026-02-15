@@ -1,8 +1,8 @@
 import { UserRepository } from "@domain/repositories/UserRepository";
 import { Logger } from "@shared/logger/Logger";
 import { inject, injectable } from "tsyringe";
-import { User, UserRole } from '../../domain/entities/User';
-import { FirebaseAuthService } from '../../infrastructure/auth/FirebaseAuthService';
+import { User, UserRole } from '../../../domain/entities/User';
+import { FirebaseAuthService } from '../../../infrastructure/auth/FirebaseAuthService';
 
 export interface CreateUserDTO {
     firstName: string;

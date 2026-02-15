@@ -8,6 +8,7 @@ import { ConsoleLogger } from './shared/logger/Logger';
 import { createUserRoutes } from './infrastructure/http/routes/user.routes';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './infrastructure/http/swagger/swagger.config';
+import { createSportsRoutes } from 'infrastructure/http/routes/sports.routes';
 
 /**
  * Bootstrap de la aplicacion
@@ -26,6 +27,7 @@ async function bootstrap(): Promise<void> {
     const app = expressServer.getApp();
 
     app.use('/api', createUserRoutes());
+    app.use('/api', createSportsRoutes());
     logger.info('✅ HTTP routes registered');
 
     // Swagger UI

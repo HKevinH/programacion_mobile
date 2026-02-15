@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { UserRepository } from '../../domain/repositories/UserRepository';
-import { UserNotFoundError } from '../../domain/errors/DomainErrors';
-import { Logger } from '../../shared/logger/Logger';
+import { UserRepository } from '../../../domain/repositories/UserRepository';
+import { UserNotFoundError } from '../../../domain/errors/DomainErrors';
+import { Logger } from '../../../shared/logger/Logger';
 
 export interface LogoutUserDTO {
     userId: string;

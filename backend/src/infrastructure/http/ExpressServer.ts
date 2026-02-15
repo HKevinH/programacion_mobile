@@ -1,7 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { envConfig } from '../../shared/env/envConfig';
-import { DomainError } from '../../domain/errors/DomainErrors';
+import { DomainError, ValidationError } from '../../domain/errors/DomainErrors';
 import { Logger } from '../../shared/logger/Logger';
 
 export class ExpressServer {
@@ -14,7 +14,6 @@ export class ExpressServer {
     }
 
     private setupMiddleware(): void {
-        // CORS 
         const corsOptions: cors.CorsOptions = {
             origin: envConfig.isDevelopment
                 ? true
@@ -28,7 +27,6 @@ export class ExpressServer {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
 
-        // Logger de peticiones
         this.app.use((req: Request, _res: Response, next: NextFunction) => {
             this.logger.info(`[HTTP] ${req.method} ${req.url}`);
             next();
@@ -50,9 +48,25 @@ export class ExpressServer {
      */
     setupErrorHandler(): void {
         this.app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+            if (err instanceof ValidationError) {
+                this.logger.warn(`[HTTP] Validation error: ${err.message}`, {
+                    code: err.code,
+                    details: err.details
+                });
+                res.status(err.httpStatus).json({
+                    success: false,
+                    error: err.code,
+                    message: err.message,
+                    details: err.details,
+                });
+                return;
+            }
+
+            // Errores Genericos
             if (err instanceof DomainError) {
                 this.logger.warn(`[HTTP] Domain error: ${err.message}`, { code: err.code });
                 res.status(err.httpStatus).json({
+                    success: false,
                     error: err.code,
                     message: err.message,
                 });
@@ -64,6 +78,7 @@ export class ExpressServer {
             });
 
             res.status(500).json({
+                success: false,
                 error: 'INTERNAL_SERVER_ERROR',
                 message: envConfig.isDevelopment ? err.message : 'An unexpected error occurred',
             });
