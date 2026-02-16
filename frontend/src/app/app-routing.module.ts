@@ -17,6 +17,12 @@ const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'chats',
+    loadChildren: () =>
+      import('./features/chats/presentation/chats.module').then(m => m.ChatsModule),
+    canActivate: [AuthGuard],
+  },
+  {
     path: '',
     redirectTo: 'auth/login',
     pathMatch: 'full',

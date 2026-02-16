@@ -61,3 +61,10 @@ export interface ValidationErrorDetail {
     code?: string;
 }
 
+export class UserNotFriendError extends DomainError {
+    readonly code = 'USER_NOT_FRIEND';
+    readonly httpStatus = 403;
+    constructor(userId: string) {
+        super(`User with ID "${userId}" is not your friend`);
+    }
+}

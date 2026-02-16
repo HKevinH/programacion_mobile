@@ -7,6 +7,7 @@ import { FirebaseAuthService } from '../auth/FirebaseAuthService';
 import { FirebaseInitializer } from './firebase';
 import { FirestoreSportsRepository } from 'infrastructure/repositories/FirestoreSportsRepository';
 import { FirebaseFriendRepository } from 'infrastructure/repositories/FirebaseFriendRepository';
+import { FirebaseMessageRepository } from '../repositories/FirebaseMessageRepository';
 
 /**
  * Inyeccion de dependencias
@@ -25,27 +26,32 @@ export function configureDependencies(): void {
         FirebaseInitializer.initialize(logger);
         const firestore = FirebaseInitializer.getFirestore();
 
-        container.register('UserRepository', {
-            useValue: new FirestoreUserRepository(firestore),
-        });
+        const userRepo = new FirestoreUserRepository(firestore);
+        container.register('UserRepository', { useValue: userRepo });
         logger.info('[DI] UserRepository → FirestoreUserRepository');
 
-        container.register('FirebaseAuthService', {
-            useValue: new FirebaseAuthService(logger),
-        });
+        container.register('FirebaseAuthService', { useValue: new FirebaseAuthService(logger) });
         logger.info('[DI] FirebaseAuthService → FirebaseAuthService');
 
-        container.register('SportsRepository', {
-            useValue: new FirestoreSportsRepository(firestore),
-        });
+        container.register('SportsRepository', { useValue: new FirestoreSportsRepository(firestore) });
         logger.info('[DI] SportsRepository → FirestoreSportsRepository');
 
-        container.register('FriendRepository', {
-            useValue: new FirebaseFriendRepository(firestore),
-        });
-
+        container.register('FriendRepository', { useValue: new FirebaseFriendRepository(firestore) });
         logger.info('[DI] FriendRepository → FirebaseFriendRepository');
+
+        const messageRepo = new FirebaseMessageRepository(userRepo);
+        container.register('MessageRepository', { useValue: messageRepo });
+        logger.info('[DI] MessageRepository → FirebaseMessageRepository');
+
+        // Register GetActiveChatsUseCase
+        const GetActiveChatsUseCase = require('../../application/use-cases/message/GetActiveChatsUseCase').GetActiveChatsUseCase;
+        container.register('GetActiveChatsUseCase', { useValue: new GetActiveChatsUseCase(messageRepo) });
+        logger.info('[DI] GetActiveChatsUseCase → GetActiveChatsUseCase');
     } else {
         logger.warn('[DI] UserRepository  (no Firebase credentials found)');
+        container.register('MessageRepository', {
+            useValue: new FirebaseMessageRepository(),
+        });
+        logger.info('[DI] MessageRepository → FirebaseMessageRepository');
     }
 }

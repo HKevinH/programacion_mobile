@@ -1,6 +1,11 @@
 <ion-header class="ion-no-border">
     <ion-toolbar>
-        <ion-title>Chats</ion-title>
+        <ion-buttons slot="start">
+            <ion-button (click)="goBackToChats()">
+                <ion-icon name="arrow-back-outline"></ion-icon>
+            </ion-button>
+        </ion-buttons>
+        <ion-title>{{ friendName || 'Chat' }}</ion-title>
     </ion-toolbar>
 </ion-header>
 
@@ -11,15 +16,31 @@
         </ion-toolbar>
     </ion-header>
 
-    <div class="empty-state">
-        <div class="empty-state-icon">
-            <ion-icon name="chatbubbles-outline"></ion-icon>
-        </div>
-        <h2>Tus Chats</h2>
-        <p>Inicia una conversación con tus contactos</p>
-        <ion-button class="btn-gradient" shape="round">
-            <ion-icon name="create-outline" slot="start"></ion-icon>
-            Nuevo Chat
-        </ion-button>
-    </div>
+        <ng-container *ngIf="friendId; else emptyState">
+            <ion-list>
+                <ion-item *ngFor="let msg of messages">
+                    <ion-label [color]="msg.senderId === friendId ? 'medium' : 'primary'">
+                        <div>{{ msg.content }}</div>
+                        <small>{{ msg.createdAt | date:'shortTime' }}</small>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+            <form (ngSubmit)="sendMessage()" style="display:flex;align-items:center;padding:8px;">
+                <ion-input [(ngModel)]="messageText" name="messageText" placeholder="Escribe un mensaje..." required style="flex:1;"></ion-input>
+                <ion-button type="submit" [disabled]="!messageText.trim()">Enviar</ion-button>
+            </form>
+        </ng-container>
+        <ng-template #emptyState>
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <ion-icon name="chatbubbles-outline"></ion-icon>
+                </div>
+                <h2>Tus Chats</h2>
+                <p>Inicia una conversación con tus contactos</p>
+                <ion-button class="btn-gradient" shape="round">
+                    <ion-icon name="create-outline" slot="start"></ion-icon>
+                    Nuevo Chat
+                </ion-button>
+            </div>
+        </ng-template>
 </ion-content>

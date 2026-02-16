@@ -4,6 +4,7 @@ import { container } from 'tsyringe';
 import { envConfig } from '../../shared/env/envConfig';
 import { Logger } from '../../shared/logger/Logger';
 import { UserSocketController } from '../../interfaces/websocket/UserSocketController';
+import { MessageSocketController } from '../../interfaces/websocket/MessageSocketController';
 
 /**
  * Socket.IO server.
@@ -39,6 +40,9 @@ export class SocketServer {
             // Delega a controladores de WebSocket
             const userSocketController = container.resolve(UserSocketController);
             userSocketController.register(socket, this.io);
+
+            const messageSocketController = container.resolve(MessageSocketController);
+            messageSocketController.register(socket, this.io);
 
             socket.on('disconnect', (reason: string) => {
                 this.logger.info(`[WebSocket] Client disconnected: ${socket.id}, reason: ${reason}`);

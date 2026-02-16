@@ -1,3 +1,4 @@
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 import { Subject, takeUntil, switchMap } from 'rxjs';
@@ -15,19 +16,15 @@ import { Friend } from '../../../domain/entities/friend.entity';
 })
 export class FriendsMainPage implements OnInit, OnDestroy {
     activeTab: 'friends' | 'requests' | 'search' = 'friends';
-
-    // Friends
     friends$ = this.friendState.friends$;
     isLoading$ = this.friendState.isLoading$;
     filteredFriends: Friend[] = [];
     searchTerm = '';
     private allFriends: Friend[] = [];
 
-    // Requests
     pendingRequests$ = this.friendState.pendingRequests$;
     sentRequests$ = this.friendState.sentRequests$;
 
-    // Search
     userSearchTerm = '';
     userSearchResults: UserCardData[] = [];
     userSearching = false;
@@ -55,16 +52,18 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
-    // Tabs
     setTab(tab: any) {
         if (tab === 'friends' || tab === 'requests' || tab === 'search') {
             this.activeTab = tab;
         }
     }
 
-    // Friends
     loadFriends(): void {
         this.friendState.loadFriends().subscribe();
+    }
+
+    onOpenChat(friend: Friend): void {
+        window.location.href = `/chats?friendId=${friend.friendId}`;
     }
 
     onFriendSearchChange(event: any): void {
@@ -72,6 +71,10 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         this.filterFriends();
     }
 
+    onRemoveFriend(friend: Friend): void {
+        this.friendState.removeFriend(friend.friendId).subscribe();
+    }
+    
     private subscribeToFriends(): void {
         this.friends$
             .pipe(takeUntil(this.destroy$))

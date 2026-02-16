@@ -29,10 +29,26 @@ import { Friend } from '../../../domain/entities/friend.entity';
                 fill="clear" 
                 color="medium"
                 slot="end"
+                id="friend-options-{{friend.friendId}}"
                 (click)="onOptionsClick($event)"
             >
                 <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
             </ion-button>
+
+            <ion-popover trigger="friend-options-{{friend.friendId}}" triggerAction="click" [showBackdrop]="true" alignment="end">
+                <ng-template>
+                    <ion-list>
+                        <ion-item button (click)="onSendMessage()">
+                            <ion-icon name="chatbubble-ellipses-outline" slot="start"></ion-icon>
+                            <ion-label>Enviar mensaje</ion-label>
+                        </ion-item>
+                        <ion-item button color="danger" (click)="onRemoveFriend()">
+                            <ion-icon name="trash-outline" slot="start"></ion-icon>
+                            <ion-label>Eliminar amigo</ion-label>
+                        </ion-item>
+                    </ion-list>
+                </ng-template>
+            </ion-popover>
         </ion-item>
     `,
     styles: [`
@@ -90,15 +106,19 @@ import { Friend } from '../../../domain/entities/friend.entity';
 export class FriendCardComponent {
     @Input() friend!: Friend;
 
-    @Output() optionsClick = new EventEmitter<{ friend: Friend; event: Event }>();
-    @Output() chatClick = new EventEmitter<Friend>();
+    @Output() sendMessage = new EventEmitter<Friend>();
+    @Output() removeFriend = new EventEmitter<Friend>();
 
     onOptionsClick(event: Event): void {
         event.stopPropagation();
-        this.optionsClick.emit({ friend: this.friend, event });
+        // No emite nada, solo abre el popover
     }
 
-    onChatClick(): void {
-        this.chatClick.emit(this.friend);
+    onSendMessage(): void {
+        this.sendMessage.emit(this.friend);
+    }
+
+    onRemoveFriend(): void {
+        this.removeFriend.emit(this.friend);
     }
 }
