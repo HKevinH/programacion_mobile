@@ -119,6 +119,7 @@ export function validateBody<T>(schema: ZodSchema<T>) {
  * router.get('/users/:id', validateParams(userIdSchema), controller.getById);
  * ```
  */
+
 export function validateParams<T>(schema: ZodSchema<T>) {
     return validateRequest({ params: schema });
 }

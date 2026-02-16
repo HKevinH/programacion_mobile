@@ -137,7 +137,124 @@ const swaggerOptions: swaggerJsdoc.Options = {
                         icon: { type: 'string', format: 'uri', example: 'tennis_outline', description: 'Icon representing the sport' },
                         isActive: { type: 'boolean', example: true, description: 'Indicates if the sport is active' },
                     },
-                }
+                },
+                // ========== Friends Schemas ==========
+                SendFriendRequest: {
+                    type: 'object',
+                    required: ['to'],
+                    properties: {
+                        to: { 
+                            type: 'string', 
+                            minLength: 1, 
+                            example: 'user-receiver-id-123', 
+                            description: 'ID del usuario a quien se le envía la solicitud de amistad' 
+                        },
+                    },
+                },
+                AcceptFriendRequest: {
+                    type: 'object',
+                    required: ['requestId'],
+                    properties: {
+                        requestId: { 
+                            type: 'string', 
+                            minLength: 1, 
+                            example: 'friend-request-id-456', 
+                            description: 'ID de la solicitud de amistad a aceptar' 
+                        },
+                    },
+                },
+                RejectFriendRequest: {
+                    type: 'object',
+                    required: ['requestId'],
+                    properties: {
+                        requestId: { 
+                            type: 'string', 
+                            minLength: 1, 
+                            example: 'friend-request-id-456', 
+                            description: 'ID de la solicitud de amistad a rechazar' 
+                        },
+                    },
+                },
+                RemoveFriendParams: {
+                    type: 'object',
+                    required: ['id'],
+                    properties: {
+                        id: { 
+                            type: 'string', 
+                            minLength: 1, 
+                            example: 'friend-user-id-789', 
+                            description: 'ID del amigo a eliminar' 
+                        },
+                    },
+                },
+                FriendSuccessResponse: {
+                    type: 'object',
+                    properties: {
+                        success: { type: 'boolean', example: true },
+                        message: { type: 'string', example: 'Operación realizada exitosamente' },
+                    },
+                },
+                ValidationErrorResponse: {
+                    type: 'object',
+                    properties: {
+                        success: { type: 'boolean', example: false },
+                        error: { type: 'string', example: 'VALIDATION_ERROR' },
+                        message: { type: 'string', example: 'Validation failed' },
+                        details: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    field: { type: 'string', example: 'to' },
+                                    message: { type: 'string', example: 'El ID del usuario a quien se le envía la solicitud es requerido' },
+                                    code: { type: 'string', example: 'too_small' },
+                                },
+                            },
+                        },
+                    },
+                },
+                Friend: {
+                    type: 'object',
+                    properties: {
+                        friendId: { type: 'string', example: 'user-id-123' },
+                        friendName: { type: 'string', example: 'John Doe' },
+                        friendEmail: { type: 'string', format: 'email', example: 'john@example.com' },
+                        friendPhotoUrl: { type: 'string', nullable: true, example: 'https://example.com/photo.jpg' },
+                        isOnline: { type: 'boolean', example: true },
+                        friendshipDate: { type: 'string', format: 'date-time' },
+                    },
+                },
+                FriendRequest: {
+                    type: 'object',
+                    properties: {
+                        id: { type: 'string', example: 'request-id-456' },
+                        senderId: { type: 'string', example: 'user-sender-id-123' },
+                        receiverId: { type: 'string', example: 'user-receiver-id-789' },
+                        status: { type: 'string', enum: ['PENDING', 'ACCEPTED', 'REJECTED'], example: 'PENDING' },
+                        createdAt: { type: 'string', format: 'date-time' },
+                        updatedAt: { type: 'string', format: 'date-time' },
+                    },
+                },
+                FriendsListResponse: {
+                    type: 'object',
+                    properties: {
+                        success: { type: 'boolean', example: true },
+                        data: {
+                            type: 'array',
+                            items: { $ref: '#/components/schemas/Friend' },
+                        },
+                    },
+                },
+                FriendRequestsListResponse: {
+                    type: 'object',
+                    properties: {
+                        success: { type: 'boolean', example: true },
+                        data: {
+                            type: 'array',
+                            items: { $ref: '#/components/schemas/FriendRequest' },
+                        },
+                    },
+                },
             },
         },
     },

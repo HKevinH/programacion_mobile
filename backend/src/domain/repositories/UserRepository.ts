@@ -17,5 +17,6 @@ export interface UserRepository {
     findByEmail(email: string): Promise<User | null>;
     findAll(): Promise<User[]>;
     findOnlineUsers(): Promise<User[]>;
+    searchByQuery(query: string, excludeUserId?: string, limit?: number): Promise<User[]>;
     delete(id: string): Promise<void>;
 }

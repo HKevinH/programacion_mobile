@@ -1,0 +1,30 @@
+ion-segment {
+  margin-bottom: 12px;
+}
+
+ion-list {
+  background: transparent;
+}
+
+h3 {
+  margin: 16px 0 8px 0;
+  color: var(--app-text-secondary, var(--ion-color-medium));
+  font-size: 15px;
+  font-weight: 600;
+}
+
+ion-searchbar {
+  --background: var(--ion-color-light);
+  --border-radius: 10px;
+  --box-shadow: none;
+  margin-bottom: 12px;
+}
+
+ion-spinner {
+  display: block;
+  margin: 32px auto;
+}
+
+app-empty-state {
+  margin: 32px 0;
+}

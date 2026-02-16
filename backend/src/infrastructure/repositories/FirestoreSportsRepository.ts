@@ -7,8 +7,6 @@ import { Sports } from 'domain/entities/Sports';
  * @description Implementación de SportsRepository usando Firestore.
  */
 
-
-
 export class FirestoreSportsRepository implements SportsRepository {
     private readonly collection: admin.firestore.CollectionReference;
 

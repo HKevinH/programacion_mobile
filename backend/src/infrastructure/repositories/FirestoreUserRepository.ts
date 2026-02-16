@@ -52,6 +52,35 @@ export class FirestoreUserRepository implements UserRepository {
         return snapshot.docs.map((doc) => this.toDomain(doc));
     }
 
+    async searchByQuery(query: string, excludeUserId?: string, limit: number = 20): Promise<User[]> {
+        const normalizedQuery = query.toLowerCase().trim();
+        if (!normalizedQuery) return [];
+
+        // Firestore no soporta búsqueda full-text, entonces buscamos por coincidencia de prefijo
+        // en firstName, lastName y email
+        const allUsersSnapshot = await this.collection.limit(100).get();
+        
+        const matchingUsers = allUsersSnapshot.docs
+            .map(doc => this.toDomain(doc))
+            .filter(user => {
+                // Excluir al usuario actual si se proporciona
+                if (excludeUserId && user.id === excludeUserId) return false;
+                
+                const fullName = user.fullName.toLowerCase();
+                const email = user.email.value.toLowerCase();
+                const firstName = user.firstName.toLowerCase();
+                const lastName = user.lastName.toLowerCase();
+                
+                return fullName.includes(normalizedQuery) ||
+                       email.includes(normalizedQuery) ||
+                       firstName.startsWith(normalizedQuery) ||
+                       lastName.startsWith(normalizedQuery);
+            })
+            .slice(0, limit);
+
+        return matchingUsers;
+    }
+
     async delete(id: string): Promise<void> {
         await this.collection.doc(id).delete();
     }

@@ -13,6 +13,18 @@ import { LogoutUserUseCase } from '../features/auth/application/use-cases/logout
 import { AuthState } from '../features/auth/presentation/state/auth.state';
 import { AuthGuard, NoAuthGuard } from '../features/auth/presentation/guards/auth.guard';
 
+// Friends — Domain + Application + Infrastructure wiring (global singletons)
+import { FriendRepository } from '../features/friends/domain/repositories/friend.repository';
+import { HttpFriendRepository } from '../features/friends/infrastructure/repositories/http-friend.repository';
+import { SendFriendRequestUseCase } from '../features/friends/application/use-cases/send-friend-request.use-case';
+import { AcceptFriendRequestUseCase } from '../features/friends/application/use-cases/accept-friend-request.use-case';
+import { RejectFriendRequestUseCase } from '../features/friends/application/use-cases/reject-friend-request.use-case';
+import { GetPendingRequestsUseCase } from '../features/friends/application/use-cases/get-pending-requests.use-case';
+import { GetSentRequestsUseCase } from '../features/friends/application/use-cases/get-sent-requests.use-case';
+import { GetFriendsUseCase } from '../features/friends/application/use-cases/get-friends.use-case';
+import { RemoveFriendUseCase } from '../features/friends/application/use-cases/remove-friend.use-case';
+import { FriendState } from '../features/friends/presentation/state/friend.state';
+
 /**
  * CoreModule — singleton services and app-wide providers.
  * Must be imported ONLY in AppModule.
@@ -49,6 +61,21 @@ import { AuthGuard, NoAuthGuard } from '../features/auth/presentation/guards/aut
         AuthState,
         AuthGuard,
         NoAuthGuard,
+
+        // Friends — Dependency Inversion: Domain port → Infrastructure adapter
+        { provide: FriendRepository, useClass: HttpFriendRepository },
+
+        // Friends — Application layer (use cases)
+        SendFriendRequestUseCase,
+        AcceptFriendRequestUseCase,
+        RejectFriendRequestUseCase,
+        GetPendingRequestsUseCase,
+        GetSentRequestsUseCase,
+        GetFriendsUseCase,
+        RemoveFriendUseCase,
+
+        // Friends — Presentation layer (state, global singleton)
+        FriendState,
     ],
 })
 export class CoreModule {

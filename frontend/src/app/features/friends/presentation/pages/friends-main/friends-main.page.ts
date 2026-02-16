@@ -1,0 +1,178 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ToastController } from '@ionic/angular';
+import { Subject, takeUntil, switchMap } from 'rxjs';
+import { FriendState } from '../../state/friend.state';
+import { UserSearchService } from '../../../infrastructure/services/user-search.service';
+import { UserSearchMapper } from '../../../infrastructure/mappers/user-search.mapper';
+import { UserCardData, UserCardAction } from 'src/app/shared/components/user-card/user-card.component';
+import { Friend } from '../../../domain/entities/friend.entity';
+
+@Component({
+    selector: 'app-friends-main',
+    templateUrl: './friends-main.page.html',
+    styleUrls: ['./friends-main.page.scss'],
+    standalone: false,
+})
+export class FriendsMainPage implements OnInit, OnDestroy {
+    activeTab: 'friends' | 'requests' | 'search' = 'friends';
+
+    // Friends
+    friends$ = this.friendState.friends$;
+    isLoading$ = this.friendState.isLoading$;
+    filteredFriends: Friend[] = [];
+    searchTerm = '';
+    private allFriends: Friend[] = [];
+
+    // Requests
+    pendingRequests$ = this.friendState.pendingRequests$;
+    sentRequests$ = this.friendState.sentRequests$;
+
+    // Search
+    userSearchTerm = '';
+    userSearchResults: UserCardData[] = [];
+    userSearching = false;
+    userSearchError = '';
+    private userSearchSubject = new Subject<string>();
+
+    private readonly destroy$ = new Subject<void>();
+
+    constructor(
+        private readonly friendState: FriendState,
+        private readonly userSearchService: UserSearchService,
+        private readonly toastController: ToastController,
+    ) { }
+
+    ngOnInit(): void {
+        this.loadFriends();
+        this.subscribeToFriends();
+        this.setupUserSearch();
+        this.friendState.loadPendingRequests().subscribe();
+        this.friendState.loadSentRequests().subscribe();
+    }
+
+    ngOnDestroy(): void {
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
+
+    // Tabs
+    setTab(tab: any) {
+        if (tab === 'friends' || tab === 'requests' || tab === 'search') {
+            this.activeTab = tab;
+        }
+    }
+
+    // Friends
+    loadFriends(): void {
+        this.friendState.loadFriends().subscribe();
+    }
+
+    onFriendSearchChange(event: any): void {
+        this.searchTerm = (event.detail.value || '').toLowerCase();
+        this.filterFriends();
+    }
+
+    private subscribeToFriends(): void {
+        this.friends$
+            .pipe(takeUntil(this.destroy$))
+            .subscribe(friends => {
+                this.allFriends = friends;
+                this.filterFriends();
+            });
+    }
+
+    private filterFriends(): void {
+        if (!this.searchTerm) {
+            this.filteredFriends = [...this.allFriends];
+        } else {
+            this.filteredFriends = this.allFriends.filter(friend =>
+                friend.friendName.toLowerCase().includes(this.searchTerm) ||
+                friend.friendEmail.toLowerCase().includes(this.searchTerm)
+            );
+        }
+    }
+
+    // Requests
+    onAcceptRequest(requestId: string): void {
+        this.friendState.acceptFriendRequest(requestId).subscribe();
+    }
+    onRejectRequest(requestId: string): void {
+        this.friendState.rejectFriendRequest(requestId).subscribe();
+    }
+
+    // User Search
+    setupUserSearch(): void {
+        this.userSearchSubject.pipe(
+            takeUntil(this.destroy$),
+            switchMap(term => {
+                this.userSearching = true;
+                this.userSearchError = '';
+                return this.userSearchService.searchUsers(term);
+            })
+        ).subscribe({
+            next: results => {
+                this.userSearchResults = UserSearchMapper.toUserCardList(results);
+                this.userSearching = false;
+            },
+            error: () => {
+                this.userSearchError = 'Error al buscar usuarios';
+                this.userSearchResults = [];
+                this.userSearching = false;
+            }
+        });
+    }
+
+    onUserSearchChange(event: any): void {
+        const value = event.detail.value || '';
+        this.userSearchTerm = value;
+        if (value.trim().length >= 2) {
+            this.userSearchSubject.next(value);
+        } else {
+            this.userSearchResults = [];
+        }
+    }
+
+    getUserCardActions(user: UserCardData): UserCardAction[] {
+        return [{
+            id: 'send-request',
+            icon: 'person-add',
+            label: 'Enviar solicitud',
+            color: 'primary',
+            fill: 'solid',
+            disabled: false,
+        }];
+    }
+
+    async onUserCardAction(event: { actionId: string; user: UserCardData }) {
+        if (event.actionId === 'send-request') {
+            this.friendState.sendFriendRequest(event.user.id).subscribe({
+                next: async () => {
+                    const toast = await this.toastController.create({
+                        message: 'Solicitud de amistad enviada',
+                        duration: 2000,
+                        color: 'success',
+                        position: 'top',
+                    });
+                    await toast.present();
+                },
+                error: async (err) => {
+                    let msg = 'Error al enviar solicitud';
+                    if (err && err.error && err.error.message) {
+                        if (err.error.message.includes('pendiente')) {
+                            msg = 'Ya existe una solicitud pendiente para este usuario';
+                        } else if (err.error.message.includes('amigos')) {
+                            msg = 'Ya son amigos';
+                        }
+                    }
+                    const toast = await this.toastController.create({
+                        message: msg,
+                        duration: 3000,
+                        color: 'danger',
+                        position: 'top',
+                    });
+                    await toast.present();
+                }
+            });
+        }
+    }
+}

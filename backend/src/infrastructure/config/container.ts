@@ -2,11 +2,11 @@ import 'reflect-metadata';
 import { container } from 'tsyringe';
 import { ConsoleLogger } from '../../shared/logger/Logger';
 import { envConfig } from '../../shared/env/envConfig';
-
-import { FirestoreUserRepository } from '../persistence/FirestoreUserRepository';
+import { FirestoreUserRepository } from '../repositories/FirestoreUserRepository';
 import { FirebaseAuthService } from '../auth/FirebaseAuthService';
 import { FirebaseInitializer } from './firebase';
-import { FirestoreSportsRepository } from 'infrastructure/persistence/FirestoreSportsRepository';
+import { FirestoreSportsRepository } from 'infrastructure/repositories/FirestoreSportsRepository';
+import { FirebaseFriendRepository } from 'infrastructure/repositories/FirebaseFriendRepository';
 
 /**
  * Inyeccion de dependencias
@@ -39,6 +39,12 @@ export function configureDependencies(): void {
             useValue: new FirestoreSportsRepository(firestore),
         });
         logger.info('[DI] SportsRepository → FirestoreSportsRepository');
+
+        container.register('FriendRepository', {
+            useValue: new FirebaseFriendRepository(firestore),
+        });
+
+        logger.info('[DI] FriendRepository → FirebaseFriendRepository');
     } else {
         logger.warn('[DI] UserRepository  (no Firebase credentials found)');
     }

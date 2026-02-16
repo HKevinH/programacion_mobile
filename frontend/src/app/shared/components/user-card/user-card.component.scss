@@ -1,0 +1,125 @@
+.user-card {
+    --padding-start: 0;
+    --padding-end: 0;
+    --inner-padding-end: 0;
+    --background: var(--app-surface);
+    --border-radius: var(--app-radius-sm);
+    
+    margin: 8px 0;
+    border-radius: var(--app-radius-sm);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        --background: var(--app-surface-hover);
+    }
+
+    &.compact {
+        margin: 4px 0;
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+        }
+
+        .user-name {
+            font-size: 14px;
+        }
+
+        .user-email {
+            font-size: 12px;
+        }
+
+        .action-label {
+            display: none;
+        }
+    }
+}
+
+.user-avatar {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    margin-right: 12px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.online-indicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--ion-color-medium);
+    border: 2px solid var(--app-surface);
+    transition: background-color 0.2s ease;
+
+    &.online {
+        background-color: var(--ion-color-success);
+    }
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--app-text-primary);
+    margin: 0 0 2px 0;
+    line-height: 1.3;
+}
+
+.user-email {
+    font-size: 14px;
+    color: var(--app-text-secondary);
+    margin: 0 0 2px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-subtitle {
+    font-size: 12px;
+    color: var(--app-text-muted);
+    margin: 0;
+}
+
+.user-status {
+    font-size: 12px;
+    color: var(--app-text-muted);
+    margin: 0;
+    transition: color 0.2s ease;
+
+    &.online {
+        color: var(--ion-color-success);
+    }
+}
+
+.actions-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+
+    ion-button {
+        --border-radius: var(--app-radius-sm);
+        margin: 0;
+        font-weight: 500;
+        font-size: 13px;
+    }
+
+    .action-label {
+        margin-left: 4px;
+    }
+}
+
+.loading-spinner {
+    position: absolute;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+}

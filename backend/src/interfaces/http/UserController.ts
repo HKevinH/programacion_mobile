@@ -7,8 +7,9 @@ import { GetOnlineUsersUseCase } from '../../application/use-cases/users/GetOnli
 import { CreateUserUseCase } from 'application/use-cases/users/CreateUser.usecase';
 import { LoginUserUseCase } from 'application/use-cases/users/LoginUser.usecase';
 import { LogoutUserUseCase } from 'application/use-cases/users/LogoutUser.usecase';
+import { SearchUsersUseCase } from 'application/use-cases/users/SearchUsers.usecase';
 import { AuthenticatedRequest } from '../../infrastructure/http/middleware/authMiddleware';
-import { CreateUserInput, LoginUserInput, ConnectUserInput } from '../../application/schemas/user.schema';
+import { CreateUserInput, LoginUserInput, ConnectUserInput, SearchUsersQuery } from '../../application/schemas/user.schema';
 
 /**
  * HTTP Controller — adapts HTTP requests to use case calls.
@@ -24,7 +25,8 @@ export class UserController {
         @inject(GetOnlineUsersUseCase) private readonly getOnlineUsersUseCase: GetOnlineUsersUseCase,
         @inject(CreateUserUseCase) private readonly createUserUseCase: CreateUserUseCase,
         @inject(LoginUserUseCase) private readonly loginUserUseCase: LoginUserUseCase,
-        @inject(LogoutUserUseCase) private readonly logoutUserUseCase: LogoutUserUseCase
+        @inject(LogoutUserUseCase) private readonly logoutUserUseCase: LogoutUserUseCase,
+        @inject(SearchUsersUseCase) private readonly searchUsersUseCase: SearchUsersUseCase
     ) { }
 
     /**
@@ -138,6 +140,25 @@ export class UserController {
                 data: {
                     userId: result.userId
                 }
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    /**
+     * Búsqueda de usuarios por nombre o email (validado por middleware con searchUsersQuerySchema)
+     */
+    async search(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const { q } = req.query as SearchUsersQuery;
+            const currentUserId = req.user?.uid;
+            
+            const result = await this.searchUsersUseCase.execute(q, currentUserId);
+            
+            res.status(200).json({ 
+                success: true, 
+                data: result
             });
         } catch (error) {
             next(error);

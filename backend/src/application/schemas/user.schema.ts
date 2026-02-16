@@ -1,30 +1,29 @@
 import { z } from 'zod';
 
-/**
- * Schema para crear un nuevo usuario.
- * Incluye todas las validaciones que estaban en el controlador.
- */
 export const createUserSchema = z.object({
     firstName: z
-        .string({ error: 'First name is required' })
-        .min(2, 'First name must be at least 2 characters long')
+        .string({ message: 'El nombre es requerido' })
+        .min(2, 'El nombre debe tener al menos 2 caracteres.')
         .transform((val) => val.trim()),
+
     lastName: z
-        .string({ error: 'Last name is required' })
-        .min(2, 'Last name must be at least 2 characters long')
+        .string({ message: 'El apellido es requerido' })
+        .min(2, 'El apellido debe tener al menos 2 caracteres.')
         .transform((val) => val.trim()),
+
     email: z
-        .string({ error: 'Email is required' })
-        .email('Invalid email format'),
+        .string({ message: 'El email es requerido' })
+        .email('Formato de email inválido'),
+
     password: z
-        .string({ error: 'Password is required' })
-        .min(6, 'Password must be at least 6 characters long'),
+        .string({ message: 'La contraseña es requerida' })
+        .min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+
     birthDate: z
-        .string({ error: 'Birth date is required' })
+        .string({ message: 'La fecha de nacimiento es requerida' })
         .refine((val) => !isNaN(Date.parse(val)), {
-            message: 'Invalid birth date format. Use ISO format (YYYY-MM-DD)',
-        })
-        .transform((val) => val), // Se mantiene como string, el use case lo convierte
+            message: 'Formato inválido (YYYY-MM-DD)',
+        }),
 });
 
 /**
@@ -32,16 +31,15 @@ export const createUserSchema = z.object({
  */
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 
-/**
- * Schema para login de usuario.
- */
+
 export const loginUserSchema = z.object({
     email: z
-        .string({ error: 'Email is required' })
-        .email('Invalid email format'),
+        .string({ message: 'El email es requerido' })
+        .email('Formato de email inválido'),
+
     password: z
-        .string({ error: 'Password is required' })
-        .min(1, 'Password is required'),
+        .string({ message: 'La contraseña es requerida' })
+        .min(1, 'La contraseña no puede estar vacía'),
 });
 
 export type LoginUserInput = z.infer<typeof loginUserSchema>;
@@ -51,9 +49,12 @@ export type LoginUserInput = z.infer<typeof loginUserSchema>;
  */
 export const connectUserSchema = z.object({
     email: z
-        .string({ error: 'Email is required' })
-        .email('Invalid email format'),
-    socketId: z.string().optional(),
+        .string({ message: 'El email es requerido' })
+        .email('Formato de email inválido'),
+
+    socketId: z
+        .string()
+        .optional(),
 });
 
 export type ConnectUserInput = z.infer<typeof connectUserSchema>;
@@ -63,8 +64,21 @@ export type ConnectUserInput = z.infer<typeof connectUserSchema>;
  */
 export const userIdParamSchema = z.object({
     id: z
-        .string({ error: 'User ID is required' })
-        .min(1, 'User ID cannot be empty'),
+        .string({ message: 'El ID del usuario es requerido' })
+        .min(1, 'El ID del usuario no puede estar vacío'),
 });
 
 export type UserIdParam = z.infer<typeof userIdParamSchema>;
+
+/**
+ * Schema para búsqueda de usuarios.
+ */
+export const searchUsersQuerySchema = z.object({
+    q: z
+        .string({ message: 'El término de búsqueda es requerido' })
+        .min(2, 'El término de búsqueda debe tener al menos 2 caracteres')
+        .max(50, 'El término de búsqueda no puede exceder 50 caracteres')
+        .transform((val) => val.trim()),
+});
+
+export type SearchUsersQuery = z.infer<typeof searchUsersQuerySchema>;

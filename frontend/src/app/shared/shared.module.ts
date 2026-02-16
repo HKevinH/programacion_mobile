@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
+import { UserCardComponent } from './components/user-card/user-card.component';
 
 /**
  * SharedModule — shared components, directives, and pipes.
@@ -20,9 +21,11 @@ import { IonicModule } from '@ionic/angular';
         FormsModule,
         ReactiveFormsModule,
         IonicModule,
+        UserCardComponent,
     ],
     declarations: [
         // Add shared components, pipes, and directives here
+        UserCardComponent,
     ],
 })
 export class SharedModule { }

@@ -2,13 +2,14 @@ import { Router } from 'express';
 import { container } from 'tsyringe';
 import { UserController } from '../../../interfaces/http/UserController';
 import { firebaseAuthMiddleware } from '../middleware/authMiddleware';
-import { validateBody, validateParams } from '../middleware/validationMiddleware';
+import { validateBody, validateParams, validateQuery } from '../middleware/validationMiddleware';
 import {
     createUserSchema,
     loginUserSchema,
     connectUserSchema,
-    userIdParamSchema
-} from '../../../application/schemas/user.schema';
+    userIdParamSchema,
+    searchUsersQuerySchema
+} from '@application/schemas/user.schema';
 
 /**
  * Factory function for user routes.
@@ -27,6 +28,12 @@ export function createUserRoutes(): Router {
     const userController = container.resolve(UserController);
 
     router.get('/users/online/list', (req, res, next) => userController.getOnlineUsers(req, res, next));
+
+    router.get('/users/search',
+        firebaseAuthMiddleware(),
+        validateQuery(searchUsersQuerySchema),
+        (req, res, next) => userController.search(req, res, next)
+    );
 
     router.post('/users/connect',
         validateBody(connectUserSchema),

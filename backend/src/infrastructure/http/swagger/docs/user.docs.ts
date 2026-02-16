@@ -1,5 +1,96 @@
 /**
  * @swagger
+ * /users/search:
+ *   get:
+ *     summary: Buscar usuarios por nombre o email
+ *     description: Busca usuarios por nombre o email. Requiere autenticación. El término de búsqueda debe tener al menos 2 caracteres.
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         schema:
+ *           type: string
+ *           minLength: 2
+ *           maxLength: 50
+ *         required: true
+ *         description: Término de búsqueda (nombre o email)
+ *     responses:
+ *       200:
+ *         description: Lista de usuarios que coinciden con la búsqueda
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Parámetros inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autenticado o token inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+/**
+ * @swagger
+ * /users/search:
+ *   get:
+ *     summary: Buscar usuarios por nombre o email
+ *     description: Busca usuarios por nombre o email. Requiere autenticación. El término de búsqueda debe tener al menos 2 caracteres.
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         schema:
+ *           type: string
+ *           minLength: 2
+ *           maxLength: 50
+ *         required: true
+ *         description: Término de búsqueda (nombre o email)
+ *     responses:
+ *       200:
+ *         description: Lista de usuarios que coinciden con la búsqueda
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
+ *       400:
+ *         description: Parámetros inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autenticado o token inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *
+ * @swagger
  * /users/connect:
  *   post:
  *     summary: Conectar un usuario

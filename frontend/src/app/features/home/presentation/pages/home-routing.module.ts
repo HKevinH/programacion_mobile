@@ -13,6 +13,10 @@ const routes: Routes = [
         loadChildren: () => import('../../../chats/presentation/chats.module').then(m => m.ChatsModule)
       },
       {
+        path: 'friends',
+        loadChildren: () => import('../../../friends/friends.module').then(m => m.FriendsModule)
+      },
+      {
         path: 'groups',
         loadChildren: () => import('../../../groups/presentation/groups.module').then(m => m.GroupsModule)
       },

@@ -9,6 +9,7 @@ import { createUserRoutes } from './infrastructure/http/routes/user.routes';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './infrastructure/http/swagger/swagger.config';
 import { createSportsRoutes } from 'infrastructure/http/routes/sports.routes';
+import { createFriendRoutes } from 'infrastructure/http/routes/friends.routes';
 
 /**
  * Bootstrap de la aplicacion
@@ -28,6 +29,8 @@ async function bootstrap(): Promise<void> {
 
     app.use('/api', createUserRoutes());
     app.use('/api', createSportsRoutes());
+    app.use('/api', createFriendRoutes());
+    
     logger.info('✅ HTTP routes registered');
 
     // Swagger UI
