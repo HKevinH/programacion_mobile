@@ -4,7 +4,7 @@
     overflow: hidden;
     flex-shrink: 0;
     background: var(--app-gradient-primary);
-    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+    box-shadow: var(--app-shadow-brand);
 }
 
 .avatar img {

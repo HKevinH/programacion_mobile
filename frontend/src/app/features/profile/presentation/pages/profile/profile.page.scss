@@ -7,7 +7,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 32px 24px 24px;
+    padding: 24px;
+    margin-bottom: 14px;
+    border: 1px solid var(--app-border);
 }
 
 .avatar-upload-btn {
@@ -54,13 +56,14 @@
 
 .settings-item {
     --background: var(--app-surface);
-    --border-radius: var(--app-radius-sm);
+    --border-radius: var(--app-radius);
     --padding-start: 16px;
     --padding-end: 16px;
     --min-height: 64px;
     margin-bottom: 10px;
-    border-radius: var(--app-radius-sm);
-    box-shadow: var(--app-shadow);
+    border-radius: var(--app-radius);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-soft);
     transition: background-color 0.2s ease;
 
     h3 {
@@ -88,7 +91,7 @@
 
     ion-icon {
         font-size: 20px;
-        color: #fff;
+        color: var(--ion-color-primary-contrast);
     }
 
     &--theme {
@@ -96,11 +99,11 @@
     }
 
     &--notif {
-        background: linear-gradient(135deg, #f59e0b, #f97316);
+        background: var(--app-gradient-warning);
     }
 
     &--security {
-        background: linear-gradient(135deg, #10b981, #06b6d4);
+        background: var(--app-gradient-success);
     }
 }
 

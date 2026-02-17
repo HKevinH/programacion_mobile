@@ -1,0 +1,15 @@
+.context-action {
+    --color: var(--app-text-secondary);
+}
+
+.profile-action {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    --border-radius: 999px;
+    margin-left: 2px;
+}
+
+.profile-action app-avatar {
+    border: 2px solid var(--app-border);
+    border-radius: 999px;
+}

@@ -1,7 +1,9 @@
-<div class="empty-state">
-    <ion-icon [name]="icon" class="empty-icon"></ion-icon>
-    <h3 class="empty-title">{{ title }}</h3>
-    <p class="empty-description">{{ description }}</p>
+<div class="empty-state app-empty-state">
+    <div class="app-empty-state-icon">
+        <ion-icon [name]="icon" class="empty-icon"></ion-icon>
+    </div>
+    <h3 class="empty-title app-empty-state-title">{{ title }}</h3>
+    <p class="empty-description app-empty-state-description">{{ description }}</p>
     <ion-button
         *ngIf="showAction"
         expand="block"

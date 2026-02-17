@@ -19,7 +19,7 @@
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="displayNameControl?.touched && displayNameControl?.invalid">
                     <ion-icon name="person-outline" slot="start" class="field-icon"></ion-icon>
                     <ion-input formControlName="displayName" type="text" placeholder="Nombres" autocomplete="name">
@@ -33,7 +33,7 @@
             </div>
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="lastNameControl?.touched && lastNameControl?.invalid">
                     <ion-icon name="person-outline" slot="start" class="field-icon"></ion-icon>
                     <ion-input formControlName="lastName" type="text" placeholder="Apellidos" autocomplete="name">
@@ -47,7 +47,7 @@
             </div>
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="emailControl?.touched && emailControl?.invalid">
                     <ion-icon name="mail-outline" slot="start" class="field-icon"></ion-icon>
                     <ion-input formControlName="email" type="email" placeholder="Correo electrónico"
@@ -61,7 +61,7 @@
             </div>
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="passwordControl?.touched && passwordControl?.invalid">
                     <ion-icon name="lock-closed-outline" slot="start" class="field-icon"></ion-icon>
                     <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'"
@@ -91,7 +91,7 @@
             </div>
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="confirmPasswordControl?.touched && confirmPasswordControl?.invalid">
                     <ion-icon name="shield-checkmark-outline" slot="start" class="field-icon"></ion-icon>
                     <ion-input formControlName="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
@@ -111,7 +111,7 @@
             </div>
 
             <div class="form-field">
-                <ion-item lines="none" class="custom-input"
+                <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="birthDateControl?.touched && birthDateControl?.invalid"
                     (click)="openDateModal()">
                     <ion-icon name="calendar-outline" slot="start" class="field-icon"></ion-icon>

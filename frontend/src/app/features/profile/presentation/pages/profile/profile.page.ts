@@ -35,6 +35,10 @@ export class ProfilePage implements OnDestroy {
         this.themeService.toggleTheme();
     }
 
+    onThemeToggle(event: any): void {
+        this.themeService.setTheme(event?.detail?.checked ? 'dark' : 'light');
+    }
+
     get currentTheme(): ThemeMode {
         return this.themeService.currentTheme;
     }

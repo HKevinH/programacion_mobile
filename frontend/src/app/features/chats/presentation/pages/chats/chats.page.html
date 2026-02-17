@@ -1,13 +1,13 @@
 <ion-header class="ion-no-border">
-    <ion-toolbar>
+    <ion-toolbar class="app-header-toolbar">
         <ion-buttons slot="start">
-            <ion-button (click)="goBackToChats()">
+            <ion-button class="app-header-button" (click)="goBackToChats()">
                 <ion-icon name="arrow-back-outline"></ion-icon>
             </ion-button>
         </ion-buttons>
         <ion-title>
             <div class="chat-title">
-                <span>{{ friendName || 'Chat' }}</span>
+                <span class="chat-title-text">{{ friendName || 'Chat' }}</span>
                 <small *ngIf="friendId && activeChat.status === 'active'" class="active-conversation">Conversacion activa</small>
                 <small *ngIf="isTyping" class="typing-conversation">{{ friendName || 'Usuario' }} esta escribiendo...</small>
                 <small *ngIf="friendId && activeChat.status === 'inexistent'" class="inactive-conversation">Sin conversacion previa</small>
@@ -17,7 +17,7 @@
     </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="chats-content">
+<ion-content [fullscreen]="true" class="chats-content app-page-content">
     <ng-container *ngIf="friendId; else emptyState">
         <div class="messages-wrapper">
             <div
@@ -51,10 +51,11 @@
     </ng-template>
 </ion-content>
 
-<ion-footer *ngIf="friendId">
+<ion-footer *ngIf="friendId" class="chat-footer">
     <ion-toolbar>
         <form class="composer" (ngSubmit)="sendMessage()">
             <ion-input
+                class="composer-input"
                 [(ngModel)]="messageText"
                 name="messageText"
                 placeholder="Escribe un mensaje..."

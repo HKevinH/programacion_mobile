@@ -8,6 +8,11 @@
     line-height: 1.2;
 }
 
+.chat-title-text {
+    font-weight: 700;
+    color: var(--app-text-primary);
+}
+
 .active-conversation {
     font-size: 11px;
     color: var(--ion-color-success);
@@ -48,13 +53,15 @@
     max-width: 78%;
     border-radius: 16px;
     padding: 10px 12px;
-    background: #ffffff;
-    color: #1f2937;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    background: var(--app-surface);
+    color: var(--app-text-primary);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-soft);
 }
 
 .message-row.own .message-bubble {
-    background: #dcf8c6;
+    background: rgba(var(--ion-color-primary-rgb), 0.14);
+    border-color: rgba(var(--ion-color-primary-rgb), 0.32);
 }
 
 .message-bubble p {
@@ -65,7 +72,7 @@
 .message-bubble small {
     display: block;
     margin-top: 6px;
-    color: #6b7280;
+    color: var(--app-text-muted);
     font-size: 11px;
 }
 
@@ -84,12 +91,20 @@
 }
 
 .composer ion-input {
-    --background: #fff;
+    --background: var(--app-surface);
     --padding-start: 12px;
     --padding-end: 12px;
     --border-radius: 16px;
     border: 1px solid var(--app-border);
     border-radius: 16px;
+}
+
+.composer-input {
+    color: var(--app-text-primary);
+}
+
+.chat-footer ion-toolbar {
+    --background: var(--app-surface);
 }
 
 .empty-state {

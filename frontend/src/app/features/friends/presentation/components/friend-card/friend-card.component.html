@@ -1,4 +1,4 @@
-<ion-item class="friend-item" lines="none">
+<ion-item class="friend-item app-card" lines="none">
     <div slot="start" class="friend-avatar">
         <app-avatar
             [src]="friend.friendPhotoUrl || 'assets/icon/default-avatar.png'"
@@ -19,7 +19,7 @@
 
     <ion-button
         fill="clear"
-        color="medium"
+        class="app-header-button"
         slot="end"
         id="friend-options-{{friend.friendId}}"
         (click)="onOptionsClick($event)"

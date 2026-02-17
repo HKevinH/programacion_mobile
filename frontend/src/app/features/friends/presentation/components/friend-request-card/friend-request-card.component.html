@@ -1,12 +1,12 @@
-<ion-card class="friend-request-card">
+<ion-card class="friend-request-card app-card">
     <ion-card-content>
         <div class="request-content">
-            <ion-avatar class="user-avatar">
-                <img
-                    [src]="request.senderInfo?.photoUrl || 'assets/icon/default-avatar.png'"
-                    [alt]="request.senderInfo?.name || 'Usuario'"
-                />
-            </ion-avatar>
+            <app-avatar
+                class="user-avatar"
+                [src]="request.senderInfo?.photoUrl || 'assets/icon/default-avatar.png'"
+                [alt]="request.senderInfo?.name || 'Usuario'"
+                size="md"
+            ></app-avatar>
 
             <div class="user-info">
                 <h3 class="user-name">{{ request.senderInfo?.name || 'Usuario' }}</h3>
