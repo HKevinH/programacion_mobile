@@ -108,6 +108,11 @@ export class FirebaseInitializer {
     return admin.storage();
   }
 
+  static getMessaging(): admin.messaging.Messaging {
+    this.ensureInitialized();
+    return admin.messaging();
+  }
+
   private static ensureInitialized(): void {
     if (!this.initialized) {
       throw new Error(
