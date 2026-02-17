@@ -13,15 +13,16 @@ export class SendMessageUseCase {
     ) { }
 
     async execute(senderId: string, dto: CreateMessageDTO): Promise<MessageResponseDTO> {
+        const normalizedContent = dto.content.trim();
         const areFriends = await this.friendRepository.areFriends(senderId, dto.receiverId);
         if (!areFriends) {
-            throw new UserNotFriendError(senderId);
+            throw new UserNotFriendError(dto.receiverId);
         }
         const message: Message = {
             id: '',
             senderId,
             receiverId: dto.receiverId,
-            content: dto.content,
+            content: normalizedContent,
             createdAt: new Date(),
             read: false,
         };

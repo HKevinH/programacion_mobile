@@ -13,11 +13,15 @@ export class SocketService {
         private socket: Socket | null = null;
 
         connect(token?: string): void {
-                if (this.socket?.connected) return;
+                if (this.socket) {
+                        if (!this.socket.connected) this.socket.connect();
+                        return;
+                }
 
                 this.socket = io(environment.wsUrl, {
                         transports: ['websocket', 'polling'],
                         auth: token ? { token } : undefined,
+                        extraHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
                         autoConnect: true,
                 });
 
@@ -47,6 +51,23 @@ export class SocketService {
                         return;
                 }
                 this.socket.emit(event, payload);
+        }
+
+        emitWithAck<TResponse = unknown>(event: string, payload: unknown, timeoutMs: number = 8000): Promise<TResponse> {
+                return new Promise((resolve, reject) => {
+                        if (!this.socket?.connected) {
+                                reject(new Error(`[Socket] Cannot emit "${event}" — not connected`));
+                                return;
+                        }
+
+                        this.socket.timeout(timeoutMs).emit(event, payload, (err: Error | null, response: TResponse) => {
+                                if (err) {
+                                        reject(err);
+                                        return;
+                                }
+                                resolve(response);
+                        });
+                });
         }
 
         on<T>(event: string): Observable<T> {

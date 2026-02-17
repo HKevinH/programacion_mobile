@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { Message } from '../../domain/entities/message.entity';
 import { map } from 'rxjs/operators';
 import { ApiService } from 'src/app/core';
-import { MessageRepository } from '../../domain/repositories/message.repository';
+import { ActiveChatItem, MessageRepository } from '../../domain/repositories/message.repository';
 
 @Injectable({ providedIn: 'root' })
 export class HttpMessageRepository implements MessageRepository {
@@ -17,7 +17,7 @@ export class HttpMessageRepository implements MessageRepository {
         );
     }
 
-    getActiveChats(): Observable<{ friendId: string; lastMessage: Message; unreadCount: number }[]> {
+    getActiveChats(): Observable<ActiveChatItem[]> {
         return this.http.get<any>(`${this.apiUrl}/active`).pipe(
             map(res => res.data?.chats ?? [])
         );

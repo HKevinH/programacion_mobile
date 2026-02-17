@@ -23,4 +23,5 @@ export interface MessageResponseDTO {
  */
 export interface MessageListResponseDTO {
     messages: MessageResponseDTO[];
+    readMessageIds?: string[];
 }

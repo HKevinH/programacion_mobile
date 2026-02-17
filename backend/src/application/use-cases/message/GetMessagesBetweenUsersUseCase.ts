@@ -17,6 +17,15 @@ export class GetMessagesBetweenUsersUseCase {
             throw new UserNotFriendError(userB);
         }
         const messages = await this.messageRepository.getMessagesBetweenUsers(userA, userB);
+
+        let readMessageIds: string[] = [];
+        const unreadForCurrentUser = messages.filter(
+            (message) => message.receiverId === userA && !message.read
+        );
+        if (unreadForCurrentUser.length > 0) {
+            readMessageIds = await this.messageRepository.markConversationAsRead(userA, userB, userA);
+        }
+
         return {
             messages: messages.map(m => ({
                 id: m.id,
@@ -24,8 +33,9 @@ export class GetMessagesBetweenUsersUseCase {
                 receiverId: m.receiverId,
                 content: m.content,
                 createdAt: m.createdAt.toISOString(),
-                read: m.read,
-            }))
+                read: m.receiverId === userA ? true : m.read,
+            })),
+            readMessageIds,
         };
     }
 }

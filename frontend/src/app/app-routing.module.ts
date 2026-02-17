@@ -18,9 +18,8 @@ const routes: Routes = [
   },
   {
     path: 'chats',
-    loadChildren: () =>
-      import('./features/chats/presentation/chats.module').then(m => m.ChatsModule),
-    canActivate: [AuthGuard],
+    redirectTo: 'home/chats',
+    pathMatch: 'full',
   },
   {
     path: '',

@@ -1,0 +1,62 @@
+import { Server } from "socket.io";
+import {
+  getConversationRoom,
+  getUserRoom,
+  MessageCreatedPayload,
+  MessageReadPayload,
+  SOCKET_EVENTS,
+  TypingEventPayload,
+} from "../../interfaces/websocket/events";
+
+export class SocketGateway {
+  private static io: Server | null = null;
+
+  static setIO(io: Server): void {
+    this.io = io;
+  }
+
+  static emitMessageCreated(
+    senderId: string,
+    receiverId: string,
+    payload: MessageCreatedPayload,
+  ): void {
+    if (!this.io) return;
+
+    this.io.to(getUserRoom(senderId)).emit(SOCKET_EVENTS.MESSAGE_CREATED, payload);
+    this.io
+      .to(getUserRoom(receiverId))
+      .emit(SOCKET_EVENTS.MESSAGE_CREATED, payload);
+    this.io
+      .to(getConversationRoom(senderId, receiverId))
+      .emit(SOCKET_EVENTS.MESSAGE_CREATED, payload);
+  }
+
+  static emitMessagesRead(payload: MessageReadPayload): void {
+    if (!this.io) return;
+
+    this.io
+      .to(getUserRoom(payload.readerId))
+      .emit(SOCKET_EVENTS.MESSAGE_READ, payload);
+    this.io
+      .to(getUserRoom(payload.peerId))
+      .emit(SOCKET_EVENTS.MESSAGE_READ, payload);
+    this.io
+      .to(getConversationRoom(payload.readerId, payload.peerId))
+      .emit(SOCKET_EVENTS.MESSAGE_READ, payload);
+  }
+
+  static emitTyping(payload: TypingEventPayload): void {
+    if (!this.io) return;
+
+    this.io.to(getUserRoom(payload.peerId)).emit(
+      payload.isTyping ? SOCKET_EVENTS.TYPING_START : SOCKET_EVENTS.TYPING_STOP,
+      payload
+    );
+    this.io
+      .to(getConversationRoom(payload.userId, payload.peerId))
+      .emit(
+        payload.isTyping ? SOCKET_EVENTS.TYPING_START : SOCKET_EVENTS.TYPING_STOP,
+        payload
+      );
+  }
+}

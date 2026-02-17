@@ -25,8 +25,27 @@ export class FirebaseMessageRepository implements MessageRepository {
         };
         // Estructura: messages/{conversationId}/messages/{messageId}
         const conversationId = this.getConversationId(message.senderId, message.receiverId);
-        await this.db.collection(this.collection)
-            .doc(conversationId)
+        const conversationRef = this.db.collection(this.collection).doc(conversationId);
+
+        // Asegura documento padre de conversación para listar chats activos.
+        await conversationRef.set(
+            {
+                id: conversationId,
+                participants: [message.senderId, message.receiverId],
+                updatedAt: doc.createdAt.toISOString(),
+                lastMessage: {
+                    id,
+                    senderId: message.senderId,
+                    receiverId: message.receiverId,
+                    content: message.content,
+                    createdAt: doc.createdAt.toISOString(),
+                    read: false,
+                },
+            },
+            { merge: true }
+        );
+
+        await conversationRef
             .collection('messages')
             .doc(id)
             .set({ ...doc, createdAt: doc.createdAt.toISOString() });
@@ -55,12 +74,16 @@ export class FirebaseMessageRepository implements MessageRepository {
     }
 
     async getActiveChats(userId: string): Promise<any[]> {
-        // Obtener todas las conversaciones donde participa userId
+        // Retrocompatible: trae conversaciones nuevas y legacy.
         const conversationsSnapshot = await this.db.collection(this.collection).get();
         const chats: any[] = [];
         for (const doc of conversationsSnapshot.docs) {
             const conversationId = doc.id;
-            if (!conversationId.includes(userId)) continue;
+            const conversationData = doc.data() ?? {};
+            const storedParticipants = Array.isArray(conversationData.participants)
+                ? conversationData.participants.filter((id: unknown) => typeof id === 'string')
+                : [];
+
             const messagesSnapshot = await this.db.collection(this.collection)
                 .doc(conversationId)
                 .collection('messages')
@@ -69,6 +92,27 @@ export class FirebaseMessageRepository implements MessageRepository {
                 .get();
             const lastMessageDoc = messagesSnapshot.docs[0];
             const lastMessage = lastMessageDoc ? lastMessageDoc.data() : null;
+            if (!lastMessage) continue;
+
+            const inferredParticipants = [
+                lastMessage.senderId,
+                lastMessage.receiverId,
+            ].filter((id): id is string => typeof id === 'string' && id.length > 0);
+
+            const conversationIds = conversationId.split('_');
+            const hasUserByParticipants = storedParticipants.includes(userId);
+            const hasUserByLastMessage = inferredParticipants.includes(userId);
+            const hasUserByConversationId = conversationIds.includes(userId);
+            if (!hasUserByParticipants && !hasUserByLastMessage && !hasUserByConversationId) {
+                continue;
+            }
+
+            const friendId =
+                lastMessage.senderId === userId
+                    ? lastMessage.receiverId
+                    : lastMessage.senderId;
+            if (!friendId) continue;
+
             // Contar mensajes no leídos
             const unreadSnapshot = await this.db.collection(this.collection)
                 .doc(conversationId)
@@ -78,8 +122,6 @@ export class FirebaseMessageRepository implements MessageRepository {
                 .get();
             const unreadCount = unreadSnapshot.size;
             // Info del otro usuario
-            const ids = conversationId.split('_');
-            const friendId = ids.find(id => id !== userId);
             let friendName = '';
             let friendPhotoUrl = null;
             if (this.userRepo && typeof this.userRepo.findById === 'function') {
@@ -89,6 +131,28 @@ export class FirebaseMessageRepository implements MessageRepository {
                     friendPhotoUrl = friend.photoUrl || null;
                 }
             }
+
+            // Auto-reparar metadata de conversaciones legacy.
+            const shouldBackfillParticipants =
+                storedParticipants.length === 0 ||
+                !storedParticipants.includes(lastMessage.senderId) ||
+                !storedParticipants.includes(lastMessage.receiverId);
+            const shouldBackfillLastMessage =
+                !conversationData.lastMessage ||
+                conversationData.lastMessage?.id !== lastMessage.id;
+            if (shouldBackfillParticipants || shouldBackfillLastMessage) {
+                await this.db.collection(this.collection).doc(conversationId).set(
+                    {
+                        participants: Array.from(
+                            new Set([...storedParticipants, ...inferredParticipants])
+                        ),
+                        updatedAt: lastMessage.createdAt,
+                        lastMessage,
+                    },
+                    { merge: true }
+                );
+            }
+
             chats.push({
                 chatId: conversationId,
                 friendId,
@@ -106,7 +170,35 @@ export class FirebaseMessageRepository implements MessageRepository {
     }
 
     async markAsRead(messageId: string, userId: string): Promise<void> {
-        // Opcional: actualizar campo 'read' en el mensaje
+        // Mantener compatibilidad del contrato actual.
+        // El flujo principal de lectura usa markConversationAsRead para evitar collectionGroup/index.
+        if (!messageId || !userId) return;
+    }
+
+    async markConversationAsRead(userA: string, userB: string, userId: string): Promise<string[]> {
+        const conversationId = this.getConversationId(userA, userB);
+        const unreadSnapshot = await this.db.collection(this.collection)
+            .doc(conversationId)
+            .collection('messages')
+            .where('receiverId', '==', userId)
+            .where('read', '==', false)
+            .get();
+
+        if (unreadSnapshot.empty) return [];
+
+        const batch = this.db.batch();
+        const updatedIds: string[] = [];
+        unreadSnapshot.docs.forEach((doc) => {
+            batch.update(doc.ref, { read: true });
+            const data = doc.data();
+            if (typeof data.id === 'string') {
+                updatedIds.push(data.id);
+            } else {
+                updatedIds.push(doc.id);
+            }
+        });
+        await batch.commit();
+        return updatedIds;
     }
 
     private getConversationId(userA: string, userB: string): string {

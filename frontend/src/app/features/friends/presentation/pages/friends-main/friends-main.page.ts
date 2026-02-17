@@ -7,6 +7,7 @@ import { UserSearchService } from '../../../infrastructure/services/user-search.
 import { UserSearchMapper } from '../../../infrastructure/mappers/user-search.mapper';
 import { UserCardData, UserCardAction } from 'src/app/shared/components/user-card/user-card.component';
 import { Friend } from '../../../domain/entities/friend.entity';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-friends-main',
@@ -37,6 +38,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         private readonly friendState: FriendState,
         private readonly userSearchService: UserSearchService,
         private readonly toastController: ToastController,
+        private readonly router: Router,
     ) { }
 
     ngOnInit(): void {
@@ -63,7 +65,12 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     }
 
     onOpenChat(friend: Friend): void {
-        window.location.href = `/chats?friendId=${friend.friendId}`;
+        this.router.navigate(['/home/chats/chat'], {
+            queryParams: {
+                friendId: friend.friendId,
+                friendName: friend.friendName,
+            },
+        });
     }
 
     onFriendSearchChange(event: any): void {
