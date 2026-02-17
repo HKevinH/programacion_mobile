@@ -1,12 +1,13 @@
-import 'reflect-metadata';
-import { container } from 'tsyringe';
-import { ConsoleLogger } from '../../shared/logger/Logger';
-import { envConfig } from '../../shared/env/envConfig';
-import { FirestoreUserRepository } from '../repositories/FirestoreUserRepository';
-import { FirebaseAuthService } from '../auth/FirebaseAuthService';
-import { FirebaseInitializer } from './firebase';
-import { FirestoreSportsRepository } from 'infrastructure/repositories/FirestoreSportsRepository';
-import { FirebaseFriendRepository } from 'infrastructure/repositories/FirebaseFriendRepository';
+import "reflect-metadata";
+import { container } from "tsyringe";
+import { ConsoleLogger } from "../../shared/logger/Logger";
+import { envConfig } from "../../shared/env/envConfig";
+import { FirestoreUserRepository } from "../repositories/FirestoreUserRepository";
+import { FirebaseAuthService } from "../auth/FirebaseAuthService";
+import { FirebaseInitializer } from "./firebase";
+import { FirestoreSportsRepository } from "infrastructure/repositories/FirestoreSportsRepository";
+import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
+import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
 
 /**
  * Inyeccion de dependencias
@@ -16,36 +17,48 @@ import { FirebaseFriendRepository } from 'infrastructure/repositories/FirebaseFr
  * se enlazan con sus interfaces.
  */
 export function configureDependencies(): void {
-    const logger = new ConsoleLogger();
+  const logger = new ConsoleLogger();
 
-    container.registerSingleton('Logger', ConsoleLogger);
+  container.registerSingleton("Logger", ConsoleLogger);
 
-    // -- Repositories & Services --
-    if (envConfig.hasFirebaseServiceAccountFile || envConfig.hasFirebaseInlineCredentials) {
-        FirebaseInitializer.initialize(logger);
-        const firestore = FirebaseInitializer.getFirestore();
+  // -- Repositories & Services --
+  if (
+    envConfig.hasFirebaseServiceAccountFile ||
+    envConfig.hasFirebaseInlineCredentials
+  ) {
+    FirebaseInitializer.initialize(logger);
+    const firestore = FirebaseInitializer.getFirestore();
 
-        container.register('UserRepository', {
-            useValue: new FirestoreUserRepository(firestore),
-        });
-        logger.info('[DI] UserRepository → FirestoreUserRepository');
+    const userRepo = new FirestoreUserRepository(firestore);
+    container.register("UserRepository", { useValue: userRepo });
+    logger.info("[DI] UserRepository → FirestoreUserRepository");
 
-        container.register('FirebaseAuthService', {
-            useValue: new FirebaseAuthService(logger),
-        });
-        logger.info('[DI] FirebaseAuthService → FirebaseAuthService');
+    container.register("FirebaseAuthService", {
+      useValue: new FirebaseAuthService(logger),
+    });
+    logger.info("[DI] FirebaseAuthService → FirebaseAuthService");
 
-        container.register('SportsRepository', {
-            useValue: new FirestoreSportsRepository(firestore),
-        });
-        logger.info('[DI] SportsRepository → FirestoreSportsRepository');
+    container.register("SportsRepository", {
+      useValue: new FirestoreSportsRepository(firestore),
+    });
+    logger.info("[DI] SportsRepository → FirestoreSportsRepository");
 
-        container.register('FriendRepository', {
-            useValue: new FirebaseFriendRepository(firestore),
-        });
+    container.register("FriendRepository", {
+      useValue: new FirebaseFriendRepository(firestore),
+    });
+    logger.info("[DI] FriendRepository → FirebaseFriendRepository");
 
-        logger.info('[DI] FriendRepository → FirebaseFriendRepository');
-    } else {
-        logger.warn('[DI] UserRepository  (no Firebase credentials found)');
-    }
+    const messageRepo = new FirebaseMessageRepository(userRepo);
+    container.register("MessageRepository", { useValue: messageRepo });
+    logger.info("[DI] MessageRepository → FirebaseMessageRepository");
+
+    // Register GetActiveChatsUseCase
+    logger.info("[DI] GetActiveChatsUseCase → GetActiveChatsUseCase");
+  } else {
+    logger.warn("[DI] UserRepository  (no Firebase credentials found)");
+    container.register("MessageRepository", {
+      useValue: new FirebaseMessageRepository(),
+    });
+    logger.info("[DI] MessageRepository → FirebaseMessageRepository");
+  }
 }

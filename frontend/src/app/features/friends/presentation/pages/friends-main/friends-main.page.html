@@ -23,7 +23,7 @@
 
         @if (filteredFriends.length > 0) {
         <ion-list>
-            <app-friend-card *ngFor="let friend of filteredFriends" [friend]="friend"></app-friend-card>
+            <app-friend-card *ngFor="let friend of filteredFriends" [friend]="friend" (sendMessage)="onOpenChat(friend)" (removeFriend)="onRemoveFriend(friend)"></app-friend-card>
         </ion-list>
         }
         <app-empty-state *ngIf="filteredFriends.length === 0" icon="people-outline" title="No tienes amigos"

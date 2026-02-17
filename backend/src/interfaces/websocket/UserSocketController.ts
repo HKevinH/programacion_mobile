@@ -35,9 +35,13 @@ export class UserSocketController {
                     ...payload,
                     socketId: socket.id,
                 });
+                if (!user) {
+                    throw new Error('User cannot be connected');
+                }
 
                 // Join a personal room
                 socket.join(`user:${user.id}`);
+                socket.data.userId = user.id;
 
                 // Notify the connected client
                 socket.emit('user:connected', { success: true, data: user });

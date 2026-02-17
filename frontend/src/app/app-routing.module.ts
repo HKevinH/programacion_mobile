@@ -17,6 +17,11 @@ const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'chats',
+    redirectTo: 'home/chats',
+    pathMatch: 'full',
+  },
+  {
     path: '',
     redirectTo: 'auth/login',
     pathMatch: 'full',
