@@ -57,6 +57,17 @@ export class HttpAuthRepository extends AuthRepository {
         );
     }
 
+    updateProfileImage(file: File): Observable<{ profileImageUrl: string }> {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        return this.api.patch<ApiResponse<{ userId: string; profileImageUrl: string }>>('/users/profile-image', formData).pipe(
+            map(res => ({
+                profileImageUrl: res.data.profileImageUrl,
+            })),
+        );
+    }
+
     private persistSession(session: AuthSession): void {
         this.tokenService.setTokens(session.accessToken, session.refreshToken);
     }

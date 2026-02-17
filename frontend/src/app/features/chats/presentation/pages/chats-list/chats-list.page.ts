@@ -20,6 +20,7 @@ interface ActiveChatViewModel {
 })
 export class ChatsListPage implements OnInit, OnDestroy {
     chats: ActiveChatViewModel[] = [];
+    searchTerm = '';
     private readonly destroy$ = new Subject<void>();
 
     constructor(
@@ -55,6 +56,23 @@ export class ChatsListPage implements OnInit, OnDestroy {
                 friendName: chat.friend.friendName,
             },
         });
+    }
+
+    onSearchChange(event: any): void {
+        this.searchTerm = (event?.detail?.value || '').toLowerCase().trim();
+    }
+
+    get displayedChats(): ActiveChatViewModel[] {
+        if (!this.searchTerm) return this.chats;
+        return this.chats.filter((chat) => {
+            const friendName = chat.friend.friendName.toLowerCase();
+            const content = chat.lastMessage.content.toLowerCase();
+            return friendName.includes(this.searchTerm) || content.includes(this.searchTerm);
+        });
+    }
+
+    goToFriends(): void {
+        this.router.navigateByUrl('/home/friends');
     }
 
     getCurrentUserId(): string {

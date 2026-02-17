@@ -8,6 +8,7 @@ import { CreateUserUseCase } from "application/use-cases/users/CreateUser.usecas
 import { LoginUserUseCase } from "application/use-cases/users/LoginUser.usecase";
 import { LogoutUserUseCase } from "application/use-cases/users/LogoutUser.usecase";
 import { SearchUsersUseCase } from "application/use-cases/users/SearchUsers.usecase";
+import { UpdateUserProfileImageUseCase } from "application/use-cases/users/UpdateUserProfileImage.usecase";
 import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
 import {
   CreateUserInput,
@@ -39,6 +40,8 @@ export class UserController {
     private readonly logoutUserUseCase: LogoutUserUseCase,
     @inject(SearchUsersUseCase)
     private readonly searchUsersUseCase: SearchUsersUseCase,
+    @inject(UpdateUserProfileImageUseCase)
+    private readonly updateUserProfileImageUseCase: UpdateUserProfileImageUseCase,
   ) {}
 
   /**
@@ -199,6 +202,49 @@ export class UserController {
       const currentUserId = req.user?.uid;
 
       const result = await this.searchUsersUseCase.execute(q, currentUserId);
+
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateProfileImage(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = req.user?.uid;
+      const file = req.file as Express.Multer.File | undefined;
+
+      if (!userId) {
+        res.status(401).json({
+          success: false,
+          message: "User not authenticated",
+        });
+        return;
+      }
+
+      if (!file) {
+        res.status(400).json({
+          success: false,
+          message: "Image file is required",
+        });
+        return;
+      }
+
+      const result = await this.updateUserProfileImageUseCase.execute({
+        requesterUserId: userId,
+        targetUserId: userId,
+        fileBuffer: file.buffer,
+        mimeType: file.mimetype,
+        originalName: file.originalname,
+        fileSize: file.size,
+      });
 
       res.status(200).json({
         success: true,

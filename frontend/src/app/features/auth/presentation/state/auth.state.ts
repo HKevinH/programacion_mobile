@@ -6,6 +6,7 @@ import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
 import { LoginUserUseCase } from '../../application/use-cases/login-user.use-case';
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
+import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
 
 /**
@@ -53,6 +54,7 @@ export class AuthState {
         private readonly registerUseCase: RegisterUserUseCase,
         private readonly loginUseCase: LoginUserUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
+        private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
         private readonly tokenService: TokenService,
     ) {
         // Checkear sesión existente
@@ -104,6 +106,30 @@ export class AuthState {
 
     clearError(): void {
         this.patchState({ error: null });
+    }
+
+    updateProfileImage(file: File): Observable<{ profileImageUrl: string }> {
+        this.patchState({ isLoading: true, error: null });
+        return this.updateProfileImageUseCase.execute(file).pipe(
+            tap(({ profileImageUrl }) => {
+                const currentUser = this.snapshot.user;
+                if (!currentUser) return;
+
+                this.patchState({
+                    user: {
+                        ...currentUser,
+                        profileImageUrl,
+                        photoUrl: profileImageUrl,
+                        updatedAt: new Date(),
+                    },
+                });
+            }),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
     }
 
     private onAuthSuccess(session: AuthSession): void {

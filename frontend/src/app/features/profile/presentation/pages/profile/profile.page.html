@@ -1,36 +1,60 @@
-<ion-header class="ion-no-border">
-    <ion-toolbar>
-        <ion-title>Perfil</ion-title>
-    </ion-toolbar>
-</ion-header>
+<app-main-header></app-main-header>
 
-<ion-content [fullscreen]="true" class="profile-content">
-    <ion-header collapse="condense">
-        <ion-toolbar>
-            <ion-title size="large">Perfil</ion-title>
-        </ion-toolbar>
-    </ion-header>
+<ion-content [fullscreen]="true" class="profile-content app-page-content">
+    <div class="app-page-container">
 
     <!-- Profile Card -->
-    <div class="profile-card">
-        <div class="avatar">
-            <ion-icon name="person-outline"></ion-icon>
-        </div>
+    <div class="profile-card app-card">
         <ng-container *ngIf="user$ | async as user; else noUser">
+            <app-avatar
+                [src]="selectedImagePreview || user.profileImageUrl || user.photoUrl || null"
+                [alt]="user.displayName"
+                size="xl"
+            ></app-avatar>
             <h2 class="user-name">{{ user.displayName }}</h2>
             <p class="user-email">{{ user.email }}</p>
         </ng-container>
         <ng-template #noUser>
+            <app-avatar [src]="null" alt="Usuario" size="xl"></app-avatar>
             <h2 class="user-name">Usuario</h2>
             <p class="user-email">Conectado</p>
         </ng-template>
+        <div class="avatar-actions">
+            <ion-button
+                fill="outline"
+                size="small"
+                class="avatar-upload-btn"
+                [disabled]="isUpdatingAvatar"
+                (click)="profileImageInput.click()"
+            >
+                <ion-icon name="camera-outline" slot="start"></ion-icon>
+                Subir foto
+            </ion-button>
+            <ion-button
+                fill="clear"
+                size="small"
+                class="avatar-default-btn"
+                [disabled]="isUpdatingAvatar"
+                (click)="onUseDefaultAvatar()"
+            >
+                <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+                Usar avatar default
+            </ion-button>
+        </div>
+        <input
+            #profileImageInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="hidden-file-input"
+            (change)="onSelectProfileImage($event)"
+        />
     </div>
 
     <!-- Settings List -->
     <ion-list lines="none" class="settings-list">
 
         <!-- Theme Toggle -->
-        <ion-item class="settings-item" (click)="toggleTheme()" detail="false" button>
+        <ion-item class="settings-item" detail="false">
             <div class="setting-icon setting-icon--theme" slot="start">
                 <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
             </div>
@@ -38,7 +62,7 @@
                 <h3>Tema</h3>
                 <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
             </ion-label>
-            <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="toggleTheme()" color="primary">
+            <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
             </ion-toggle>
         </ion-item>
 
@@ -73,5 +97,5 @@
             Cerrar Sesión
         </ion-button>
     </div>
-
+</div>
 </ion-content>

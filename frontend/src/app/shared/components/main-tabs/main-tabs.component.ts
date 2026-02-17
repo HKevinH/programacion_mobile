@@ -11,4 +11,5 @@ import { Component } from '@angular/core';
     styleUrls: ['./main-tabs.component.scss'],
     standalone: false,
 })
-export class MainTabsComponent { }
+export class MainTabsComponent {
+}

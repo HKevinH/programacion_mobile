@@ -249,7 +249,8 @@ export class FirebaseFriendRepository implements FriendRepository {
         userData.firstName + " " + userData.lastName ||
         "Usuario",
       email: userData.email || "",
-      photoUrl: userData.photoUrl || userData.photoURL || null,
+      photoUrl:
+        userData.profileImageUrl || userData.photoUrl || userData.photoURL || null,
       isOnline: userData.isOnline || false,
     };
   }

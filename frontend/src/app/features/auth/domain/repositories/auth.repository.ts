@@ -32,6 +32,11 @@ export abstract class AuthRepository {
      * Refresh the access token using the refresh token.
      */
     abstract refreshToken(refreshToken: string): Observable<AuthSession>;
+
+    /**
+     * Upload and update user profile image.
+     */
+    abstract updateProfileImage(file: File): Observable<{ profileImageUrl: string }>;
 }
 
 export interface RegisterParams {

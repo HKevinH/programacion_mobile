@@ -4,15 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { HomePageRoutingModule } from './home-routing.module';
-import { MainTabsComponent } from '../../../../layouts/main-tabs/main-tabs.component';
+import { MainTabsComponent } from '../../../../shared/components/main-tabs/main-tabs.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonicModule,
-    HomePageRoutingModule
-  ],
-  declarations: [MainTabsComponent]
+  imports: [CommonModule, FormsModule, IonicModule, HomePageRoutingModule],
+  declarations: [MainTabsComponent],
 })
 export class HomePageModule {}

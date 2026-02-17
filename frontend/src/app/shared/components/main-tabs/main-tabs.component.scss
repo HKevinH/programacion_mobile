@@ -1,0 +1,68 @@
+// ──────────────────────────────────────
+// Tabs Layout — Bottom Tab Bar Styles
+// ──────────────────────────────────────
+
+:host {
+  --app-main-tabs-height: 62px;
+  --app-main-tabs-gap: 12px;
+  --app-main-tabs-content-offset: calc(
+    var(--app-main-tabs-height) +
+    var(--app-main-tabs-gap) +
+    env(safe-area-inset-bottom, 0px) +
+    18px
+  );
+}
+
+.app-tab-bar {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  --background: var(--app-surface);
+  --border: 0;
+  --color: var(--app-text-muted);
+  --color-selected: var(--ion-color-primary);
+  position: fixed;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  left: 14px;
+  right: 14px;
+  width: auto;
+  min-height: var(--app-main-tabs-height);
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  padding: 6px 8px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.2s ease;
+  box-shadow: var(--app-shadow-soft);
+  backdrop-filter: blur(10px);
+  z-index: 30;
+}
+
+.app-tab-button {
+  --color: var(--app-text-muted);
+  --color-selected: var(--ion-color-primary);
+  --ripple-color: var(--ion-color-primary);
+  transition: color 0.2s ease;
+
+  flex: 0 0 auto;
+  max-width: 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+
+  ion-icon {
+    font-size: 24px;
+    transition: transform 0.2s ease;
+  }
+
+  &[aria-selected="true"] ion-icon,
+  &.tab-selected ion-icon {
+    transform: scale(1.1);
+  }
+
+  &[aria-selected="true"],
+  &.tab-selected {
+    background: rgba(var(--ion-color-primary-rgb), 0.14);
+  }
+}

@@ -99,6 +99,7 @@ export class FirestoreUserRepository implements UserRepository {
             birthDate: data.birthDate instanceof admin.firestore.Timestamp
                 ? data.birthDate.toDate()
                 : new Date(data.birthDate),
+            profileImageUrl: data.profileImageUrl ?? data.photoUrl ?? data.photoURL ?? null,
             isOnline: data.isOnline ?? false,
             createdAt: data.createdAt instanceof admin.firestore.Timestamp
                 ? data.createdAt.toDate()

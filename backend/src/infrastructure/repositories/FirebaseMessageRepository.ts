@@ -128,7 +128,7 @@ export class FirebaseMessageRepository implements MessageRepository {
                 const friend = await this.userRepo.findById(friendId);
                 if (friend) {
                     friendName = friend.fullName || `${friend.firstName} ${friend.lastName}`;
-                    friendPhotoUrl = friend.photoUrl || null;
+                    friendPhotoUrl = friend.profileImageUrl || friend.photoUrl || null;
                 }
             }
 

@@ -8,6 +8,7 @@ import { FirebaseInitializer } from "./firebase";
 import { FirestoreSportsRepository } from "infrastructure/repositories/FirestoreSportsRepository";
 import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
 import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
+import { FirebaseProfileImageStorageService } from "../storage/FirebaseProfileImageStorageService";
 
 /**
  * Inyeccion de dependencias
@@ -38,6 +39,13 @@ export function configureDependencies(): void {
     });
     logger.info("[DI] FirebaseAuthService → FirebaseAuthService");
 
+    container.register("ProfileImageStorageService", {
+      useValue: new FirebaseProfileImageStorageService(),
+    });
+    logger.info(
+      "[DI] ProfileImageStorageService → FirebaseProfileImageStorageService",
+    );
+
     container.register("SportsRepository", {
       useValue: new FirestoreSportsRepository(firestore),
     });
@@ -56,6 +64,15 @@ export function configureDependencies(): void {
     logger.info("[DI] GetActiveChatsUseCase → GetActiveChatsUseCase");
   } else {
     logger.warn("[DI] UserRepository  (no Firebase credentials found)");
+    container.register("ProfileImageStorageService", {
+      useValue: {
+        async uploadUserProfileImage(): Promise<string> {
+          throw new Error(
+            "Profile image storage is not configured. Firebase credentials are required.",
+          );
+        },
+      },
+    });
     container.register("MessageRepository", {
       useValue: new FirebaseMessageRepository(),
     });

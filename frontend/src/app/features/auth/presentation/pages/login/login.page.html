@@ -20,7 +20,7 @@
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
 
       <div class="form-field">
-        <ion-item lines="none" class="custom-input"
+        <ion-item lines="none" class="custom-input app-input-item"
           [class.input-error]="emailControl?.touched && emailControl?.invalid">
           <ion-icon name="mail-outline" slot="start" class="field-icon"></ion-icon>
           <ion-input formControlName="email" type="email" placeholder="Correo electrónico" autocomplete="email"
@@ -34,7 +34,7 @@
       </div>
 
       <div class="form-field">
-        <ion-item lines="none" class="custom-input"
+        <ion-item lines="none" class="custom-input app-input-item"
           [class.input-error]="passwordControl?.touched && passwordControl?.invalid">
           <ion-icon name="lock-closed-outline" slot="start" class="field-icon"></ion-icon>
           <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="Contraseña"
