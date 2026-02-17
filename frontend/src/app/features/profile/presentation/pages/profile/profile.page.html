@@ -13,17 +13,49 @@
 
     <!-- Profile Card -->
     <div class="profile-card">
-        <div class="avatar">
-            <ion-icon name="person-outline"></ion-icon>
-        </div>
         <ng-container *ngIf="user$ | async as user; else noUser">
+            <app-avatar
+                [src]="selectedImagePreview || user.profileImageUrl || user.photoUrl || null"
+                [alt]="user.displayName"
+                size="xl"
+            ></app-avatar>
             <h2 class="user-name">{{ user.displayName }}</h2>
             <p class="user-email">{{ user.email }}</p>
         </ng-container>
         <ng-template #noUser>
+            <app-avatar [src]="null" alt="Usuario" size="xl"></app-avatar>
             <h2 class="user-name">Usuario</h2>
             <p class="user-email">Conectado</p>
         </ng-template>
+        <div class="avatar-actions">
+            <ion-button
+                fill="outline"
+                size="small"
+                class="avatar-upload-btn"
+                [disabled]="isUpdatingAvatar"
+                (click)="profileImageInput.click()"
+            >
+                <ion-icon name="camera-outline" slot="start"></ion-icon>
+                Subir foto
+            </ion-button>
+            <ion-button
+                fill="clear"
+                size="small"
+                class="avatar-default-btn"
+                [disabled]="isUpdatingAvatar"
+                (click)="onUseDefaultAvatar()"
+            >
+                <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+                Usar avatar default
+            </ion-button>
+        </div>
+        <input
+            #profileImageInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="hidden-file-input"
+            (change)="onSelectProfileImage($event)"
+        />
     </div>
 
     <!-- Settings List -->

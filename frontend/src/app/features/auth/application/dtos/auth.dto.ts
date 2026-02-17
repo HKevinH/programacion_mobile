@@ -17,26 +17,34 @@ export interface LoginRequestDto {
 export interface AuthResponseDto {
     readonly id: string;
     readonly email: string;
-    readonly displayName: string;
+    readonly displayName?: string;
+    readonly firstName?: string;
+    readonly lastName?: string;
+    readonly fullName?: string;
+    readonly profileImageUrl?: string;
     readonly photoUrl?: string;
-    readonly role: string;
-    readonly isActive: boolean;
-    readonly createdAt: string;
-    readonly updatedAt: string;
+    readonly role?: string;
+    readonly isActive?: boolean;
+    readonly createdAt?: string;
+    readonly updatedAt?: string;
     readonly accessToken: string;
     readonly refreshToken: string;
-    readonly expiresIn: number;
+    readonly expiresIn: number | string;
 }
 
 export interface UserDto {
     readonly id: string;
     readonly email: string;
-    readonly displayName: string;
+    readonly displayName?: string;
+    readonly firstName?: string;
+    readonly lastName?: string;
+    readonly fullName?: string;
+    readonly profileImageUrl?: string;
     readonly photoUrl?: string;
-    readonly role: string;
-    readonly isActive: boolean;
-    readonly createdAt: string;
-    readonly updatedAt: string;
+    readonly role?: string;
+    readonly isActive?: boolean;
+    readonly createdAt?: string;
+    readonly updatedAt?: string;
 }
 
 export interface ApiResponse<T> {

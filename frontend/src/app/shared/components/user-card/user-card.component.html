@@ -6,18 +6,15 @@
     (click)="onCardClick()"
 >
     <!-- Avatar Section -->
-    <ion-avatar slot="start" class="user-avatar">
-        <img 
-            [src]="user.photoUrl || defaultAvatar" 
+    <div slot="start" class="user-avatar">
+        <app-avatar
+            [src]="user.photoUrl || defaultAvatar"
             [alt]="user.name"
-            (error)="$any($event.target).src = defaultAvatar"
-        />
-        <div 
-            *ngIf="showOnlineStatus && user.isOnline !== undefined" 
-            class="online-indicator" 
-            [class.online]="user.isOnline"
-        ></div>
-    </ion-avatar>
+            size="md"
+            [showOnlineStatus]="showOnlineStatus && user.isOnline !== undefined"
+            [isOnline]="!!user.isOnline"
+        ></app-avatar>
+    </div>
 
     <!-- User Info -->
     <ion-label>

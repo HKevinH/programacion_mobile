@@ -19,6 +19,7 @@ export interface UserProps {
     lastName: string;
     email: string;
     birthDate: Date;
+    profileImageUrl?: string | null;
     isOnline?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
@@ -31,6 +32,7 @@ export class User {
     private readonly _lastName: string;
     private readonly _email: Email;
     private readonly _birthDate: Date;
+    private _profileImageUrl: string | null;
     private _isOnline: boolean;
     private readonly _createdAt: Date;
     private _updatedAt: Date;
@@ -42,6 +44,7 @@ export class User {
         lastName: string;
         email: Email;
         birthDate: Date;
+        profileImageUrl: string | null;
         isOnline: boolean;
         createdAt: Date;
         updatedAt: Date;
@@ -52,6 +55,7 @@ export class User {
         this._lastName = props.lastName;
         this._email = props.email;
         this._birthDate = props.birthDate;
+        this._profileImageUrl = props.profileImageUrl;
         this._isOnline = props.isOnline;
         this._createdAt = props.createdAt;
         this._updatedAt = props.updatedAt;
@@ -87,6 +91,7 @@ export class User {
             lastName: props.lastName.trim(),
             email,
             birthDate,
+            profileImageUrl: props.profileImageUrl?.trim() || null,
             isOnline: props.isOnline ?? false,
             createdAt: props.createdAt ?? new Date(),
             updatedAt: props.updatedAt ?? new Date(),
@@ -123,6 +128,15 @@ export class User {
         return this._isOnline;
     }
 
+    get profileImageUrl(): string | null {
+        return this._profileImageUrl;
+    }
+
+    // Compatibilidad con código existente.
+    get photoUrl(): string | null {
+        return this._profileImageUrl;
+    }
+
     get createdAt(): Date {
         return this._createdAt;
     }
@@ -146,6 +160,15 @@ export class User {
         this._updatedAt = new Date();
     }
 
+    updateProfileImage(profileImageUrl: string): void {
+        if (!profileImageUrl || !profileImageUrl.trim()) {
+            throw new Error('Profile image URL is required');
+        }
+
+        this._profileImageUrl = profileImageUrl.trim();
+        this._updatedAt = new Date();
+    }
+
     // --- Serialization ---
     toPrimitives() {
         return {
@@ -155,6 +178,7 @@ export class User {
             fullName: this.fullName,
             email: this._email.value,
             birthDate: this._birthDate,
+            profileImageUrl: this._profileImageUrl,
             isOnline: this._isOnline,
             createdAt: this._createdAt,
             updatedAt: this._updatedAt,

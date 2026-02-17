@@ -6,6 +6,7 @@ export interface User {
     readonly id: string;
     readonly email: string;
     readonly displayName: string;
+    readonly profileImageUrl?: string;
     readonly photoUrl?: string;
     readonly role: UserRole;
     readonly isActive: boolean;
@@ -23,7 +24,8 @@ export function createUser(data: Partial<User> & Pick<User, 'id' | 'email'>): Us
         id: data.id,
         email: data.email,
         displayName: data.displayName ?? data.email.split('@')[0],
-        photoUrl: data.photoUrl,
+        profileImageUrl: data.profileImageUrl ?? data.photoUrl,
+        photoUrl: data.photoUrl ?? data.profileImageUrl,
         role: data.role ?? 'user',
         isActive: data.isActive ?? true,
         createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),

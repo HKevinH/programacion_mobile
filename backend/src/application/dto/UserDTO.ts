@@ -16,6 +16,7 @@ export interface UserResponseDTO {
     fullName: string;
     email: string;
     birthDate: Date;
+    profileImageUrl: string | null;
     isOnline: boolean;
     createdAt: Date;
     updatedAt: Date;

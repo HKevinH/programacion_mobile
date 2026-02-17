@@ -1,0 +1,14 @@
+<div class="empty-state">
+    <ion-icon [name]="icon" class="empty-icon"></ion-icon>
+    <h3 class="empty-title">{{ title }}</h3>
+    <p class="empty-description">{{ description }}</p>
+    <ion-button
+        *ngIf="showAction"
+        expand="block"
+        class="action-button"
+        (click)="actionClick.emit()"
+    >
+        {{ actionText }}
+    </ion-button>
+    <ng-content></ng-content>
+</div>

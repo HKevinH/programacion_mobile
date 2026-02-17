@@ -1,0 +1,30 @@
+.friend-item {
+    --padding-start: 0;
+    --background: transparent;
+    margin: 4px 0;
+}
+
+.friend-avatar {
+    margin-right: 12px;
+}
+
+.friend-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 2px;
+}
+
+.friend-email {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    margin-bottom: 2px;
+}
+
+.friend-status {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+}
+
+.friend-status.online {
+    color: var(--ion-color-success);
+}
