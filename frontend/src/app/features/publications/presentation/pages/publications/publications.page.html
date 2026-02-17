@@ -2,15 +2,83 @@
 
 <ion-content [fullscreen]="true" class="app-page-content">
   <div class="app-page-container">
-    <section class="app-empty-state publications-placeholder app-card">
-      <div class="app-empty-state-icon">
-        <ion-icon name="newspaper-outline"></ion-icon>
+    <section class="sports-management app-card">
+      <header class="sports-management__header">
+        <h2 class="sports-management__title">Gestion de deportes</h2>
+        <p class="sports-management__description">
+          Los deportes se registran con una referencia de icono semantica.
+        </p>
+      </header>
+
+      <ion-note class="sports-management__message sports-management__message--error" *ngIf="error$ | async as error">
+        {{ error }}
+      </ion-note>
+      <ion-note class="sports-management__message sports-management__message--success" *ngIf="successMessage$ | async as successMessage">
+        {{ successMessage }}
+      </ion-note>
+
+      <ng-container *ngIf="isAdmin$ | async; else forbiddenContent">
+        <form [formGroup]="sportForm" (ngSubmit)="createSport()" class="sports-form">
+          <ion-item class="sports-form__field">
+            <ion-label position="stacked">Nombre del deporte</ion-label>
+            <ion-input formControlName="name" placeholder="Ej: Futbol sala"></ion-input>
+          </ion-item>
+          <ion-note class="sports-form__error" *ngIf="nameControl?.touched && nameControl?.invalid">
+            El nombre debe tener entre 2 y 60 caracteres.
+          </ion-note>
+
+          <div class="icon-catalog">
+            <p class="icon-catalog__label">Selecciona un icono</p>
+            <div class="icon-catalog__grid">
+              <button
+                type="button"
+                class="icon-catalog__option"
+                *ngFor="let icon of (icons$ | async); trackBy: trackByIconKey"
+                [class.icon-catalog__option--selected]="isIconSelected(icon.key)"
+                (click)="selectIcon(icon.key)"
+              >
+                <ion-icon [name]="icon.key"></ion-icon>
+                <span>{{ icon.label }}</span>
+              </button>
+            </div>
+            <ion-note class="sports-form__error" *ngIf="iconKeyControl?.touched && iconKeyControl?.invalid">
+              Debes seleccionar un icono.
+            </ion-note>
+          </div>
+
+          <ion-button expand="block" type="submit" [disabled]="isLoading$ | async">
+            Crear deporte
+          </ion-button>
+        </form>
+      </ng-container>
+
+      <ng-template #forbiddenContent>
+        <section class="sports-blocked app-empty-state">
+          <div class="app-empty-state-icon">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+          </div>
+          <h3 class="app-empty-state-title">Acceso restringido</h3>
+          <p class="app-empty-state-description">
+            Solo usuarios con rol Administrador pueden crear deportes.
+          </p>
+        </section>
+      </ng-template>
+    </section>
+
+    <section class="sports-list app-card">
+      <h3 class="sports-list__title">Deportes registrados</h3>
+      <div class="sports-list__content" *ngIf="sports$ | async as sports">
+        <article class="sports-list__item" *ngFor="let sport of sports; trackBy: trackBySportId">
+          <div class="sports-list__icon">
+            <ion-icon [name]="sport.iconKey"></ion-icon>
+          </div>
+          <div class="sports-list__meta">
+            <strong>{{ sport.name }}</strong>
+            <small>{{ sport.iconKey }}</small>
+          </div>
+        </article>
+        <p class="sports-list__empty" *ngIf="sports.length === 0">Aun no hay deportes registrados.</p>
       </div>
-      <h2 class="app-empty-state-title">Publicaciones</h2>
-      <p class="app-empty-state-description">
-        Esta sección está en construcción. Próximamente podrás ver y crear
-        publicaciones.
-      </p>
     </section>
   </div>
 </ion-content>

@@ -33,7 +33,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
                     properties: {
                         id: { type: 'string', format: 'uuid', example: '550e8400-e29b-41d4-a716-446655440000' },
                         name: { type: 'string', example: 'Football' },
-                        icon: { type: 'string', example: 'tennis_outline' },
+                        iconKey: { type: 'string', example: 'football-outline' },
                         isActive: { type: 'boolean', example: true },
                         createdAt: { type: 'string', format: 'date-time' },
                         updatedAt: { type: 'string', format: 'date-time' },
@@ -131,10 +131,10 @@ const swaggerOptions: swaggerJsdoc.Options = {
                 },
                 CreateSportRequest: {
                     type: 'object',
-                    required: ['name', 'description'],
+                    required: ['name', 'iconKey'],
                     properties: {
                         name: { type: 'string', minLength: 2, example: 'Football', description: 'Name of the sport (min 2 characters)' },
-                        icon: { type: 'string', format: 'uri', example: 'tennis_outline', description: 'Icon representing the sport' },
+                        iconKey: { type: 'string', example: 'football-outline', description: 'Semantic icon key for the sport' },
                         isActive: { type: 'boolean', example: true, description: 'Indicates if the sport is active' },
                     },
                 },

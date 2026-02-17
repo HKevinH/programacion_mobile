@@ -15,6 +15,7 @@ export interface LoginUserResult {
     lastName: string;
     fullName: string;
     profileImageUrl: string | null;
+    role: string;
     accessToken: string;
     refreshToken: string;
     expiresIn: string;
@@ -61,6 +62,7 @@ export class LoginUserUseCase {
             lastName: primitives.lastName,
             fullName: primitives.fullName,
             profileImageUrl: primitives.profileImageUrl,
+            role: primitives.role,
             accessToken: authResult.accessToken,
             refreshToken: authResult.refreshToken,
             expiresIn: authResult.expiresIn,

@@ -14,7 +14,7 @@ export interface User {
     readonly updatedAt: Date;
 }
 
-export type UserRole = 'user' | 'admin' | 'moderator';
+export type UserRole = 'user' | 'admin' | 'athlete' | 'court_landlord';
 
 /**
  * Función factory para crear un User de dominio a partir de datos crudos.

@@ -11,6 +11,7 @@ export enum UserRole {
     USER = 'user',
     ADMIN = 'admin',
     ATHLETE = 'athlete',
+    COURT_LANDLORD = 'court_landlord',
 }
 
 export interface UserProps {

@@ -107,6 +107,11 @@ export function createUserRoutes(): Router {
         (req, res, next) => userController.logout(req, res, next)
     );
 
+    router.get('/auth/me',
+        firebaseAuthMiddleware(),
+        (req, res, next) => userController.me(req, res, next)
+    );
+
     router.patch('/users/profile-image',
         firebaseAuthMiddleware(),
         profileImageUploadMiddleware,

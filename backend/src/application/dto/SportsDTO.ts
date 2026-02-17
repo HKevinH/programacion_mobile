@@ -5,7 +5,7 @@
 
 export interface CreateSportsDTO {
     name: string;
-    icon: string;
+    iconKey: string;
 }
 
 /**
@@ -15,7 +15,7 @@ export interface CreateSportsDTO {
 export interface SportsResponseDTO {
     id: string;
     name: string;
-    icon: string;
+    iconKey: string;
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
