@@ -16,6 +16,7 @@ export interface LoginRequestDto {
 
 export interface AuthResponseDto {
     readonly id: string;
+    readonly uid?: string;
     readonly email: string;
     readonly displayName?: string;
     readonly firstName?: string;
@@ -34,6 +35,7 @@ export interface AuthResponseDto {
 
 export interface UserDto {
     readonly id: string;
+    readonly uid?: string;
     readonly email: string;
     readonly displayName?: string;
     readonly firstName?: string;

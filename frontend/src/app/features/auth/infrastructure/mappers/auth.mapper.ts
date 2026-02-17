@@ -23,7 +23,7 @@ export class AuthMapper {
 
     static toDomainUser(dto: UserDto): User {
         return createUser({
-            id: dto.id,
+            id: dto.id ?? dto.uid ?? '',
             email: dto.email,
             displayName: this.getDisplayName(dto),
             profileImageUrl: dto.profileImageUrl ?? dto.photoUrl,

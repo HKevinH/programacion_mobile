@@ -55,7 +55,7 @@ export class FirestoreSportsRepository implements SportsRepository {
         return Sports.create({
             id: doc.id,
             name: data.name,
-            icon: data.icon,
+            iconKey: data.iconKey ?? data.icon,
             isActive: data.isActive,
             createdAt: data.createdAt.toDate(),
             updatedAt: data.updatedAt.toDate(),

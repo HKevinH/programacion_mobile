@@ -1,5 +1,5 @@
 import * as admin from 'firebase-admin';
-import { User } from '../../domain/entities/User';
+import { User, UserRole } from '../../domain/entities/User';
 import { UserRepository } from '../../domain/repositories/UserRepository';
 
 /**
@@ -107,7 +107,14 @@ export class FirestoreUserRepository implements UserRepository {
             updatedAt: data.updatedAt instanceof admin.firestore.Timestamp
                 ? data.updatedAt.toDate()
                 : new Date(data.updatedAt),
-            role: data.role,
+            role: this.mapRole(data.role),
         });
+    }
+
+    private mapRole(role: unknown): UserRole {
+        if (role === UserRole.ADMIN) return UserRole.ADMIN;
+        if (role === UserRole.ATHLETE) return UserRole.ATHLETE;
+        if (role === UserRole.COURT_LANDLORD) return UserRole.COURT_LANDLORD;
+        return UserRole.USER;
     }
 }

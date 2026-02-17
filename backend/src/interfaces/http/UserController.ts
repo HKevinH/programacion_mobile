@@ -126,6 +126,7 @@ export class UserController {
         success: true,
         message: "User created successfully",
         data: {
+          id: result.id,
           uid: result.id,
           email: result.email,
           firstName: result.firstName,
@@ -183,6 +184,32 @@ export class UserController {
         data: {
           userId: result.userId,
         },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async me(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = req.user?.uid;
+
+      if (!userId) {
+        res.status(401).json({
+          success: false,
+          message: "User not authenticated",
+        });
+        return;
+      }
+
+      const result = await this.getUserUseCase.execute(userId);
+      res.status(200).json({
+        success: true,
+        data: result,
       });
     } catch (error) {
       next(error);

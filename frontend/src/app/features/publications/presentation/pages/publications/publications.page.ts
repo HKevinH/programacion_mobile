@@ -1,4 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Observable, Subject, takeUntil, map } from 'rxjs';
+import { User } from '../../../../auth/domain/entities/user.entity';
+import { AuthState } from '../../../../auth/presentation/state/auth.state';
+import { Sport, SportIcon } from '../../../domain/entities/sport.entity';
+import { SportManagementState } from '../../state/sport-management.state';
 
 @Component({
   selector: 'app-publications',
@@ -6,4 +12,81 @@ import { Component } from '@angular/core';
   styleUrls: ['./publications.page.scss'],
   standalone: false,
 })
-export class PublicationsPage {}
+export class PublicationsPage implements OnInit, OnDestroy {
+  sportForm!: FormGroup;
+
+  readonly user$: Observable<User | null> = this.authState.user$;
+  readonly isAdmin$: Observable<boolean> = this.authState.user$.pipe(
+    map((user) => user?.role === 'admin'),
+  );
+  readonly sports$: Observable<Sport[]> = this.sportManagementState.sports$;
+  readonly icons$: Observable<SportIcon[]> = this.sportManagementState.icons$;
+  readonly isLoading$: Observable<boolean> = this.sportManagementState.isLoading$;
+  readonly error$: Observable<string | null> = this.sportManagementState.error$;
+  readonly successMessage$: Observable<string | null> = this.sportManagementState.successMessage$;
+
+  private readonly destroy$ = new Subject<void>();
+
+  constructor(
+    private readonly fb: FormBuilder,
+    private readonly authState: AuthState,
+    private readonly sportManagementState: SportManagementState,
+  ) {}
+
+  ngOnInit(): void {
+    this.sportForm = this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
+      iconKey: ['', [Validators.required]],
+    });
+
+    this.sportManagementState.loadSports().pipe(takeUntil(this.destroy$)).subscribe();
+    this.sportManagementState.loadIconCatalog().pipe(takeUntil(this.destroy$)).subscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  createSport(): void {
+    if (this.sportForm.invalid) {
+      this.sportForm.markAllAsTouched();
+      return;
+    }
+
+    const { name, iconKey } = this.sportForm.value as { name: string; iconKey: string };
+    this.sportManagementState.createSport(name, iconKey)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => this.sportForm.reset({ name: '', iconKey: '' }),
+        error: () => {
+          // Error handled in SportManagementState.
+        },
+      });
+  }
+
+  selectIcon(iconKey: string): void {
+    this.sportForm.patchValue({ iconKey });
+    this.sportForm.get('iconKey')?.markAsTouched();
+  }
+
+  isIconSelected(iconKey: string): boolean {
+    return this.sportForm.get('iconKey')?.value === iconKey;
+  }
+
+  get nameControl() {
+    return this.sportForm.get('name');
+  }
+
+  get iconKeyControl() {
+    return this.sportForm.get('iconKey');
+  }
+
+  trackByIconKey(_index: number, icon: SportIcon): string {
+    return icon.key;
+  }
+
+  trackBySportId(_index: number, sport: Sport): string {
+    return sport.id;
+  }
+}

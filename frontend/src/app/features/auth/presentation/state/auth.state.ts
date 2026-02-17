@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of, EMPTY } from 'rxjs';
+import { BehaviorSubject, Observable, EMPTY } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { User } from '../../domain/entities/user.entity';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
@@ -7,6 +7,7 @@ import { RegisterUserUseCase } from '../../application/use-cases/register-user.u
 import { LoginUserUseCase } from '../../application/use-cases/login-user.use-case';
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
+import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
 
 /**
@@ -55,6 +56,7 @@ export class AuthState {
         private readonly loginUseCase: LoginUserUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
         private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
+        private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
     ) {
         // Checkear sesión existente
@@ -146,14 +148,37 @@ export class AuthState {
     }
 
     private checkExistingSession(): void {
-        if (this.tokenService.hasTokens()) {
-            const token = this.tokenService.getAccessToken();
-            if (token && !this.tokenService.isTokenExpired(token)) {
-                this.patchState({ isAuthenticated: true });
-            } else {
-                this.tokenService.clearTokens();
-            }
+        const token = this.tokenService.getAccessToken();
+        if (!token) {
+            return;
         }
+
+        if (this.tokenService.isTokenExpired(token)) {
+            this.onLogout();
+            return;
+        }
+
+        this.patchState({
+            isAuthenticated: true,
+            isLoading: true,
+            error: null,
+        });
+
+        this.getCurrentUserUseCase.execute().pipe(
+            tap(user => {
+                this.patchState({
+                    user,
+                    isAuthenticated: true,
+                    error: null,
+                });
+            }),
+            catchError(err => {
+                this.onLogout();
+                this.patchState({ error: this.extractError(err) });
+                return EMPTY;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        ).subscribe();
     }
 
     private patchState(patch: Partial<AuthStateModel>): void {
