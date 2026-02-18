@@ -23,7 +23,13 @@ export const envConfig = {
     ]),
     wsCorsOrigins: parseOrigins(
         process.env.WS_CORS_ORIGIN ?? process.env.HTTP_CORS_ORIGIN,
-        ['http://localhost:4200', 'http://localhost:8100']
+        [
+            'http://localhost:4200',
+            'http://localhost:8100',
+            'https://localhost',
+            'capacitor://localhost',
+            'ionic://localhost',
+        ]
     ),
 
     // -- Firebase --

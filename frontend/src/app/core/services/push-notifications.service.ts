@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
+import { environment } from 'src/environments/environment';
 
 interface PushRouteData {
   route?: string;
@@ -66,6 +67,7 @@ export class PushNotificationsService {
   ) {}
 
   async initializeForAuthenticatedUser(): Promise<void> {
+    if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
 
     if (!this.initialized) {
@@ -80,6 +82,7 @@ export class PushNotificationsService {
   }
 
   async unregisterCurrentToken(): Promise<void> {
+    if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
 
     const token = this.getStoredToken();
