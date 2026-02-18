@@ -5,6 +5,7 @@ import { Message } from '../../../domain/entities/message.entity';
 import { IonContent } from '@ionic/angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { TabsService } from 'src/app/core/services/tabs.service';
 
 @Component({
     selector: 'app-chats',
@@ -29,8 +30,9 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
     constructor(
         private readonly route: ActivatedRoute,
         private readonly chatState: ChatState,
-        private readonly router: Router
-    ) {}
+        private readonly router: Router,
+        private tabState: TabsService
+    ) { }
 
     ngOnInit(): void {
         this.currentUserId = this.chatState.getCurrentUserId();
@@ -57,13 +59,16 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
         this.route.queryParams
             .pipe(takeUntil(this.destroy$))
             .subscribe(params => {
-            this.friendId = params['friendId'] ?? null;
-            this.friendName = params['friendName'] ?? '';
-            if (this.friendId) {
-                this.chatState.openChatWithFriend(this.friendId, this.friendName);
-                this.pendingScroll = true;
-            }
-        });
+                this.friendId = params['friendId'] ?? null;
+                this.friendName = params['friendName'] ?? '';
+                if (this.friendId) {
+                    this.chatState.openChatWithFriend(this.friendId, this.friendName);
+                    this.pendingScroll = true;
+                }
+            });
+
+        this.tabState.hide();
+
     }
 
     ngAfterViewChecked(): void {
@@ -128,6 +133,7 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     goBackToChats(): void {
         this.chatState.clearActiveConversation();
+        this.tabState.show();
         this.router.navigateByUrl('/home/chats');
     }
 
@@ -137,6 +143,7 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     ngOnDestroy(): void {
         this.emitTypingStop();
+        // this.tabState.show();
         this.chatState.clearActiveConversation();
         this.destroy$.next();
         this.destroy$.complete();

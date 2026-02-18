@@ -1,5 +1,5 @@
 <ion-tabs>
-  <ion-tab-bar slot="bottom" class="app-tab-bar">
+  <ion-tab-bar slot="bottom" class="app-tab-bar" [style.display]="showTabs() ? 'flex' : 'none'">
     <ion-tab-button tab="chats" class="app-tab-button">
       <ion-icon name="chatbubbles-outline"></ion-icon>
     </ion-tab-button>

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { TabsService } from '../../../core/services/tabs.service';
 
 /**
  * TabsLayout — Main layout with Bottom Tab Bar.
@@ -12,4 +13,8 @@ import { Component } from '@angular/core';
     standalone: false,
 })
 export class MainTabsComponent {
+
+    showTabs = this.tabState._showTabs.asReadonly();
+
+    constructor(private tabState: TabsService) { }
 }
