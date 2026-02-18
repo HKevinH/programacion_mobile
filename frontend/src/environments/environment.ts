@@ -1,8 +1,7 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://10.0.2.2:3000/api',
-  wsUrl: 'http://10.0.2.2:3000',
-  pushNotificationsEnabled: false,
+  apiUrl: 'http://localhost:3000/api',
+  wsUrl: 'http://localhost:3000',
   firebase: {
     apiKey: '',
     authDomain: '',
