@@ -5,7 +5,7 @@ import { envConfig } from "../../shared/env/envConfig";
 import { FirestoreUserRepository } from "../repositories/FirestoreUserRepository";
 import { FirebaseAuthService } from "../auth/FirebaseAuthService";
 import { FirebaseInitializer } from "./firebase";
-import { FirestoreSportsRepository } from "infrastructure/repositories/FirestoreSportsRepository";
+import { FirestoreSportsRepository } from "@infrastructure/repositories/FirestoreSportsRepository";
 import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
 import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
 import { FirebaseProfileImageStorageService } from "../storage/FirebaseProfileImageStorageService";
@@ -74,7 +74,9 @@ export function configureDependencies(): void {
     container.register("PushNotificationService", {
       useClass: FirebasePushNotificationService,
     });
-    logger.info("[DI] PushNotificationService → FirebasePushNotificationService");
+    logger.info(
+      "[DI] PushNotificationService → FirebasePushNotificationService",
+    );
 
     logger.info("[DI] GetActiveChatsUseCase → GetActiveChatsUseCase");
   } else {

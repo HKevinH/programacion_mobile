@@ -25,7 +25,7 @@ export class SocketServer {
 
         this.io = new Server(httpServer, {
             cors: {
-                origin: envConfig.wsCorsOrigin,
+                origin: envConfig.wsCorsOrigins,
                 methods: ['GET', 'POST'],
                 credentials: true,
             },

@@ -35,31 +35,36 @@ export class FirebaseInitializer {
       if (envConfig.hasFirebaseServiceAccountFile) {
         const absolutePath = path.resolve(firebase.serviceAccountPath);
 
-        if (!fs.existsSync(absolutePath)) {
+        if (fs.existsSync(absolutePath)) {
+          const serviceAccount = JSON.parse(
+            fs.readFileSync(absolutePath, "utf-8"),
+          );
+
+          const storageBucket = this.normalizeBucketName(
+            firebase.storageBucket || serviceAccount.storageBucket,
+          );
+
+          admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount),
+            storageBucket: storageBucket || undefined,
+          });
+
+          logger.info(
+            `[Firebase] Initialized with service account file: ${absolutePath}`,
+          );
+          logger.info(
+            `[Firebase] Storage bucket: ${storageBucket || "(default not configured)"}`,
+          );
+        } else if (envConfig.hasFirebaseInlineCredentials) {
+          logger.warn(
+            `[Firebase] Service account file not found at ${absolutePath}. Falling back to inline credentials.`,
+          );
+        } else {
           throw new Error(`Service account file not found: ${absolutePath}`);
         }
+      }
 
-        const serviceAccount = JSON.parse(
-          fs.readFileSync(absolutePath, "utf-8"),
-        );
-
-        const storageBucket = this.normalizeBucketName(
-          firebase.storageBucket || serviceAccount.storageBucket,
-        );
-        console.log("Normalized storage bucket:", storageBucket);
-
-        admin.initializeApp({
-          credential: admin.credential.cert(serviceAccount),
-          storageBucket: storageBucket || undefined,
-        });
-
-        logger.info(
-          `[Firebase] Initialized with service account file: ${absolutePath}`,
-        );
-        logger.info(
-          `[Firebase] Storage bucket: ${storageBucket || "(default not configured)"}`,
-        );
-      } else if (envConfig.hasFirebaseInlineCredentials) {
+      if (!admin.apps.length && envConfig.hasFirebaseInlineCredentials) {
         const storageBucket = this.normalizeBucketName(firebase.storageBucket);
 
         admin.initializeApp({
@@ -77,7 +82,9 @@ export class FirebaseInitializer {
         logger.info(
           `[Firebase] Storage bucket: ${storageBucket || "(default not configured)"}`,
         );
-      } else {
+      }
+
+      if (!admin.apps.length) {
         throw new Error(
           "No Firebase credentials found. Set either FIREBASE_SERVICE_ACCOUNT_PATH or " +
             "FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY in .env",

@@ -11,12 +11,13 @@ $RECYCLE.BIN/
 
 *.log
 log.txt
-
+ios
 
 /.sourcemaps
 /.versions
 /coverage
 
+android
 # Ionic
 /.ionic
 /www
