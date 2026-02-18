@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: app-backend:latest
+    image: backend-app-mobile:latest
     ports:
       - "3000:3000"
     env_file:

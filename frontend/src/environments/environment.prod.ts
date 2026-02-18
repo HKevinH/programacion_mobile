@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://backendmobile-beta.vercel.app/api',
-  wsUrl: 'https://backendmobile-beta.vercel.app',
+  apiUrl: 'https://api.tusucrsalpersonas.lat/api',
+  wsUrl: 'https://api.tusucrsalpersonas.lat',
   pushNotificationsEnabled: false,
   firebase: {
     apiKey: '',
