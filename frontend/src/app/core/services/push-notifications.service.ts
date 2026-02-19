@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { ToastController } from '@ionic/angular';
+import { Platform, ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from 'src/environments/environment';
@@ -64,9 +64,11 @@ export class PushNotificationsService {
     private readonly api: ApiService,
     private readonly router: Router,
     private readonly toastController: ToastController,
+    private readonly platform: Platform,
   ) {}
 
   async initializeForAuthenticatedUser(): Promise<void> {
+    if (!this.platform.is('capacitor')) return;
     if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
 
@@ -101,6 +103,7 @@ export class PushNotificationsService {
     await PushNotifications.removeAllListeners();
 
     await PushNotifications.addListener('registration', async (token) => {
+      // alert(`[Push] Registered with token: ${token.value}`);
       await this.syncToken(token.value);
     });
 
