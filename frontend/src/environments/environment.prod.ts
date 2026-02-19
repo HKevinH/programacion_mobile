@@ -1,7 +1,8 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://your-api.com/api',
-  wsUrl: 'https://your-api.com',
+  apiUrl: 'https://api.tusucrsalpersonas.lat/api',
+  wsUrl: 'https://api.tusucrsalpersonas.lat',
+  pushNotificationsEnabled: true,
   firebase: {
     apiKey: '',
     authDomain: '',

@@ -5,10 +5,15 @@ import { envConfig } from "../../shared/env/envConfig";
 import { FirestoreUserRepository } from "../repositories/FirestoreUserRepository";
 import { FirebaseAuthService } from "../auth/FirebaseAuthService";
 import { FirebaseInitializer } from "./firebase";
-import { FirestoreSportsRepository } from "infrastructure/repositories/FirestoreSportsRepository";
+import { FirestoreSportsRepository } from "@infrastructure/repositories/FirestoreSportsRepository";
 import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
 import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
 import { FirebaseProfileImageStorageService } from "../storage/FirebaseProfileImageStorageService";
+import { EventBusService } from "application/services/EventBusService";
+import { FirestorePushTokenRepository } from "../repositories/FirestorePushTokenRepository";
+import { FirebasePushNotificationService } from "../notifications/FirebasePushNotificationService";
+import { NoopPushNotificationService } from "../notifications/NoopPushNotificationService";
+import { InMemoryPushTokenRepository } from "../repositories/InMemoryPushTokenRepository";
 
 /**
  * Inyeccion de dependencias
@@ -21,6 +26,7 @@ export function configureDependencies(): void {
   const logger = new ConsoleLogger();
 
   container.registerSingleton("Logger", ConsoleLogger);
+  container.registerSingleton(EventBusService, EventBusService);
 
   // -- Repositories & Services --
   if (
@@ -60,7 +66,18 @@ export function configureDependencies(): void {
     container.register("MessageRepository", { useValue: messageRepo });
     logger.info("[DI] MessageRepository → FirebaseMessageRepository");
 
-    // Register GetActiveChatsUseCase
+    container.register("PushTokenRepository", {
+      useValue: new FirestorePushTokenRepository(firestore),
+    });
+    logger.info("[DI] PushTokenRepository → FirestorePushTokenRepository");
+
+    container.register("PushNotificationService", {
+      useClass: FirebasePushNotificationService,
+    });
+    logger.info(
+      "[DI] PushNotificationService → FirebasePushNotificationService",
+    );
+
     logger.info("[DI] GetActiveChatsUseCase → GetActiveChatsUseCase");
   } else {
     logger.warn("[DI] UserRepository  (no Firebase credentials found)");
@@ -77,5 +94,15 @@ export function configureDependencies(): void {
       useValue: new FirebaseMessageRepository(),
     });
     logger.info("[DI] MessageRepository → FirebaseMessageRepository");
+
+    container.register("PushTokenRepository", {
+      useValue: new InMemoryPushTokenRepository(),
+    });
+    logger.info("[DI] PushTokenRepository → InMemoryPushTokenRepository");
+
+    container.register("PushNotificationService", {
+      useValue: new NoopPushNotificationService(),
+    });
+    logger.info("[DI] PushNotificationService → NoopPushNotificationService");
   }
 }

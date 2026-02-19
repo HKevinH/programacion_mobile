@@ -25,7 +25,21 @@ export class SocketServer {
 
         this.io = new Server(httpServer, {
             cors: {
-                origin: envConfig.wsCorsOrigin,
+                origin: (origin, callback) => {
+                    // Native mobile clients can connect without Origin header.
+                    if (!origin) {
+                        callback(null, true);
+                        return;
+                    }
+
+                    if (envConfig.wsCorsOrigins.includes(origin)) {
+                        callback(null, true);
+                        return;
+                    }
+
+                    this.logger.warn(`[WebSocket] Blocked CORS origin: ${origin}`);
+                    callback(new Error(`Origin ${origin} not allowed by WS CORS`));
+                },
                 methods: ['GET', 'POST'],
                 credentials: true,
             },

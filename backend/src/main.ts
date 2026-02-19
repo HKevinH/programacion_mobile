@@ -11,6 +11,8 @@ import { swaggerSpec } from './infrastructure/http/swagger/swagger.config';
 import { createSportsRoutes } from 'infrastructure/http/routes/sports.routes';
 import { createFriendRoutes } from 'infrastructure/http/routes/friends.routes';
 import { createMessageRoutes } from './infrastructure/http/routes/messages.routes';
+import { createPushRoutes } from './infrastructure/http/routes/push.routes';
+import { registerEventSubscribers } from './infrastructure/notifications/registerEventSubscribers';
 
 /**
  * Bootstrap de la aplicacion
@@ -32,8 +34,11 @@ async function bootstrap(): Promise<void> {
     app.use('/api', createSportsRoutes());
     app.use('/api', createFriendRoutes());
     app.use('/api', createMessageRoutes());
+    app.use('/api', createPushRoutes());
     
     logger.info('✅ HTTP routes registered');
+    registerEventSubscribers();
+    logger.info('✅ Event subscribers registered');
 
     // Swagger UI
     app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {

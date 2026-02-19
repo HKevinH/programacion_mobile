@@ -5,7 +5,7 @@
   "main": "dist/main.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only   -r tsconfig-paths/register src/main.ts",
-    "build": "tsc",
+    "build": "tsc && node scripts/resolve-dist-aliases.cjs",
     "start": "node dist/main.js",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",

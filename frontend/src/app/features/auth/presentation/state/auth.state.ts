@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, EMPTY } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, from, Observable } from 'rxjs';
+import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
 import { User } from '../../domain/entities/user.entity';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
@@ -9,6 +9,7 @@ import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-c
 import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
+import { PushNotificationsService } from 'src/app/core/services/push-notifications.service';
 
 /**
  * AuthState — Presentation layer.
@@ -58,6 +59,7 @@ export class AuthState {
         private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
         private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
+        private readonly pushNotificationsService: PushNotificationsService,
     ) {
         // Checkear sesión existente
         this.checkExistingSession();
@@ -95,10 +97,10 @@ export class AuthState {
 
     logout(): Observable<void> {
         this.patchState({ isLoading: true, error: null });
-        return this.logoutUseCase.execute().pipe(
+        return from(this.pushNotificationsService.unregisterCurrentToken()).pipe(
+            switchMap(() => this.logoutUseCase.execute()),
             tap(() => this.onLogout()),
             catchError(() => {
-                // Even if API fails, clear local session
                 this.onLogout();
                 return EMPTY;
             }),

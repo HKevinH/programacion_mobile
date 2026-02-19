@@ -2,6 +2,7 @@
     "compilerOptions": {
         "target": "ES2022",
         "module": "commonjs",
+        "baseUrl": "./src",
         "lib": [
             "ES2022"
         ],
@@ -19,22 +20,22 @@
         "emitDecoratorMetadata": true,
         "paths": {
             "*": [
-                "./src/*"
+                "*"
             ],
             "@domain/*": [
-                "./src/domain/*"
+                "domain/*"
             ],
             "@application/*": [
-                "./src/application/*"
+                "application/*"
             ],
             "@infrastructure/*": [
-                "./src/infrastructure/*"
+                "infrastructure/*"
             ],
             "@interfaces/*": [
-                "./src/interfaces/*"
+                "interfaces/*"
             ],
             "@shared/*": [
-                "./src/shared/*"
+                "shared/*"
             ]
         }
     },
