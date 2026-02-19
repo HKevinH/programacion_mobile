@@ -38,6 +38,14 @@ export class FirestoreCourtRepository implements CourtRepository {
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
+  async findRecent(limit: number): Promise<Court[]> {
+    const snapshot = await this.collection
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => this.toDomain(doc));
+  }
+
   async update(court: Court): Promise<void> {
     const data = court.toPrimitives();
     await this.collection.doc(court.id).update({

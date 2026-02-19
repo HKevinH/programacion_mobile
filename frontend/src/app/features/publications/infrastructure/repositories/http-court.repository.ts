@@ -36,4 +36,10 @@ export class HttpCourtRepository extends CourtRepository {
       .get<ApiResponse<CourtResponseDto[]>>("/courts/me")
       .pipe(map((res) => res.data.map((court) => CourtMapper.toDomainCourt(court))));
   }
+
+  getRecent(limit: number = 15): Observable<Court[]> {
+    return this.api
+      .get<ApiResponse<CourtResponseDto[]>>(`/courts/recent?limit=${limit}`)
+      .pipe(map((res) => res.data.map((court) => CourtMapper.toDomainCourt(court))));
+  }
 }

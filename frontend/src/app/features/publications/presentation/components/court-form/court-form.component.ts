@@ -32,7 +32,7 @@ export class CourtFormComponent implements OnChanges {
   constructor(private readonly fb: FormBuilder) {
     this.form = this.fb.group({
       name: ["", [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
-      description: ["", [Validators.required, Validators.minLength(10), Validators.maxLength(600)]],
+      description: ["", [Validators.required, Validators.minLength(6), Validators.maxLength(600)]],
       latitude: [null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       sportIds: [[], [Validators.required]],
@@ -84,21 +84,10 @@ export class CourtFormComponent implements OnChanges {
       return;
     }
 
-    console.log("Submitting court form with values:", this.form.value, "and images:", this.selectedImages);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      console.log("Form is invalid. Current errors:", {
-        name: this.form.get("name")?.errors,
-        description: this.form.get("description")?.errors,
-        latitude: this.form.get("latitude")?.errors,
-        longitude: this.form.get("longitude")?.errors,
-        sportIds: this.form.get("sportIds")?.errors,
-        rentalPrice: this.form.get("rentalPrice")?.errors,
-      });
       return;
     }
-
-    console.log("Form is valid. Proceeding to emit submitted event.");
 
     const raw = this.form.value as {
       name: string;
@@ -109,8 +98,6 @@ export class CourtFormComponent implements OnChanges {
       rentalPrice: number;
       allowsOnlinePayment: boolean;
     };
-    console.log("Submitting court form with values:", raw, "and images:", this.selectedImages);
-
     this.submitted.emit({
       name: raw.name,
       description: raw.description,

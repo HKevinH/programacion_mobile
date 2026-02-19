@@ -1,0 +1,32 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content">
+  <div class="app-page-container">
+    <section class="app-card">
+      <header class="my-courts__header">
+        <h2>Mis Canchas</h2>
+      </header>
+
+      <ion-note class="my-courts__message my-courts__message--error" *ngIf="error$ | async as error">
+        {{ error }}
+      </ion-note>
+
+      <div class="my-courts__list" *ngIf="(courts$ | async) as courts">
+        <ng-container *ngIf="(sports$ | async) as sports">
+          <article class="my-courts__item" *ngFor="let court of courts; trackBy: trackByCourtId">
+            <div class="my-courts__main">
+              <strong>{{ court.name }}</strong>
+              <small>{{ court.description }}</small>
+              <small>{{ resolveSportNames(court.sportIds, sports) }}</small>
+              <small>Base: {{ court.rentalPrice }}</small>
+            </div>
+            <div class="my-courts__images" *ngIf="court.imageUrls.length > 0">
+              <img *ngFor="let image of court.imageUrls" [src]="image" alt="Foto cancha" />
+            </div>
+          </article>
+        </ng-container>
+        <p class="my-courts__empty" *ngIf="courts.length === 0">Aun no tienes canchas registradas.</p>
+      </div>
+    </section>
+  </div>
+</ion-content>

@@ -71,8 +71,8 @@ export class Court {
       throw new Error("Court name must have at least 2 characters");
     }
 
-    if (!props.description || props.description.trim().length < 10) {
-      throw new Error("Court description must have at least 10 characters");
+    if (!props.description || props.description.trim().length < 6) {
+      throw new Error("Court description must have at least 6 characters");
     }
 
     if (!Array.isArray(props.sportIds) || props.sportIds.length === 0) {

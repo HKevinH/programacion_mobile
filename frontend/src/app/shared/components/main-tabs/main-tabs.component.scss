@@ -46,14 +46,22 @@
   transition: color 0.2s ease;
 
   flex: 0 0 auto;
-  max-width: 50px;
-  width: 50px;
+  max-width: 84px;
+  width: 84px;
   height: 50px;
   border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 
   ion-icon {
-    font-size: 24px;
+    font-size: 20px;
     transition: transform 0.2s ease;
+  }
+
+  ion-label {
+    font-size: 11px;
+    font-weight: 600;
   }
 
   &[aria-selected="true"] ion-icon,
@@ -65,4 +73,77 @@
   &.tab-selected {
     background: rgba(var(--ion-color-primary-rgb), 0.14);
   }
+}
+
+.landlord-fab-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 24px);
+  z-index: 90;
+  display: block;
+}
+
+.landlord-fab__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+}
+
+.landlord-fab__menu {
+  position: absolute;
+  right: 0;
+  bottom: 62px;
+  width: 230px;
+  display: grid;
+  gap: 8px;
+  z-index: 91;
+}
+
+.landlord-fab__menu-item {
+  width: 100%;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  box-shadow: var(--app-shadow-soft);
+}
+
+.landlord-fab__menu-item ion-icon {
+  font-size: 18px;
+  color: var(--ion-color-primary);
+}
+
+.landlord-fab__menu-item span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.landlord-fab__trigger {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast, #fff);
+  --box-shadow: var(--app-shadow-soft);
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  box-shadow: var(--app-shadow-soft);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 92;
+}
+
+.landlord-fab__trigger ion-icon {
+  font-size: 24px;
+}
+
+.landlord-fab__fab {
+  position: relative;
+  z-index: 92;
 }

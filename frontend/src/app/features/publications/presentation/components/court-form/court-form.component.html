@@ -3,18 +3,24 @@
     <ion-label position="stacked">Nombre de la cancha</ion-label>
     <ion-input formControlName="name" placeholder="Ej: Cancha Norte"></ion-input>
   </ion-item>
+  <ion-note class="court-form__error" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">
+    El nombre debe tener entre 2 y 80 caracteres.
+  </ion-note>
 
   <ion-item class="court-form__field">
-    <ion-label position="stacked">Descripción</ion-label>
+    <ion-label position="stacked">Descripcion</ion-label>
     <ion-textarea
       formControlName="description"
       autoGrow="true"
-      placeholder="Características, medidas, iluminación, etc."
+      placeholder="Caracteristicas, medidas, iluminacion, etc."
     ></ion-textarea>
   </ion-item>
+  <ion-note class="court-form__error" *ngIf="form.get('description')?.touched && form.get('description')?.invalid">
+    La descripcion debe tener entre 6 y 600 caracteres.
+  </ion-note>
 
   <div class="court-form__block">
-    <p class="court-form__label">Ubicación en mapa (obligatoria)</p>
+    <p class="court-form__label">Ubicacion en mapa (obligatoria)</p>
     <app-map-picker
       [value]="selectedLocation"
       (locationChange)="onLocationChange($event)"
@@ -29,7 +35,7 @@
       class="court-form__error"
       *ngIf="(form.get('latitude')?.touched || form.get('longitude')?.touched) && (form.get('latitude')?.invalid || form.get('longitude')?.invalid)"
     >
-      Debes seleccionar una ubicación válida en el mapa.
+      Debes seleccionar una ubicacion valida en el mapa.
     </ion-note>
   </div>
 
@@ -55,6 +61,9 @@
       placeholder="Ej: 35"
     ></ion-input>
   </ion-item>
+  <ion-note class="court-form__error" *ngIf="form.get('rentalPrice')?.touched && form.get('rentalPrice')?.invalid">
+    El precio debe ser mayor a 0.
+  </ion-note>
 
   <ion-item class="court-form__field court-form__toggle">
     <ion-label>Permite pago online</ion-label>
@@ -62,7 +71,7 @@
   </ion-item>
 
   <div class="court-form__block">
-    <p class="court-form__label">Fotos de la cancha (máximo 5)</p>
+    <p class="court-form__label">Fotos de la cancha (maximo 5)</p>
     <div class="court-form__photo-actions">
       <label class="court-form__photo-button">
         <ion-icon name="images-outline"></ion-icon>

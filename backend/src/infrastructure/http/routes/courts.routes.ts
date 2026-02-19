@@ -122,6 +122,10 @@ export function createCourtRoutes(): Router {
     (req, res, next) => courtController.create(req, res, next),
   );
 
+  router.get("/courts/recent", (req, res, next) =>
+    courtController.getRecent(req, res, next),
+  );
+
   router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>
     courtController.getMine(req, res, next),
   );

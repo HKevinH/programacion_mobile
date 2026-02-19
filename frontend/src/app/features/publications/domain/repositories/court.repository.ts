@@ -14,4 +14,5 @@ export interface CreateCourtParams {
 export abstract class CourtRepository {
   abstract create(params: CreateCourtParams): Observable<Court>;
   abstract getMyCourts(): Observable<Court[]>;
+  abstract getRecent(limit?: number): Observable<Court[]>;
 }

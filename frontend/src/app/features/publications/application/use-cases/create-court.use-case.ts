@@ -17,10 +17,9 @@ export class CreateCourtUseCase {
       );
     }
 
-    if (!params.description || params.description.trim().length < 10) {
+    if (!params.description || params.description.trim().length < 6) {
       return throwError(
-        () =>
-          new Error("La descripción de la cancha debe tener al menos 10 caracteres"),
+        () => new Error("La descripcion de la cancha debe tener al menos 6 caracteres"),
       );
     }
 
@@ -29,21 +28,15 @@ export class CreateCourtUseCase {
     }
 
     if (!Number.isFinite(params.rentalPrice) || params.rentalPrice <= 0) {
-      return throwError(
-        () => new Error("El precio de alquiler debe ser mayor que 0"),
-      );
+      return throwError(() => new Error("El precio de alquiler debe ser mayor que 0"));
     }
 
     if (params.images.length > 5) {
-      return throwError(
-        () => new Error("Solo puedes subir hasta 5 fotos por cancha"),
-      );
+      return throwError(() => new Error("Solo puedes subir hasta 5 fotos por cancha"));
     }
 
     if (params.images.length < 1) {
-      return throwError(
-        () => new Error("Debes subir al menos 1 foto de la cancha"),
-      );
+      return throwError(() => new Error("Debes subir al menos 1 foto de la cancha"));
     }
 
     return this.repository.create({

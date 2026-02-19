@@ -2,6 +2,7 @@ import { CreateCourtInput, UpdateCourtInput } from "application/schemas/court.sc
 import { CreateCourtUseCase } from "application/use-cases/courts/CreateCourtUseCase";
 import { GetCourtByIdUseCase } from "application/use-cases/courts/GetCourtByIdUseCase";
 import { GetMyCourtsUseCase } from "application/use-cases/courts/GetMyCourtsUseCase";
+import { GetRecentCourtsUseCase } from "application/use-cases/courts/GetRecentCourtsUseCase";
 import { UpdateCourtUseCase } from "application/use-cases/courts/UpdateCourtUseCase";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
@@ -17,6 +18,8 @@ export class CourtController {
     private readonly getMyCourtsUseCase: GetMyCourtsUseCase,
     @inject(GetCourtByIdUseCase)
     private readonly getCourtByIdUseCase: GetCourtByIdUseCase,
+    @inject(GetRecentCourtsUseCase)
+    private readonly getRecentCourtsUseCase: GetRecentCourtsUseCase,
     @inject(UpdateCourtUseCase)
     private readonly updateCourtUseCase: UpdateCourtUseCase,
   ) {}
@@ -58,6 +61,17 @@ export class CourtController {
       }
 
       const courts = await this.getMyCourtsUseCase.execute(requesterUserId);
+      res.status(200).json({ success: true, data: courts });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getRecent(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const rawLimit = Number(req.query["limit"]);
+      const limit = Number.isFinite(rawLimit) ? rawLimit : 15;
+      const courts = await this.getRecentCourtsUseCase.execute(limit);
       res.status(200).json({ success: true, data: courts });
     } catch (error) {
       next(error);

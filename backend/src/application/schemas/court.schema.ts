@@ -18,16 +18,16 @@ const courtBodySchema = z.object({
     .max(80, "El nombre no puede exceder 80 caracteres")
     .transform((value) => value.trim()),
   description: z
-    .string({ message: "La descripción es requerida" })
-    .min(10, "La descripción debe tener al menos 10 caracteres")
-    .max(600, "La descripción no puede exceder 600 caracteres")
+    .string({ message: "La descripcion es requerida" })
+    .min(6, "La descripcion debe tener al menos 6 caracteres")
+    .max(600, "La descripcion no puede exceder 600 caracteres")
     .transform((value) => value.trim()),
   location: coordinatesSchema,
   sportIds: z
     .array(
       z
         .string({ message: "El ID del deporte es requerido" })
-        .min(1, "El ID del deporte no puede estar vacío")
+        .min(1, "El ID del deporte no puede estar vacio")
         .transform((value) => value.trim()),
     )
     .min(1, "Debe seleccionar al menos un deporte"),
@@ -48,7 +48,7 @@ export const updateCourtSchema = courtBodySchema.extend({
 export const courtIdParamSchema = z.object({
   id: z
     .string({ message: "El ID de la cancha es requerido" })
-    .min(1, "El ID de la cancha no puede estar vacío"),
+    .min(1, "El ID de la cancha no puede estar vacio"),
 });
 
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;

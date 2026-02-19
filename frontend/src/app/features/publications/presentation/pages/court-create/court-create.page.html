@@ -1,0 +1,25 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content">
+  <div class="app-page-container">
+    <section class="app-card">
+      <header class="court-create__header">
+        <h2>Registrar Nueva Cancha</h2>
+        <p>Completa la informacion y selecciona la ubicacion exacta en el mapa.</p>
+      </header>
+
+      <ion-note class="court-create__message court-create__message--error" *ngIf="error$ | async as error">
+        {{ error }}
+      </ion-note>
+      <ion-note class="court-create__message court-create__message--success" *ngIf="successMessage$ | async as success">
+        {{ success }}
+      </ion-note>
+
+      <app-court-form
+        [sports]="(sports$ | async) ?? []"
+        [isLoading]="(isLoading$ | async) ?? false"
+        (submitted)="createCourt($event)"
+      ></app-court-form>
+    </section>
+  </div>
+</ion-content>
