@@ -90,6 +90,9 @@ export class MapPickerComponent implements AfterViewInit, OnDestroy {
       .marker([selected.latitude, selected.longitude], { draggable: false })
       .addTo(this.map);
 
+    // Sync initial map point with parent form state.
+    this.locationChange.emit(selected);
+
     this.map.on("click", (event: { latlng: { lat: number; lng: number } }) => {
       const coords = {
         latitude: Number(event.latlng.lat.toFixed(6)),

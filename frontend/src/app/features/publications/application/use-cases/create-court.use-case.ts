@@ -40,6 +40,12 @@ export class CreateCourtUseCase {
       );
     }
 
+    if (params.images.length < 1) {
+      return throwError(
+        () => new Error("Debes subir al menos 1 foto de la cancha"),
+      );
+    }
+
     return this.repository.create({
       ...params,
       name: params.name.trim(),

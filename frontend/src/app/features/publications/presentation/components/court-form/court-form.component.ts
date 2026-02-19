@@ -27,6 +27,7 @@ export class CourtFormComponent implements OnChanges {
   form: FormGroup;
   selectedImages: File[] = [];
   imagePreviews: string[] = [];
+  showImageValidationError = false;
 
   constructor(private readonly fb: FormBuilder) {
     this.form = this.fb.group({
@@ -77,10 +78,27 @@ export class CourtFormComponent implements OnChanges {
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    if (this.selectedImages.length < 1) {
+      this.showImageValidationError = true;
       this.form.markAllAsTouched();
       return;
     }
+
+    console.log("Submitting court form with values:", this.form.value, "and images:", this.selectedImages);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      console.log("Form is invalid. Current errors:", {
+        name: this.form.get("name")?.errors,
+        description: this.form.get("description")?.errors,
+        latitude: this.form.get("latitude")?.errors,
+        longitude: this.form.get("longitude")?.errors,
+        sportIds: this.form.get("sportIds")?.errors,
+        rentalPrice: this.form.get("rentalPrice")?.errors,
+      });
+      return;
+    }
+
+    console.log("Form is valid. Proceeding to emit submitted event.");
 
     const raw = this.form.value as {
       name: string;
@@ -91,6 +109,7 @@ export class CourtFormComponent implements OnChanges {
       rentalPrice: number;
       allowsOnlinePayment: boolean;
     };
+    console.log("Submitting court form with values:", raw, "and images:", this.selectedImages);
 
     this.submitted.emit({
       name: raw.name,
@@ -117,6 +136,9 @@ export class CourtFormComponent implements OnChanges {
   removeImage(index: number): void {
     this.selectedImages = this.selectedImages.filter((_, idx) => idx !== index);
     this.imagePreviews = this.imagePreviews.filter((_, idx) => idx !== index);
+    if (this.selectedImages.length > 0) {
+      this.showImageValidationError = false;
+    }
   }
 
   private onImagesSelected(event: Event): void {
@@ -134,6 +156,9 @@ export class CourtFormComponent implements OnChanges {
     }
 
     this.selectedImages = [...this.selectedImages, ...filesToAdd];
+    if (this.selectedImages.length > 0) {
+      this.showImageValidationError = false;
+    }
     filesToAdd.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -145,5 +170,9 @@ export class CourtFormComponent implements OnChanges {
     });
 
     input.value = "";
+  }
+
+  get hasImageValidationError(): boolean {
+    return this.showImageValidationError && this.selectedImages.length < 1;
   }
 }

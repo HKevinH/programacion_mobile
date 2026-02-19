@@ -88,6 +88,9 @@
     <ion-note class="court-form__hint">
       Seleccionadas: {{ selectedImages.length }} / 5
     </ion-note>
+    <ion-note class="court-form__error" *ngIf="hasImageValidationError">
+      Debes subir al menos 1 foto de la cancha.
+    </ion-note>
     <div class="court-form__preview-grid" *ngIf="imagePreviews.length > 0">
       <article class="court-form__preview-item" *ngFor="let preview of imagePreviews; let idx = index">
         <img [src]="preview" [alt]="'Foto de cancha ' + (idx + 1)" />

@@ -70,6 +70,16 @@ export class UpdateCourtUseCase {
     );
     const finalImageUrls =
       uploadedImageUrls.length > 0 ? uploadedImageUrls : currentCourt.imageUrls;
+    if (finalImageUrls.length < 1) {
+      throw new InvalidUserDataError(
+        "La cancha debe tener al menos 1 imagen",
+      );
+    }
+    if (finalImageUrls.length > UpdateCourtUseCase.MAX_IMAGES) {
+      throw new InvalidUserDataError(
+        "Solo se permiten hasta 5 imágenes por cancha",
+      );
+    }
 
     const updatedCourt = Court.create({
       id: dto.id,

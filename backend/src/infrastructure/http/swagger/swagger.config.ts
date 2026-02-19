@@ -190,8 +190,9 @@ const swaggerOptions: swaggerJsdoc.Options = {
                         allowsOnlinePayment: { type: 'boolean', example: false },
                         images: {
                             type: 'array',
-                            description: 'Hasta 5 imágenes (JPG/PNG/WEBP)',
+                            description: 'Mínimo 1 y máximo 5 imágenes (JPG/PNG/WEBP)',
                             items: { type: 'string', format: 'binary' },
+                            minItems: 1,
                             maxItems: 5,
                         },
                     },

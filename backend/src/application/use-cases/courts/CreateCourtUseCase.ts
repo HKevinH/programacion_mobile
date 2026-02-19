@@ -91,6 +91,12 @@ export class CreateCourtUseCase {
   }
 
   private validateImages(images: UploadedCourtImageDTO[]): void {
+    if (images.length < 1) {
+      throw new InvalidUserDataError(
+        "Debes subir al menos 1 imagen de la cancha",
+      );
+    }
+
     if (images.length > CreateCourtUseCase.MAX_IMAGES) {
       throw new InvalidUserDataError("Solo se permiten hasta 5 imágenes por cancha");
     }

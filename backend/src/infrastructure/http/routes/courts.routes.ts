@@ -37,10 +37,28 @@ function parseCourtBody(req: Request, _res: Response, next: NextFunction): void 
     if (typeof req.body.location === "string") {
       req.body.location = JSON.parse(req.body.location);
     }
+    if (
+      req.body.location &&
+      typeof req.body.location === "object" &&
+      "latitude" in req.body.location &&
+      "longitude" in req.body.location
+    ) {
+      req.body.location = {
+        latitude: Number((req.body.location as { latitude: unknown }).latitude),
+        longitude: Number((req.body.location as { longitude: unknown }).longitude),
+      };
+    }
 
     if (typeof req.body.sportIds === "string") {
-      const parsed = JSON.parse(req.body.sportIds);
-      req.body.sportIds = Array.isArray(parsed) ? parsed : [];
+      try {
+        const parsed = JSON.parse(req.body.sportIds);
+        req.body.sportIds = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        req.body.sportIds = req.body.sportIds
+          .split(",")
+          .map((value: string) => value.trim())
+          .filter((value: string) => value.length > 0);
+      }
     }
 
     if (typeof req.body.rentalPrice === "string") {
