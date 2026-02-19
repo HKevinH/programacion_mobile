@@ -1,6 +1,66 @@
 .sports-management,
-.sports-list {
+.sports-list,
+.courts-management,
+.courts-list {
   border: 1px solid var(--app-border);
+}
+.courts-management {
+  margin-bottom: 16px;
+}
+.courts-management__header {
+  margin-bottom: 12px;
+}
+.courts-management__message {
+  display: block;
+  margin-bottom: 12px;
+}
+.courts-management__message--error {
+  color: var(--ion-color-danger);
+}
+.courts-management__message--success {
+  color: var(--ion-color-success);
+}
+.courts-list {
+  margin-bottom: 16px;
+}
+.courts-list__title {
+  margin: 0 0 12px;
+  color: var(--app-text-primary);
+}
+.courts-list__content {
+  display: grid;
+  gap: 10px;
+}
+.courts-list__item {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  padding: 10px 12px;
+}
+.courts-list__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.courts-list__images {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.courts-list__images img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+}
+.courts-list__meta small,
+.courts-list__empty {
+  color: var(--app-text-secondary);
+}
+.courts-list__empty {
+  margin: 0;
 }
 .sports-management {
   margin-bottom: 16px;

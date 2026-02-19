@@ -14,6 +14,8 @@ import { FirestorePushTokenRepository } from "../repositories/FirestorePushToken
 import { FirebasePushNotificationService } from "../notifications/FirebasePushNotificationService";
 import { NoopPushNotificationService } from "../notifications/NoopPushNotificationService";
 import { InMemoryPushTokenRepository } from "../repositories/InMemoryPushTokenRepository";
+import { FirestoreCourtRepository } from "../repositories/FirestoreCourtRepository";
+import { FirebaseCourtImageStorageService } from "../storage/FirebaseCourtImageStorageService";
 
 /**
  * Inyeccion de dependencias
@@ -54,6 +56,12 @@ export function configureDependencies(): void {
 
     container.register("SportsRepository", {
       useValue: new FirestoreSportsRepository(firestore),
+    });
+    container.register("CourtRepository", {
+      useValue: new FirestoreCourtRepository(firestore),
+    });
+    container.register("CourtImageStorageService", {
+      useValue: new FirebaseCourtImageStorageService(),
     });
     logger.info("[DI] SportsRepository → FirestoreSportsRepository");
 
@@ -104,5 +112,14 @@ export function configureDependencies(): void {
       useValue: new NoopPushNotificationService(),
     });
     logger.info("[DI] PushNotificationService → NoopPushNotificationService");
+    container.register("CourtImageStorageService", {
+      useValue: {
+        async uploadCourtImage(): Promise<string> {
+          throw new Error(
+            "Court image storage is not configured. Firebase credentials are required.",
+          );
+        },
+      },
+    });
   }
 }

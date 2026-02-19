@@ -77,3 +77,12 @@ export class UserNotFriendError extends DomainError {
     super(`User with ID "${userId}" is not your friend`);
   }
 }
+
+export class CourtNotFoundError extends DomainError {
+  readonly code = "COURT_NOT_FOUND";
+  readonly httpStatus = 404;
+
+  constructor(identifier: string) {
+    super(`Court not found: ${identifier}`);
+  }
+}

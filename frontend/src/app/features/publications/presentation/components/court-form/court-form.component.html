@@ -1,0 +1,104 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="court-form">
+  <ion-item class="court-form__field">
+    <ion-label position="stacked">Nombre de la cancha</ion-label>
+    <ion-input formControlName="name" placeholder="Ej: Cancha Norte"></ion-input>
+  </ion-item>
+
+  <ion-item class="court-form__field">
+    <ion-label position="stacked">Descripción</ion-label>
+    <ion-textarea
+      formControlName="description"
+      autoGrow="true"
+      placeholder="Características, medidas, iluminación, etc."
+    ></ion-textarea>
+  </ion-item>
+
+  <div class="court-form__block">
+    <p class="court-form__label">Ubicación en mapa (obligatoria)</p>
+    <app-map-picker
+      [value]="selectedLocation"
+      (locationChange)="onLocationChange($event)"
+    ></app-map-picker>
+    <ion-note
+      class="court-form__hint"
+      *ngIf="selectedLocation as location"
+    >
+      Lat: {{ location.latitude }} | Lng: {{ location.longitude }}
+    </ion-note>
+    <ion-note
+      class="court-form__error"
+      *ngIf="(form.get('latitude')?.touched || form.get('longitude')?.touched) && (form.get('latitude')?.invalid || form.get('longitude')?.invalid)"
+    >
+      Debes seleccionar una ubicación válida en el mapa.
+    </ion-note>
+  </div>
+
+  <div class="court-form__block">
+    <p class="court-form__label">Deportes asociados</p>
+    <app-sport-multi-select
+      [sports]="sports"
+      [selectedSportIds]="form.get('sportIds')?.value ?? []"
+      (selectedSportIdsChange)="onSportsChange($event)"
+    ></app-sport-multi-select>
+    <ion-note class="court-form__error" *ngIf="form.get('sportIds')?.touched && form.get('sportIds')?.invalid">
+      Debes seleccionar al menos un deporte.
+    </ion-note>
+  </div>
+
+  <ion-item class="court-form__field">
+    <ion-label position="stacked">Precio de alquiler</ion-label>
+    <ion-input
+      type="number"
+      min="0.01"
+      step="0.01"
+      formControlName="rentalPrice"
+      placeholder="Ej: 35"
+    ></ion-input>
+  </ion-item>
+
+  <ion-item class="court-form__field court-form__toggle">
+    <ion-label>Permite pago online</ion-label>
+    <ion-toggle formControlName="allowsOnlinePayment"></ion-toggle>
+  </ion-item>
+
+  <div class="court-form__block">
+    <p class="court-form__label">Fotos de la cancha (máximo 5)</p>
+    <div class="court-form__photo-actions">
+      <label class="court-form__photo-button">
+        <ion-icon name="images-outline"></ion-icon>
+        <span>Subir fotos</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          (change)="onGalleryImagesSelected($event)"
+        />
+      </label>
+      <label class="court-form__photo-button">
+        <ion-icon name="camera-outline"></ion-icon>
+        <span>Tomar foto</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          (change)="onCameraImagesSelected($event)"
+        />
+      </label>
+    </div>
+    <ion-note class="court-form__hint">
+      Seleccionadas: {{ selectedImages.length }} / 5
+    </ion-note>
+    <div class="court-form__preview-grid" *ngIf="imagePreviews.length > 0">
+      <article class="court-form__preview-item" *ngFor="let preview of imagePreviews; let idx = index">
+        <img [src]="preview" [alt]="'Foto de cancha ' + (idx + 1)" />
+        <button type="button" class="court-form__preview-remove" (click)="removeImage(idx)">
+          <ion-icon name="close"></ion-icon>
+        </button>
+      </article>
+    </div>
+  </div>
+
+  <ion-button expand="block" type="submit" [disabled]="isLoading">
+    Registrar cancha
+  </ion-button>
+</form>

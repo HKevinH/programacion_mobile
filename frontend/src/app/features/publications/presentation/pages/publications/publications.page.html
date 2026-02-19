@@ -2,6 +2,64 @@
 
 <ion-content [fullscreen]="true" class="app-page-content">
   <div class="app-page-container">
+    <section class="courts-management app-card">
+      <header class="courts-management__header">
+        <h2 class="courts-management__title">Registro de canchas</h2>
+        <p class="courts-management__description">
+          Los arrendadores registran canchas con ubicación en mapa, deportes existentes y configuración de pago online.
+        </p>
+      </header>
+
+      <ion-note class="courts-management__message courts-management__message--error" *ngIf="courtError$ | async as courtError">
+        {{ courtError }}
+      </ion-note>
+      <ion-note class="courts-management__message courts-management__message--success" *ngIf="courtSuccessMessage$ | async as courtSuccessMessage">
+        {{ courtSuccessMessage }}
+      </ion-note>
+
+      <ng-container *ngIf="isCourtLandlord$ | async; else landlordForbidden">
+        <app-court-form
+          [sports]="(sports$ | async) ?? []"
+          [isLoading]="(courtLoading$ | async) ?? false"
+          (submitted)="createCourt($event)"
+        ></app-court-form>
+      </ng-container>
+
+      <ng-template #landlordForbidden>
+        <section class="sports-blocked app-empty-state">
+          <div class="app-empty-state-icon">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+          </div>
+          <h3 class="app-empty-state-title">Acceso restringido</h3>
+          <p class="app-empty-state-description">
+            Solo usuarios con rol Arrendador de Canchas pueden registrar canchas.
+          </p>
+        </section>
+      </ng-template>
+    </section>
+
+    <section class="courts-list app-card" *ngIf="isCourtLandlord$ | async">
+      <h3 class="courts-list__title">Mis canchas registradas</h3>
+      <div class="courts-list__content" *ngIf="(courts$ | async) as courts">
+        <ng-container *ngIf="(sports$ | async) as sports">
+          <article class="courts-list__item" *ngFor="let court of courts; trackBy: trackByCourtId">
+            <div class="courts-list__meta">
+              <strong>{{ court.name }}</strong>
+              <small>{{ court.description }}</small>
+              <small>Coordenadas: {{ formatCoordinates(court.location) }}</small>
+              <small>Deportes: {{ resolveSportNames(court.sportIds, sports) }}</small>
+              <small>Precio: {{ court.rentalPrice }}</small>
+              <small>Pago online: {{ court.allowsOnlinePayment ? 'Sí' : 'No' }}</small>
+            </div>
+            <div class="courts-list__images" *ngIf="court.imageUrls.length > 0">
+              <img *ngFor="let image of court.imageUrls" [src]="image" alt="Foto de cancha" />
+            </div>
+          </article>
+        </ng-container>
+        <p class="courts-list__empty" *ngIf="courts.length === 0">Aun no has registrado canchas.</p>
+      </div>
+    </section>
+
     <section class="sports-management app-card">
       <header class="sports-management__header">
         <h2 class="sports-management__title">Gestion de deportes</h2>

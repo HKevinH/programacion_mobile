@@ -1,0 +1,129 @@
+import { Router } from "express";
+import { container } from "tsyringe";
+import { CourtController } from "interfaces/http/CourtController";
+import {
+  courtIdParamSchema,
+  createCourtSchema,
+  updateCourtSchema,
+} from "application/schemas/court.schema";
+import { firebaseAuthMiddleware } from "../middleware/authMiddleware";
+import { validateBody, validateParams } from "../middleware/validationMiddleware";
+import multer from "multer";
+import { NextFunction, Request, Response } from "express";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 5,
+  },
+  fileFilter: (_req, file, cb) => {
+    const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedMimeTypes.has(file.mimetype)) {
+      cb(new Error("Only JPG, PNG and WEBP images are allowed"));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function parseCourtBody(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.body || typeof req.body !== "object") {
+    next();
+    return;
+  }
+
+  try {
+    if (typeof req.body.location === "string") {
+      req.body.location = JSON.parse(req.body.location);
+    }
+
+    if (typeof req.body.sportIds === "string") {
+      const parsed = JSON.parse(req.body.sportIds);
+      req.body.sportIds = Array.isArray(parsed) ? parsed : [];
+    }
+
+    if (typeof req.body.rentalPrice === "string") {
+      req.body.rentalPrice = Number(req.body.rentalPrice);
+    }
+
+    if (typeof req.body.allowsOnlinePayment === "string") {
+      req.body.allowsOnlinePayment = req.body.allowsOnlinePayment === "true";
+    }
+
+    if (typeof req.body.isActive === "string") {
+      req.body.isActive = req.body.isActive === "true";
+    }
+    next();
+  } catch {
+    next(new Error("Invalid multipart payload for court"));
+  }
+}
+
+function courtImagesUploadMiddleware(req: Request, res: Response, next: NextFunction): void {
+  upload.array("images", 5)(req, res, (error: unknown) => {
+    if (!error) {
+      next();
+      return;
+    }
+
+    if (error instanceof multer.MulterError) {
+      const message =
+        error.code === "LIMIT_FILE_SIZE"
+          ? "Each image exceeds the maximum allowed size (5MB)"
+          : error.code === "LIMIT_FILE_COUNT"
+            ? "Maximum number of images is 5"
+            : error.message;
+      res.status(400).json({
+        success: false,
+        error: "VALIDATION_ERROR",
+        message,
+      });
+      return;
+    }
+
+    const message = error instanceof Error ? error.message : "Invalid file upload";
+    res.status(400).json({
+      success: false,
+      error: "VALIDATION_ERROR",
+      message,
+    });
+  });
+}
+
+export function createCourtRoutes(): Router {
+  const router = Router();
+  const courtController = container.resolve(CourtController);
+
+  router.post(
+    "/courts/create",
+    firebaseAuthMiddleware(),
+    courtImagesUploadMiddleware,
+    parseCourtBody,
+    validateBody(createCourtSchema),
+    (req, res, next) => courtController.create(req, res, next),
+  );
+
+  router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>
+    courtController.getMine(req, res, next),
+  );
+
+  router.get(
+    "/courts/:id",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    (req, res, next) => courtController.getById(req, res, next),
+  );
+
+  router.put(
+    "/courts/update/:id",
+    firebaseAuthMiddleware(),
+    courtImagesUploadMiddleware,
+    parseCourtBody,
+    validateParams(courtIdParamSchema),
+    validateBody(updateCourtSchema),
+    (req, res, next) => courtController.update(req, res, next),
+  );
+
+  return router;
+}
