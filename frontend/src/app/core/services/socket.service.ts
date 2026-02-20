@@ -14,7 +14,11 @@ export class SocketService {
 
         connect(token?: string): void {
                 if (this.socket) {
-                        if (!this.socket.connected) this.socket.connect();
+                        this.socket.auth = token ? { token } : {};
+                        if (this.socket.connected) {
+                                this.socket.disconnect();
+                        }
+                        this.socket.connect();
                         return;
                 }
 

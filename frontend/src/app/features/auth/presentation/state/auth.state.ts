@@ -11,6 +11,7 @@ import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-u
 import { UpdateAthletePreferencesUseCase } from '../../application/use-cases/update-athlete-preferences.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
 import { PushNotificationsService } from 'src/app/core/services/push-notifications.service';
+import { ChatState } from 'src/app/features/chats/presentation/state/chat.state';
 
 /**
  * AuthState — Presentation layer.
@@ -62,6 +63,7 @@ export class AuthState {
         private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
         private readonly pushNotificationsService: PushNotificationsService,
+        private readonly chatState: ChatState,
     ) {
         // Checkear sesión existente
         this.checkExistingSession();
@@ -166,6 +168,7 @@ export class AuthState {
     }
 
     private onAuthSuccess(session: AuthSession): void {
+        this.chatState.startSession(session.accessToken);
         this.patchState({
             user: session.user,
             isAuthenticated: true,
@@ -174,6 +177,7 @@ export class AuthState {
     }
 
     private onLogout(): void {
+        this.chatState.resetSession();
         this.tokenService.clearTokens();
         this.patchState({ ...initialState });
     }
@@ -194,6 +198,7 @@ export class AuthState {
             isLoading: true,
             error: null,
         });
+        this.chatState.startSession(token);
 
         this.getCurrentUserUseCase.execute().pipe(
             tap(user => {

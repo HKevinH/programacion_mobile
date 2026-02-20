@@ -45,19 +45,13 @@ export class ChatState {
     readonly typing$ = this.typingSubject.asObservable();
 
     private currentFriendId: string | null = null;
-    private readonly currentUserId: string | null;
+    private currentUserId: string | null = null;
 
     constructor(
         private readonly messageRepo: MessageRepository,
         private readonly socketService: SocketService,
         private readonly tokenService: TokenService
     ) {
-        const token = this.tokenService.getAccessToken() ?? undefined;
-        this.currentUserId = this.extractCurrentUserId(token);
-        this.socketService.connect(token);
-
-        this.loadConversations();
-
         this.socketService
             .on<{ data: Message }>(CHAT_SOCKET_EVENTS.MESSAGE_CREATED)
             .subscribe(({ data }) => {
@@ -212,6 +206,10 @@ export class ChatState {
     }
 
     loadConversations(): void {
+        if (!this.currentUserId) {
+            this.conversationsSubject.next([]);
+            return;
+        }
         this.messageRepo.getActiveChats().subscribe((chats) => {
             const validChats = chats.filter((chat) => !!chat.friendId && !!chat.lastMessage);
             this.conversationsSubject.next(validChats);
@@ -316,6 +314,31 @@ export class ChatState {
             this.socketService.emit(CHAT_SOCKET_EVENTS.TYPING_STOP, { peerId: this.currentFriendId });
         }
         this.currentFriendId = null;
+        this.messagesSubject.next([]);
+        this.typingSubject.next(false);
+        this.activeChatSubject.next({
+            friendId: null,
+            friendName: '',
+            status: 'idle',
+        });
+    }
+
+    startSession(token: string): void {
+        this.currentUserId = this.extractCurrentUserId(token);
+        this.socketService.connect(token);
+        this.clearConversationState();
+        this.loadConversations();
+    }
+
+    resetSession(): void {
+        this.clearConversationState();
+        this.currentUserId = null;
+        this.socketService.disconnect();
+    }
+
+    private clearConversationState(): void {
+        this.currentFriendId = null;
+        this.conversationsSubject.next([]);
         this.messagesSubject.next([]);
         this.typingSubject.next(false);
         this.activeChatSubject.next({
