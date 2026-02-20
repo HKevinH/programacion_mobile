@@ -1,1 +1,17 @@
-<div class="map-picker" #mapRoot></div>
+<div class="map-picker__container">
+  <div class="map-picker" #mapRoot></div>
+
+  <ion-note class="map-picker__hint" *ngIf="isDetectingLocation">
+    Obteniendo ubicación actual...
+  </ion-note>
+  <ion-note class="map-picker__error" *ngIf="locationError">
+    {{ locationError }}
+  </ion-note>
+  <ion-note class="map-picker__hint" *ngIf="!isDetectingLocation && !locationError">
+    Toca el mapa para ajustar manualmente la ubicación.
+  </ion-note>
+
+  <ion-button type="button" fill="clear" size="small" [disabled]="isDetectingLocation" (click)="useDeviceLocation()">
+    Usar ubicación actual
+  </ion-button>
+</div>

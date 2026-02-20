@@ -14,7 +14,6 @@
       <ion-note class="court-create__message court-create__message--success" *ngIf="successMessage$ | async as success">
         {{ success }}
       </ion-note>
-
       <app-court-form
         [sports]="(sports$ | async) ?? []"
         [isLoading]="(isLoading$ | async) ?? false"

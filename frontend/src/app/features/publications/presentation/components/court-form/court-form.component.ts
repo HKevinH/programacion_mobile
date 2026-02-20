@@ -52,6 +52,7 @@ export class CourtFormComponent implements OnChanges {
       const filtered = selected.filter((id) => available.has(id));
       this.form.patchValue({ sportIds: filtered }, { emitEvent: false });
     }
+
   }
 
   get selectedLocation(): CourtLocation | null {

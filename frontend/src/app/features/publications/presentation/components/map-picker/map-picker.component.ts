@@ -4,14 +4,19 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
   OnDestroy,
   Output,
+  SimpleChanges,
   ViewChild,
 } from "@angular/core";
+import { Subject, takeUntil } from "rxjs";
+import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { CourtLocation } from "../../../domain/entities/court.entity";
 
 interface LeafletMap {
   setView(coords: [number, number], zoom: number): LeafletMap;
+  fitWorld(): LeafletMap;
   on(
     eventName: string,
     handler: (event: { latlng: { lat: number; lng: number } }) => void,
@@ -42,29 +47,59 @@ declare global {
   styleUrls: ["./map-picker.component.scss"],
   standalone: false,
 })
-export class MapPickerComponent implements AfterViewInit, OnDestroy {
+export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild("mapRoot", { static: true })
   mapRoot!: ElementRef<HTMLDivElement>;
 
   @Input() value: CourtLocation | null = null;
+  @Input() autoDetectLocation = true;
   @Output() locationChange = new EventEmitter<CourtLocation>();
+
+  isDetectingLocation = false;
+  locationError: string | null = null;
 
   private map?: LeafletMap;
   private marker?: LeafletMarker;
-  private readonly defaultLocation: CourtLocation = {
-    latitude: -0.1807,
-    longitude: -78.4678,
-  };
+  private readonly destroy$ = new Subject<void>();
+
+  constructor(private readonly geolocationService: GeolocationService) {}
 
   async ngAfterViewInit(): Promise<void> {
     await this.ensureLeafletLoaded();
     this.initMap();
+    if (this.autoDetectLocation) {
+      this.useDeviceLocation();
+    }
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     if (this.map) {
       this.map.remove();
     }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes["value"] || !this.map || !this.value) {
+      return;
+    }
+
+    this.locationError = null;
+    this.map.setView([this.value.latitude, this.value.longitude], 15);
+    if (this.marker) {
+      this.marker.setLatLng([this.value.latitude, this.value.longitude]);
+      return;
+    }
+
+    const leaflet = window.L;
+    if (!leaflet) {
+      return;
+    }
+
+    this.marker = leaflet
+      .marker([this.value.latitude, this.value.longitude], { draggable: false })
+      .addTo(this.map);
   }
 
   private initMap(): void {
@@ -73,11 +108,12 @@ export class MapPickerComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const selected = this.value ?? this.defaultLocation;
-    this.map = leaflet.map(this.mapRoot.nativeElement).setView(
-      [selected.latitude, selected.longitude],
-      15,
-    );
+    this.map = leaflet.map(this.mapRoot.nativeElement);
+    if (this.value) {
+      this.map.setView([this.value.latitude, this.value.longitude], 15);
+    } else {
+      this.map.fitWorld();
+    }
 
     leaflet
       .tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -86,25 +122,62 @@ export class MapPickerComponent implements AfterViewInit, OnDestroy {
       })
       .addTo(this.map);
 
-    this.marker = leaflet
-      .marker([selected.latitude, selected.longitude], { draggable: false })
-      .addTo(this.map);
-
-    // Sync initial map point with parent form state.
-    this.locationChange.emit(selected);
+    if (this.value) {
+      this.marker = leaflet
+        .marker([this.value.latitude, this.value.longitude], { draggable: false })
+        .addTo(this.map);
+    }
 
     this.map.on("click", (event: { latlng: { lat: number; lng: number } }) => {
-      const coords = {
+      const coords: CourtLocation = {
         latitude: Number(event.latlng.lat.toFixed(6)),
         longitude: Number(event.latlng.lng.toFixed(6)),
       };
-
-      if (this.marker) {
-        this.marker.setLatLng([coords.latitude, coords.longitude]);
-      }
-
+      this.locationError = null;
+      this.applyLocation(coords);
       this.locationChange.emit(coords);
     });
+  }
+
+  useDeviceLocation(): void {
+    this.isDetectingLocation = true;
+    this.locationError = null;
+
+    this.geolocationService
+      .getCurrentLocation()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result) => {
+        this.isDetectingLocation = false;
+        if (!result.location) {
+          this.locationError = result.error;
+          return;
+        }
+
+        this.applyLocation(result.location, true);
+        this.locationChange.emit(result.location);
+      });
+  }
+
+  private applyLocation(location: CourtLocation, centerMap = false): void {
+    const leaflet = window.L;
+    if (!leaflet) {
+      return;
+    }
+
+    if (centerMap && this.map) {
+      this.map.setView([location.latitude, location.longitude], 15);
+    }
+
+    if (this.marker) {
+      this.marker.setLatLng([location.latitude, location.longitude]);
+      return;
+    }
+
+    if (this.map) {
+      this.marker = leaflet
+        .marker([location.latitude, location.longitude], { draggable: false })
+        .addTo(this.map);
+    }
   }
 
   private async ensureLeafletLoaded(): Promise<void> {

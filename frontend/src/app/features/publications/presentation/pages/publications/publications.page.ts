@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
-import { Observable, Subject, takeUntil } from "rxjs";
+import { Observable, Subject, switchMap, takeUntil } from "rxjs";
+import { GeolocationService } from "../../../../../core/services/geolocation.service";
+import { AuthState } from "../../../../auth/presentation/state/auth.state";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import { Court } from "../../../domain/entities/court.entity";
 import { Sport } from "../../../domain/entities/sport.entity";
@@ -22,15 +24,48 @@ export class PublicationsPage implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(
+    private readonly authState: AuthState,
+    private readonly geolocationService: GeolocationService,
     private readonly getSportsUseCase: GetSportsUseCase,
     private readonly courtDiscoverState: CourtDiscoverState,
   ) {}
 
   ngOnInit(): void {
-    this.courtDiscoverState
-      .loadDiscoverCourts({ limit: 20, radiusKm: 15, sort: "relevance" })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe();
+    const user = this.authState.snapshot.user;
+    const shouldSetBaseLocation =
+      user?.role === "athlete" && !user.athletePreferences?.baseLocation;
+
+    if (!shouldSetBaseLocation) {
+      this.triggerDiscoverLoad();
+      return;
+    }
+
+    this.geolocationService
+      .getCurrentLocation()
+      .pipe(
+        switchMap((geoResult) => {
+          if (!geoResult.location) {
+            return this.loadDiscoverCourts();
+          }
+
+          return this.authState
+            .updateAthletePreferences({
+              favoriteSportIds: user?.athletePreferences?.favoriteSportIds ?? [],
+              baseLocation: {
+                latitude: geoResult.location.latitude,
+                longitude: geoResult.location.longitude,
+              },
+            })
+            .pipe(
+              takeUntil(this.destroy$),
+              switchMap(() => this.loadDiscoverCourts()),
+            );
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        error: () => this.triggerDiscoverLoad(),
+      });
   }
 
   ngOnDestroy(): void {
@@ -60,5 +95,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return `${court.distanceKm.toFixed(1)} km de ti`;
     }
     return `${court.location.latitude.toFixed(3)}, ${court.location.longitude.toFixed(3)}`;
+  }
+
+  private loadDiscoverCourts(): Observable<Court[]> {
+    return this.courtDiscoverState.loadDiscoverCourts({
+      limit: 20,
+      radiusKm: 15,
+      sort: "relevance",
+    });
+  }
+
+  private triggerDiscoverLoad(): void {
+    this.loadDiscoverCourts().pipe(takeUntil(this.destroy$)).subscribe();
   }
 }

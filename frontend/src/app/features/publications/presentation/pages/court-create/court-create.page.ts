@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy } from "@angular/core";
 import { Observable, Subject, takeUntil } from "rxjs";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
@@ -11,7 +11,7 @@ import { CourtFormValue } from "../../components/court-form/court-form.component
   styleUrls: ["./court-create.page.scss"],
   standalone: false,
 })
-export class CourtCreatePage implements OnInit, OnDestroy {
+export class CourtCreatePage implements OnDestroy {
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
@@ -23,8 +23,6 @@ export class CourtCreatePage implements OnInit, OnDestroy {
     private readonly getSportsUseCase: GetSportsUseCase,
     private readonly courtManagementState: CourtManagementState,
   ) {}
-
-  ngOnInit(): void {}
 
   ngOnDestroy(): void {
     this.destroy$.next();
