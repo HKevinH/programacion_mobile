@@ -23,10 +23,11 @@ import { UpdateGroupUseCase } from '../application/use-cases/update-group.use-ca
 import { SportRepository } from '../../publications/domain/repositories/sport.repository';
 import { HttpSportRepository } from '../../publications/infrastructure/repositories/http-sport.repository';
 import { GetSportsUseCase } from '../../publications/application/use-cases/get-sports.use-case';
+import { AthleteOnlyGuard } from './guards/athlete-only.guard';
 
 const routes: Routes = [
-    { path: '', component: GroupsPage },
-    { path: ':id', component: GroupDetailPage },
+    { path: '', component: GroupsPage, canActivate: [AthleteOnlyGuard] },
+    { path: ':id', component: GroupDetailPage, canActivate: [AthleteOnlyGuard] },
 ];
 
 @NgModule({
@@ -58,6 +59,7 @@ const routes: Routes = [
         UpdateGroupUseCase,
         GetSportsUseCase,
         GroupState,
+        AthleteOnlyGuard,
     ],
 })
 export class GroupsModule { }

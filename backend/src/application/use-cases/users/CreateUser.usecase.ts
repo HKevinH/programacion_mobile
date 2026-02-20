@@ -10,6 +10,7 @@ export interface CreateUserDTO {
     email: string;
     password: string;
     birthDate: string; // ISO date string
+    role: UserRole;
 }
 
 export interface CreateUserResult {
@@ -18,6 +19,7 @@ export interface CreateUserResult {
     firstName: string;
     lastName: string;
     fullName: string;
+    role: UserRole;
 }
 
 /**
@@ -54,7 +56,7 @@ export class CreateUserUseCase {
                 email: dto.email,
                 birthDate: new Date(dto.birthDate),
                 isOnline: false,
-                role: UserRole.USER,
+                role: dto.role,
             });
 
             await this.userRepository.save(user);
@@ -66,6 +68,7 @@ export class CreateUserUseCase {
                 firstName: dto.firstName,
                 lastName: dto.lastName,
                 fullName,
+                role: dto.role,
             };
         } catch (error) {
             this.logger.error(`[CreateUser] Error saving to Firestore, rolling back Auth user`);

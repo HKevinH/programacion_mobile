@@ -136,6 +136,7 @@ export class UserController {
           firstName: result.firstName,
           lastName: result.lastName,
           fullName: result.fullName,
+          role: result.role,
         },
       });
     } catch (error) {

@@ -9,15 +9,24 @@ export interface AppTabConfig {
 
 @Injectable({ providedIn: "root" })
 export class RolePermissionService {
-  private readonly baseTabs: AppTabConfig[] = [
+  private readonly athleteTabs: AppTabConfig[] = [
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
     { tab: "groups", icon: "people-outline", label: "Grupos" },
     { tab: "publications", icon: "compass-outline", label: "Descubrir" },
     { tab: "profile", icon: "person-outline", label: "Perfil" },
   ];
 
-  getTabsForRole(_role: UserRole | null | undefined): AppTabConfig[] {
-    return this.baseTabs;
+  private readonly landlordTabs: AppTabConfig[] = [
+    { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
+    { tab: "publications", icon: "business-outline", label: "Canchas" },
+    { tab: "profile", icon: "person-outline", label: "Perfil" },
+  ];
+
+  getTabsForRole(role: UserRole | null | undefined): AppTabConfig[] {
+    if (role === "court_landlord") {
+      return this.landlordTabs;
+    }
+    return this.athleteTabs;
   }
 
   canSeeLandlordFab(role: UserRole | null | undefined): boolean {

@@ -38,6 +38,7 @@ export class RegisterPage implements OnInit, OnDestroy {
             password: ['', [Validators.required, Validators.minLength(Password.MIN_LENGTH), this.passwordStrengthValidator]],
             confirmPassword: ['', [Validators.required]],
             birthDate: ['', [Validators.required]],
+            role: ['', [Validators.required]],
         }, { validators: this.passwordMatchValidator });
 
         this.registerForm.get('password')?.valueChanges
@@ -58,9 +59,9 @@ export class RegisterPage implements OnInit, OnDestroy {
             return;
         }
 
-        const { email, password, displayName, lastName, birthDate } = this.registerForm.value;
+        const { email, password, displayName, lastName, birthDate, role } = this.registerForm.value;
 
-        this.authState.register(email, password, displayName, lastName, birthDate)
+        this.authState.register(email, password, displayName, lastName, birthDate, role)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: () => this.router.navigate(['/home']),
@@ -82,6 +83,7 @@ export class RegisterPage implements OnInit, OnDestroy {
     get passwordControl() { return this.registerForm.get('password'); }
     get confirmPasswordControl() { return this.registerForm.get('confirmPassword'); }
     get birthDateControl() { return this.registerForm.get('birthDate'); }
+    get roleControl() { return this.registerForm.get('role'); }
 
     get strengthLabel(): string {
         if (this.passwordStrength <= 25) return 'Débil';

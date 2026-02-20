@@ -111,6 +111,29 @@
             </div>
 
             <div class="form-field">
+                <ion-label class="role-label">Tipo de perfil</ion-label>
+                <ion-radio-group formControlName="role" class="role-selector">
+                    <ion-item lines="none" class="role-option app-input-item">
+                        <ion-label>
+                            <h3>Deportista</h3>
+                            <p>Buscar canchas, organizar partidos y confirmar asistencia</p>
+                        </ion-label>
+                        <ion-radio slot="end" value="athlete"></ion-radio>
+                    </ion-item>
+                    <ion-item lines="none" class="role-option app-input-item">
+                        <ion-label>
+                            <h3>Arrendador de Canchas</h3>
+                            <p>Publicar canchas, administrarlas y gestionar disponibilidad</p>
+                        </ion-label>
+                        <ion-radio slot="end" value="court_landlord"></ion-radio>
+                    </ion-item>
+                </ion-radio-group>
+                <div class="field-errors" *ngIf="roleControl?.touched && roleControl?.invalid">
+                    <span>Selecciona el tipo de perfil para continuar</span>
+                </div>
+            </div>
+
+            <div class="form-field">
                 <ion-item lines="none" class="custom-input app-input-item"
                     [class.input-error]="birthDateControl?.touched && birthDateControl?.invalid"
                     (click)="openDateModal()">

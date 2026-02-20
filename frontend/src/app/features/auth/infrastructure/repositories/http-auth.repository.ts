@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../../../core/services/api.service';
 import { ApiResponse, AuthResponseDto, UserDto } from '../../application/dtos/auth.dto';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
@@ -29,7 +29,15 @@ export class HttpAuthRepository extends AuthRepository {
     }
 
     register(params: RegisterParams): Observable<AuthSession> {
-        return this.api.post<ApiResponse<AuthResponseDto>>('/users/register', params).pipe(
+        // /users/register crea la cuenta pero no devuelve access/refresh tokens.
+        // Luego se autentica inmediatamente con /auth/login para crear una sesión válida.
+        return this.api.post<ApiResponse<{ id: string }>>('/users/register', params).pipe(
+            switchMap(() =>
+                this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', {
+                    email: params.email,
+                    password: params.password,
+                }),
+            ),
             map(res => AuthMapper.toDomainSession(res.data)),
             tap(session => this.persistSession(session)),
         );

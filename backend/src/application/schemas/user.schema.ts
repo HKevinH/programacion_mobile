@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UserRole } from '../../domain/entities/User';
 
 export const createUserSchema = z.object({
     firstName: z
@@ -24,6 +25,9 @@ export const createUserSchema = z.object({
         .refine((val) => !isNaN(Date.parse(val)), {
             message: 'Formato inválido (YYYY-MM-DD)',
         }),
+    role: z.enum([UserRole.ATHLETE, UserRole.COURT_LANDLORD], {
+        message: 'El rol debe ser athlete o court_landlord',
+    }),
 });
 
 /**

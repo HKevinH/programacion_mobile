@@ -49,6 +49,7 @@ export interface RegisterParams {
     readonly firstName: string;
     readonly lastName: string;
     readonly birthDate: string;
+    readonly role: 'athlete' | 'court_landlord';
 }
 
 export interface LoginParams {

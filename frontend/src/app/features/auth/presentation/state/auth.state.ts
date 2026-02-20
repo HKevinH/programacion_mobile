@@ -73,9 +73,16 @@ export class AuthState {
         return this.stateSubject.value;
     }
 
-    register(email: string, password: string, displayName: string, lastName: string, birthDate: string): Observable<AuthSession> {
+    register(
+        email: string,
+        password: string,
+        displayName: string,
+        lastName: string,
+        birthDate: string,
+        role: 'athlete' | 'court_landlord',
+    ): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate).pipe(
+        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate, role).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
