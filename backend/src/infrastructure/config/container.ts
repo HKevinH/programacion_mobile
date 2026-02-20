@@ -16,6 +16,11 @@ import { NoopPushNotificationService } from "../notifications/NoopPushNotificati
 import { InMemoryPushTokenRepository } from "../repositories/InMemoryPushTokenRepository";
 import { FirestoreCourtRepository } from "../repositories/FirestoreCourtRepository";
 import { FirebaseCourtImageStorageService } from "../storage/FirebaseCourtImageStorageService";
+import { FirestoreGroupRepository } from "../repositories/FirestoreGroupRepository";
+import { FirestoreGroupMemberRepository } from "../repositories/FirestoreGroupMemberRepository";
+import { NoopReservationReadRepository } from "../repositories/NoopReservationReadRepository";
+import { InMemoryGroupRepository } from "../repositories/InMemoryGroupRepository";
+import { InMemoryGroupMemberRepository } from "../repositories/InMemoryGroupMemberRepository";
 
 /**
  * Inyeccion de dependencias
@@ -59,6 +64,15 @@ export function configureDependencies(): void {
     });
     container.register("CourtRepository", {
       useValue: new FirestoreCourtRepository(firestore),
+    });
+    container.register("GroupRepository", {
+      useValue: new FirestoreGroupRepository(firestore),
+    });
+    container.register("GroupMemberRepository", {
+      useValue: new FirestoreGroupMemberRepository(firestore),
+    });
+    container.register("ReservationReadRepository", {
+      useValue: new NoopReservationReadRepository(),
     });
     container.register("CourtImageStorageService", {
       useValue: new FirebaseCourtImageStorageService(),
@@ -120,6 +134,15 @@ export function configureDependencies(): void {
           );
         },
       },
+    });
+    container.register("GroupRepository", {
+      useValue: new InMemoryGroupRepository(),
+    });
+    container.register("GroupMemberRepository", {
+      useValue: new InMemoryGroupMemberRepository(),
+    });
+    container.register("ReservationReadRepository", {
+      useValue: new NoopReservationReadRepository(),
     });
   }
 }

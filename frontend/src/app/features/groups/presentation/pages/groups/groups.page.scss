@@ -5,3 +5,54 @@
 .empty-state {
     min-height: 62vh;
 }
+
+.groups-panel {
+    border: 1px solid var(--app-border);
+}
+
+.groups-panel__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.groups-panel__header h2 {
+    margin: 0;
+}
+
+.groups-panel__error {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--ion-color-danger);
+}
+
+.groups-panel__loading {
+    display: grid;
+    place-items: center;
+    padding: 14px 0;
+}
+
+.groups-list {
+    display: grid;
+    gap: 10px;
+}
+
+.create-group-modal {
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 12px;
+}
+
+.create-group-modal form {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 18px;
+}
+
+.create-group-modal ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}

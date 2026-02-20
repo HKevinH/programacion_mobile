@@ -1,0 +1,11 @@
+.member-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.member-selector__item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}

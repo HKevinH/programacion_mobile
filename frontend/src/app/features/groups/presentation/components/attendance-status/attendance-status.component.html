@@ -1,0 +1,15 @@
+<div class="attendance-status">
+    <ion-badge [color]="color">{{ status }}</ion-badge>
+
+    <div class="attendance-status__actions" *ngIf="editable">
+        <ion-button
+            *ngFor="let option of options"
+            size="small"
+            fill="clear"
+            [color]="option === status ? 'primary' : 'medium'"
+            (click)="onSelectStatus(option)"
+        >
+            {{ option }}
+        </ion-button>
+    </div>
+</div>

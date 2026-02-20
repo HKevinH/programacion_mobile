@@ -1,0 +1,25 @@
+<section class="member-selector">
+    <ion-item lines="none" class="member-selector__item">
+        <ion-label position="stacked">Agregar miembro</ion-label>
+        <ion-select
+            [(ngModel)]="selectedUserId"
+            interface="popover"
+            placeholder="Selecciona un amigo"
+            [disabled]="isLoading || selectableFriends.length === 0"
+        >
+            <ion-select-option *ngFor="let friend of selectableFriends" [value]="friend.friendId">
+                {{ friend.friendName }}
+            </ion-select-option>
+        </ion-select>
+    </ion-item>
+
+    <ion-button
+        expand="block"
+        fill="outline"
+        [disabled]="isLoading || !selectedUserId"
+        (click)="onAddMember()"
+    >
+        <ion-icon slot="start" name="person-add-outline"></ion-icon>
+        Agregar
+    </ion-button>
+</section>

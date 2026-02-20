@@ -1,0 +1,12 @@
+.attendance-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.attendance-status__actions {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+}

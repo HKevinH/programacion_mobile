@@ -1,0 +1,101 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content group-detail-content">
+    <div class="app-page-container">
+        <ion-button fill="clear" size="small" (click)="goBack()">
+            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+            Volver
+        </ion-button>
+
+        <ion-note class="group-detail__error" *ngIf="error$ | async as error">
+            {{ error }}
+        </ion-note>
+        <ion-note class="group-detail__success" *ngIf="successMessage$ | async as success">
+            {{ success }}
+        </ion-note>
+
+        <div class="group-detail__loading" *ngIf="isLoading$ | async">
+            <ion-spinner name="crescent"></ion-spinner>
+        </div>
+
+        <ng-container *ngIf="group as selected">
+            <section class="app-card group-detail__summary">
+                <header>
+                    <h2>{{ selected.name }}</h2>
+                    <p>{{ selected.description || 'Sin descripción' }}</p>
+                </header>
+
+                <ng-container *ngIf="sports$ | async as sports">
+                    <small><strong>Deporte:</strong> {{ resolveSportName(sports) }}</small>
+                </ng-container>
+                <small><strong>Fecha:</strong> {{ selected.eventDateTime | date:'medium' }}</small>
+                <small><strong>Creador:</strong> {{ selected.createdBy }}</small>
+
+                <div class="group-detail__reservation" *ngIf="selected.courtReservationId">
+                    <h3>Cancha asociada</h3>
+                    <ng-container *ngIf="selected.reservationSummary; else reservationFallback">
+                        <small><strong>Nombre:</strong> {{ selected.reservationSummary.name }}</small>
+                        <small><strong>Ubicación:</strong> {{ selected.reservationSummary.location }}</small>
+                        <small><strong>Fecha:</strong> {{ selected.reservationSummary.date | date:'medium' }}</small>
+                        <small><strong>Precio:</strong> {{ selected.reservationSummary.price }}</small>
+                    </ng-container>
+                    <ng-template #reservationFallback>
+                        <small><strong>Reserva:</strong> {{ selected.courtReservationId }}</small>
+                    </ng-template>
+                </div>
+
+                <div class="group-detail__reservation-editor" *ngIf="isAdmin">
+                    <ion-item lines="none">
+                        <ion-label position="stacked">Asociar/cambiar reserva</ion-label>
+                        <ion-input [(ngModel)]="reservationInput" placeholder="ID reserva o vacío"></ion-input>
+                    </ion-item>
+                    <ion-button expand="block" fill="outline" (click)="onUpdateReservation()">
+                        Guardar reserva
+                    </ion-button>
+                </div>
+            </section>
+
+            <section class="app-card group-detail__attendance">
+                <h3>Tu asistencia</h3>
+                <app-attendance-status
+                    [status]="resolveCurrentUserAttendanceStatus()"
+                    [editable]="true"
+                    (statusChange)="onUpdateAttendance($event)"
+                ></app-attendance-status>
+            </section>
+
+            <section class="app-card group-detail__members">
+                <h3>Miembros</h3>
+
+                <app-member-selector
+                    *ngIf="isAdmin"
+                    [availableFriends]="friends"
+                    [excludedUserIds]="memberIds"
+                    [isLoading]="(isLoading$ | async) || false"
+                    (addMember)="onAddMember($event)"
+                ></app-member-selector>
+
+                <div class="group-detail__member-list">
+                    <article class="group-member" *ngFor="let member of selected.members">
+                        <div>
+                            <strong>{{ resolveMemberName(member) }}</strong>
+                            <small>{{ member.role }}</small>
+                        </div>
+                        <div class="group-member__actions">
+                            <app-attendance-status [status]="member.attendanceStatus"></app-attendance-status>
+                            <ion-button
+                                *ngIf="isAdmin && member.role !== 'ADMIN'"
+                                fill="clear"
+                                size="small"
+                                color="danger"
+                                (click)="onRemoveMember(member.userId)"
+                            >
+                                <ion-icon name="trash-outline"></ion-icon>
+                            </ion-button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </ng-container>
+    </div>
+</ion-content>

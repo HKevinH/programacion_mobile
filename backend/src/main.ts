@@ -13,6 +13,7 @@ import { createFriendRoutes } from 'infrastructure/http/routes/friends.routes';
 import { createMessageRoutes } from './infrastructure/http/routes/messages.routes';
 import { createPushRoutes } from './infrastructure/http/routes/push.routes';
 import { createCourtRoutes } from './infrastructure/http/routes/courts.routes';
+import { createGroupRoutes } from './infrastructure/http/routes/groups.routes';
 import { registerEventSubscribers } from './infrastructure/notifications/registerEventSubscribers';
 
 /**
@@ -37,6 +38,7 @@ async function bootstrap(): Promise<void> {
     app.use('/api', createMessageRoutes());
     app.use('/api', createPushRoutes());
     app.use('/api', createCourtRoutes());
+    app.use('/api', createGroupRoutes());
     
     logger.info('✅ HTTP routes registered');
     registerEventSubscribers();
