@@ -1,0 +1,121 @@
+export interface CourtLocation {
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+export interface Court {
+  readonly id: string;
+  readonly landlordId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly location: CourtLocation;
+  readonly sportIds: string[];
+  readonly rentalPrice: number;
+  readonly allowsOnlinePayment: boolean;
+  readonly imageUrls: string[];
+  readonly isActive: boolean;
+  readonly distanceKm?: number | null;
+  readonly relevanceScore?: number;
+  readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export type AvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
+
+export interface CourtAvailabilitySlot {
+  readonly startAt: Date;
+  readonly endAt: Date;
+  readonly status: AvailabilitySlotStatus;
+}
+
+export interface CourtAvailability {
+  readonly courtId: string;
+  readonly date: string;
+  readonly timezone: string;
+  readonly slotDurationMinutes: number;
+  readonly slots: CourtAvailabilitySlot[];
+}
+
+export interface CourtAvailabilityWindow {
+  readonly startTime: string;
+  readonly endTime: string;
+}
+
+export interface CourtAvailabilityDayRule {
+  readonly dayOfWeek: number;
+  readonly isEnabled: boolean;
+  readonly windows: CourtAvailabilityWindow[];
+}
+
+export interface CourtAvailabilityConfig {
+  readonly courtId: string;
+  readonly slotDurationMinutes: number;
+  readonly minReservationDurationMinutes: number;
+  readonly timezone: string;
+  readonly weeklyRules: CourtAvailabilityDayRule[];
+  readonly updatedAt: Date;
+}
+
+export interface CourtReservation {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly startAt: Date;
+  readonly endAt: Date;
+  readonly status: string;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly cancelledAt: Date | null;
+}
+
+export interface CourtUsageMetrics {
+  readonly courtId: string;
+  readonly from: string;
+  readonly to: string;
+  readonly groupBy: "week" | "month";
+  readonly reservationsCount: number;
+  readonly totalHoursBooked: number;
+  readonly busiestDay: string | null;
+  readonly mostRequestedSlot: string | null;
+  readonly occupancyRate: number;
+  readonly periods: {
+    readonly key: string;
+    readonly reservationsCount: number;
+    readonly hoursBooked: number;
+  }[];
+}
+
+export function createCourt(
+  data: Partial<Court> &
+    Pick<
+      Court,
+      | "id"
+      | "landlordId"
+      | "name"
+      | "description"
+      | "location"
+      | "sportIds"
+      | "rentalPrice"
+      | "allowsOnlinePayment"
+      | "imageUrls"
+    >,
+): Court {
+  return {
+    id: data.id,
+    landlordId: data.landlordId,
+    name: data.name,
+    description: data.description,
+    location: data.location,
+    sportIds: data.sportIds,
+    rentalPrice: data.rentalPrice,
+    allowsOnlinePayment: data.allowsOnlinePayment,
+    imageUrls: data.imageUrls,
+    isActive: data.isActive ?? true,
+    distanceKm: data.distanceKm ?? null,
+    relevanceScore: data.relevanceScore ?? 0,
+    matchReason: data.matchReason ?? "fallback_recent",
+    createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
+    updatedAt: data.updatedAt ? new Date(data.updatedAt) : new Date(),
+  };
+}

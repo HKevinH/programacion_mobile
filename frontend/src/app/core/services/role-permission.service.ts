@@ -1,0 +1,35 @@
+import { Injectable } from "@angular/core";
+import { UserRole } from "../../features/auth/domain/entities/user.entity";
+
+export interface AppTabConfig {
+  tab: string;
+  icon: string;
+  label: string;
+}
+
+@Injectable({ providedIn: "root" })
+export class RolePermissionService {
+  private readonly athleteTabs: AppTabConfig[] = [
+    { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
+    { tab: "groups", icon: "people-outline", label: "Grupos" },
+    { tab: "publications", icon: "compass-outline", label: "Descubrir" },
+    { tab: "profile", icon: "person-outline", label: "Perfil" },
+  ];
+
+  private readonly landlordTabs: AppTabConfig[] = [
+    { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
+    { tab: "publications", icon: "business-outline", label: "Canchas" },
+    { tab: "profile", icon: "person-outline", label: "Perfil" },
+  ];
+
+  getTabsForRole(role: UserRole | null | undefined): AppTabConfig[] {
+    if (role === "court_landlord") {
+      return this.landlordTabs;
+    }
+    return this.athleteTabs;
+  }
+
+  canSeeLandlordFab(role: UserRole | null | undefined): boolean {
+    return role === "court_landlord";
+  }
+}

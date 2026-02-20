@@ -1,0 +1,96 @@
+.court-form {
+  display: grid;
+  gap: 12px;
+}
+
+.court-form__field {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  --highlight-color-focused: var(--ion-color-primary);
+  border-radius: var(--app-radius-sm);
+}
+
+.court-form__toggle {
+  --padding-start: 14px;
+  --padding-end: 10px;
+}
+
+.court-form__block {
+  display: grid;
+  gap: 8px;
+}
+
+.court-form__label {
+  margin: 0;
+  color: var(--app-text-secondary);
+}
+
+.court-form__hint {
+  color: var(--app-text-secondary);
+}
+
+.court-form__error {
+  color: var(--ion-color-danger);
+}
+
+.court-form__photo-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.court-form__photo-button {
+  flex: 1;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius-sm);
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--app-text-primary);
+  position: relative;
+  cursor: pointer;
+  background: var(--app-surface);
+}
+
+.court-form__photo-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.court-form__preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.court-form__preview-item {
+  position: relative;
+  border-radius: var(--app-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  aspect-ratio: 1 / 1;
+}
+
+.court-form__preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.court-form__preview-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}

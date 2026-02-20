@@ -9,12 +9,14 @@ import { LoginUserUseCase } from "application/use-cases/users/LoginUser.usecase"
 import { LogoutUserUseCase } from "application/use-cases/users/LogoutUser.usecase";
 import { SearchUsersUseCase } from "application/use-cases/users/SearchUsers.usecase";
 import { UpdateUserProfileImageUseCase } from "application/use-cases/users/UpdateUserProfileImage.usecase";
+import { UpdateAthletePreferencesUseCase } from "application/use-cases/users/UpdateAthletePreferences.usecase";
 import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
 import {
   CreateUserInput,
   LoginUserInput,
   ConnectUserInput,
   SearchUsersQuery,
+  UpdateAthletePreferencesInput,
 } from "../../application/schemas/user.schema";
 
 /**
@@ -42,6 +44,8 @@ export class UserController {
     private readonly searchUsersUseCase: SearchUsersUseCase,
     @inject(UpdateUserProfileImageUseCase)
     private readonly updateUserProfileImageUseCase: UpdateUserProfileImageUseCase,
+    @inject(UpdateAthletePreferencesUseCase)
+    private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
   ) {}
 
   /**
@@ -132,6 +136,7 @@ export class UserController {
           firstName: result.firstName,
           lastName: result.lastName,
           fullName: result.fullName,
+          role: result.role,
         },
       });
     } catch (error) {
@@ -271,6 +276,36 @@ export class UserController {
         mimeType: file.mimetype,
         originalName: file.originalname,
         fileSize: file.size,
+      });
+
+      res.status(200).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateAthletePreferences(
+    req: AuthenticatedRequest & Request<unknown, unknown, UpdateAthletePreferencesInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = req.user?.uid;
+      if (!userId) {
+        res.status(401).json({
+          success: false,
+          message: "User not authenticated",
+        });
+        return;
+      }
+
+      const result = await this.updateAthletePreferencesUseCase.execute({
+        requesterUserId: userId,
+        favoriteSportIds: req.body.favoriteSportIds ?? [],
+        baseLocation: req.body.baseLocation ?? null,
       });
 
       res.status(200).json({

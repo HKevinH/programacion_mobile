@@ -1,10 +1,15 @@
 import { Injectable } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../../../core/services/api.service';
 import { ApiResponse, AuthResponseDto, UserDto } from '../../application/dtos/auth.dto';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { User } from '../../domain/entities/user.entity';
-import { AuthRepository, LoginParams, RegisterParams } from '../../domain/repositories/auth.repository';
+import {
+    AuthRepository,
+    LoginParams,
+    RegisterParams,
+    UpdateAthletePreferencesParams,
+} from '../../domain/repositories/auth.repository';
 import { AuthMapper } from '../mappers/auth.mapper';
 import { TokenService } from '../services/token.service';
 
@@ -24,7 +29,15 @@ export class HttpAuthRepository extends AuthRepository {
     }
 
     register(params: RegisterParams): Observable<AuthSession> {
-        return this.api.post<ApiResponse<AuthResponseDto>>('/users/register', params).pipe(
+        // /users/register crea la cuenta pero no devuelve access/refresh tokens.
+        // Luego se autentica inmediatamente con /auth/login para crear una sesión válida.
+        return this.api.post<ApiResponse<{ id: string }>>('/users/register', params).pipe(
+            switchMap(() =>
+                this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', {
+                    email: params.email,
+                    password: params.password,
+                }),
+            ),
             map(res => AuthMapper.toDomainSession(res.data)),
             tap(session => this.persistSession(session)),
         );
@@ -65,6 +78,12 @@ export class HttpAuthRepository extends AuthRepository {
             map(res => ({
                 profileImageUrl: res.data.profileImageUrl,
             })),
+        );
+    }
+
+    updateAthletePreferences(params: UpdateAthletePreferencesParams): Observable<User> {
+        return this.api.patch<ApiResponse<UserDto>>('/users/me/athlete-preferences', params).pipe(
+            map(res => AuthMapper.toDomainUser(res.data)),
         );
     }
 

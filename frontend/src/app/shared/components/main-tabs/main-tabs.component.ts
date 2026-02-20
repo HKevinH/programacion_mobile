@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
+import { map } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
+import { AuthState } from '../../../features/auth/presentation/state/auth.state';
+import { AppTabConfig, RolePermissionService } from '../../../core/services/role-permission.service';
 
 /**
  * TabsLayout — Main layout with Bottom Tab Bar.
@@ -15,6 +18,29 @@ import { TabsService } from '../../../core/services/tabs.service';
 export class MainTabsComponent {
 
     showTabs = this.tabState._showTabs.asReadonly();
+    readonly tabs$ = this.authState.user$.pipe(
+        map((user) => this.rolePermissionService.getTabsForRole(user?.role)),
+    );
+    readonly showLandlordFab$ = this.authState.user$.pipe(
+        map((user) => this.rolePermissionService.canSeeLandlordFab(user?.role)),
+    );
+    isLandlordMenuOpen = false;
 
-    constructor(private tabState: TabsService) { }
+    constructor(
+        private tabState: TabsService,
+        private readonly authState: AuthState,
+        private readonly rolePermissionService: RolePermissionService,
+    ) { }
+
+    trackByTab(_index: number, tab: AppTabConfig): string {
+        return tab.tab;
+    }
+
+    toggleLandlordMenu(): void {
+        this.isLandlordMenuOpen = !this.isLandlordMenuOpen;
+    }
+
+    closeLandlordMenu(): void {
+        this.isLandlordMenuOpen = false;
+    }
 }

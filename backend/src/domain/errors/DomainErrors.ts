@@ -77,3 +77,39 @@ export class UserNotFriendError extends DomainError {
     super(`User with ID "${userId}" is not your friend`);
   }
 }
+
+export class CourtNotFoundError extends DomainError {
+  readonly code = "COURT_NOT_FOUND";
+  readonly httpStatus = 404;
+
+  constructor(identifier: string) {
+    super(`Court not found: ${identifier}`);
+  }
+}
+
+export class GroupNotFoundError extends DomainError {
+  readonly code = "GROUP_NOT_FOUND";
+  readonly httpStatus = 404;
+
+  constructor(identifier: string) {
+    super(`Group not found: ${identifier}`);
+  }
+}
+
+export class GroupMemberAlreadyExistsError extends DomainError {
+  readonly code = "GROUP_MEMBER_ALREADY_EXISTS";
+  readonly httpStatus = 409;
+
+  constructor(groupId: string, userId: string) {
+    super(`User "${userId}" is already a member of group "${groupId}"`);
+  }
+}
+
+export class GroupMemberNotFoundError extends DomainError {
+  readonly code = "GROUP_MEMBER_NOT_FOUND";
+  readonly httpStatus = 404;
+
+  constructor(groupId: string, userId: string) {
+    super(`User "${userId}" is not a member of group "${groupId}"`);
+  }
+}

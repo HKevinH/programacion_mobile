@@ -13,3 +13,5 @@ export * from './friends.schema';
 export * from './message.schema';
 export * from './sports.schema';
 export * from './push.schema';
+export * from './court.schema';
+export * from './group.schema';

@@ -8,8 +8,10 @@ import { LoginUserUseCase } from '../../application/use-cases/login-user.use-cas
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
+import { UpdateAthletePreferencesUseCase } from '../../application/use-cases/update-athlete-preferences.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
 import { PushNotificationsService } from 'src/app/core/services/push-notifications.service';
+import { ChatState } from 'src/app/features/chats/presentation/state/chat.state';
 
 /**
  * AuthState — Presentation layer.
@@ -57,9 +59,11 @@ export class AuthState {
         private readonly loginUseCase: LoginUserUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
         private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
+        private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
         private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
         private readonly pushNotificationsService: PushNotificationsService,
+        private readonly chatState: ChatState,
     ) {
         // Checkear sesión existente
         this.checkExistingSession();
@@ -69,9 +73,16 @@ export class AuthState {
         return this.stateSubject.value;
     }
 
-    register(email: string, password: string, displayName: string, lastName: string, birthDate: string): Observable<AuthSession> {
+    register(
+        email: string,
+        password: string,
+        displayName: string,
+        lastName: string,
+        birthDate: string,
+        role: 'athlete' | 'court_landlord',
+    ): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate).pipe(
+        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate, role).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
@@ -136,7 +147,35 @@ export class AuthState {
         );
     }
 
+    updateAthletePreferences(params: {
+        favoriteSportIds: string[];
+        baseLocation: {
+            latitude: number;
+            longitude: number;
+            city?: string;
+            address?: string;
+        } | null;
+    }): Observable<User> {
+        this.patchState({ isLoading: true, error: null });
+        return this.updateAthletePreferencesUseCase.execute(params).pipe(
+            tap((updatedUser) => {
+                this.patchState({
+                    user: {
+                        ...(this.snapshot.user ?? updatedUser),
+                        ...updatedUser,
+                    },
+                });
+            }),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
     private onAuthSuccess(session: AuthSession): void {
+        this.chatState.startSession(session.accessToken);
         this.patchState({
             user: session.user,
             isAuthenticated: true,
@@ -145,6 +184,7 @@ export class AuthState {
     }
 
     private onLogout(): void {
+        this.chatState.resetSession();
         this.tokenService.clearTokens();
         this.patchState({ ...initialState });
     }
@@ -165,6 +205,7 @@ export class AuthState {
             isLoading: true,
             error: null,
         });
+        this.chatState.startSession(token);
 
         this.getCurrentUserUseCase.execute().pipe(
             tap(user => {

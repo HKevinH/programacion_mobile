@@ -12,6 +12,7 @@ import { LoginUserUseCase } from '../features/auth/application/use-cases/login-u
 import { LogoutUserUseCase } from '../features/auth/application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../features/auth/application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../features/auth/application/use-cases/get-current-user.use-case';
+import { UpdateAthletePreferencesUseCase } from '../features/auth/application/use-cases/update-athlete-preferences.use-case';
 import { AuthState } from '../features/auth/presentation/state/auth.state';
 import { AuthGuard, NoAuthGuard } from '../features/auth/presentation/guards/auth.guard';
 
@@ -60,6 +61,7 @@ import { FriendState } from '../features/friends/presentation/state/friend.state
         LogoutUserUseCase,
         UpdateProfileImageUseCase,
         GetCurrentUserUseCase,
+        UpdateAthletePreferencesUseCase,
 
         // Auth — Presentation layer (state + guards, global singletons)
         AuthState,

@@ -1,0 +1,25 @@
+.court-create__header h2 {
+  margin: 0 0 6px;
+}
+
+.court-create__header p {
+  margin: 0 0 12px;
+  color: var(--app-text-secondary);
+}
+
+.court-create__message {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.court-create__message--error {
+  color: var(--ion-color-danger);
+}
+
+.court-create__message--success {
+  color: var(--ion-color-success);
+}
+
+.court-create__message--warning {
+  color: var(--ion-color-warning);
+}

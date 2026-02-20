@@ -2,83 +2,76 @@
 
 <ion-content [fullscreen]="true" class="app-page-content">
   <div class="app-page-container">
-    <section class="sports-management app-card">
-      <header class="sports-management__header">
-        <h2 class="sports-management__title">Gestion de deportes</h2>
-        <p class="sports-management__description">
-          Los deportes se registran con una referencia de icono semantica.
-        </p>
+    <section class="discover app-card">
+      <header class="discover__header">
+        <h2>Descubrir</h2>
+        <p>Explora canchas segun tus preferencias y ubicacion.</p>
       </header>
 
-      <ion-note class="sports-management__message sports-management__message--error" *ngIf="error$ | async as error">
+      <ion-note class="discover__hint" *ngIf="(profileHints$ | async)?.shouldSuggestProfileCompletion">
+        Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+      </ion-note>
+
+      <ion-note class="discover__hint discover__hint--success" *ngIf="(personalizationApplied$ | async)">
+        Recomendaciones personalizadas activas.
+      </ion-note>
+
+      <ion-note class="discover__error" *ngIf="error$ | async as error">
         {{ error }}
       </ion-note>
-      <ion-note class="sports-management__message sports-management__message--success" *ngIf="successMessage$ | async as successMessage">
-        {{ successMessage }}
-      </ion-note>
 
-      <ng-container *ngIf="isAdmin$ | async; else forbiddenContent">
-        <form [formGroup]="sportForm" (ngSubmit)="createSport()" class="sports-form">
-          <ion-item class="sports-form__field">
-            <ion-label position="stacked">Nombre del deporte</ion-label>
-            <ion-input formControlName="name" placeholder="Ej: Futbol sala"></ion-input>
-          </ion-item>
-          <ion-note class="sports-form__error" *ngIf="nameControl?.touched && nameControl?.invalid">
-            El nombre debe tener entre 2 y 60 caracteres.
-          </ion-note>
-
-          <div class="icon-catalog">
-            <p class="icon-catalog__label">Selecciona un icono</p>
-            <div class="icon-catalog__grid">
-              <button
-                type="button"
-                class="icon-catalog__option"
-                *ngFor="let icon of (icons$ | async); trackBy: trackByIconKey"
-                [class.icon-catalog__option--selected]="isIconSelected(icon.key)"
-                (click)="selectIcon(icon.key)"
-              >
-                <ion-icon [name]="icon.key"></ion-icon>
-                <span>{{ icon.label }}</span>
-              </button>
-            </div>
-            <ion-note class="sports-form__error" *ngIf="iconKeyControl?.touched && iconKeyControl?.invalid">
-              Debes seleccionar un icono.
-            </ion-note>
-          </div>
-
-          <ion-button expand="block" type="submit" [disabled]="isLoading$ | async">
-            Crear deporte
-          </ion-button>
-        </form>
-      </ng-container>
-
-      <ng-template #forbiddenContent>
-        <section class="sports-blocked app-empty-state">
-          <div class="app-empty-state-icon">
-            <ion-icon name="lock-closed-outline"></ion-icon>
-          </div>
-          <h3 class="app-empty-state-title">Acceso restringido</h3>
-          <p class="app-empty-state-description">
-            Solo usuarios con rol Administrador pueden crear deportes.
-          </p>
-        </section>
-      </ng-template>
-    </section>
-
-    <section class="sports-list app-card">
-      <h3 class="sports-list__title">Deportes registrados</h3>
-      <div class="sports-list__content" *ngIf="sports$ | async as sports">
-        <article class="sports-list__item" *ngFor="let sport of sports; trackBy: trackBySportId">
-          <div class="sports-list__icon">
-            <ion-icon [name]="sport.iconKey"></ion-icon>
-          </div>
-          <div class="sports-list__meta">
-            <strong>{{ sport.name }}</strong>
-            <small>{{ sport.iconKey }}</small>
-          </div>
-        </article>
-        <p class="sports-list__empty" *ngIf="sports.length === 0">Aun no hay deportes registrados.</p>
+      <div class="discover__loading" *ngIf="(isLoading$ | async)">
+        <ion-spinner name="crescent"></ion-spinner>
       </div>
+
+      <ng-container *ngIf="(courts$ | async) as courts">
+        <ng-container *ngIf="(sports$ | async) as sports">
+          <div class="discover__carousel" *ngIf="courts.length > 0">
+            <article class="discover-card" *ngFor="let court of courts; trackBy: trackByCourtId">
+              <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
+                <img *ngIf="getPrimaryImage(court) as image" [src]="image" alt="Imagen de cancha" />
+                <ion-icon *ngIf="!getPrimaryImage(court)" name="image-outline"></ion-icon>
+              </div>
+              <div class="discover-card__content">
+                <strong>{{ court.name }}</strong>
+                <small>{{ resolveSportName(court, sports) }}</small>
+                <small>{{ resolveLocationLabel(court) }}</small>
+                <span class="discover-card__price">{{ court.rentalPrice }}</span>
+
+                <section class="discover-card__reservation" *ngIf="isAthlete">
+                  <label>Fecha</label>
+                  <ion-input
+                    type="date"
+                    [value]="selectedDateByCourt[court.id] || today()"
+                    (ionChange)="onDateChange(court.id, $any($event.detail.value))"
+                  ></ion-input>
+
+                  <div class="discover-card__slots" *ngIf="!loadingAvailabilityByCourt[court.id]">
+                    <button
+                      type="button"
+                      *ngFor="let slot of getSlots(court.id)"
+                      [class]="slotClass(slot)"
+                      [disabled]="slot.status !== 'AVAILABLE' || reservingByCourt[court.id]"
+                      (click)="reserveSlot(court, slot)"
+                    >
+                      {{ formatSlot(slot) }}
+                    </button>
+                  </div>
+                  <div class="discover-card__slots-loading" *ngIf="loadingAvailabilityByCourt[court.id]">
+                    <ion-spinner name="crescent"></ion-spinner>
+                  </div>
+                  <small class="discover-card__reservation-message" *ngIf="reservationMessageByCourt[court.id]">
+                    {{ reservationMessageByCourt[court.id] }}
+                  </small>
+                </section>
+              </div>
+            </article>
+          </div>
+          <p class="discover__empty" *ngIf="courts.length === 0">
+            Aun no hay canchas publicadas.
+          </p>
+        </ng-container>
+      </ng-container>
     </section>
   </div>
 </ion-content>

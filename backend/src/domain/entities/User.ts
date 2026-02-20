@@ -14,6 +14,19 @@ export enum UserRole {
     COURT_LANDLORD = 'court_landlord',
 }
 
+export interface AthleteBaseLocation {
+    latitude: number;
+    longitude: number;
+    city?: string;
+    address?: string;
+}
+
+export interface AthletePreferences {
+    favoriteSportIds: string[];
+    baseLocation: AthleteBaseLocation | null;
+    updatedAt: Date;
+}
+
 export interface UserProps {
     id?: string;
     firstName: string;
@@ -25,6 +38,7 @@ export interface UserProps {
     createdAt?: Date;
     updatedAt?: Date;
     role: UserRole;
+    athletePreferences?: AthletePreferences | null;
 }
 
 export class User {
@@ -38,6 +52,7 @@ export class User {
     private readonly _createdAt: Date;
     private _updatedAt: Date;
     private readonly _role: UserRole;
+    private _athletePreferences: AthletePreferences | null;
 
     private constructor(props: {
         id: string;
@@ -50,6 +65,7 @@ export class User {
         createdAt: Date;
         updatedAt: Date;
         role: UserRole;
+        athletePreferences: AthletePreferences | null;
     }) {
         this._id = props.id;
         this._firstName = props.firstName;
@@ -61,6 +77,7 @@ export class User {
         this._createdAt = props.createdAt;
         this._updatedAt = props.updatedAt;
         this._role = props.role;
+        this._athletePreferences = props.athletePreferences;
     }
 
     static create(props: UserProps): User {
@@ -97,7 +114,51 @@ export class User {
             createdAt: props.createdAt ?? new Date(),
             updatedAt: props.updatedAt ?? new Date(),
             role: props.role ?? UserRole.USER,
+            athletePreferences: this.normalizeAthletePreferences(props.athletePreferences),
         });
+    }
+
+    private static normalizeAthletePreferences(
+        rawPreferences?: AthletePreferences | null,
+    ): AthletePreferences | null {
+        if (!rawPreferences) {
+            return null;
+        }
+
+        const uniqueSportIds = Array.from(
+            new Set(
+                (rawPreferences.favoriteSportIds ?? [])
+                    .map((id) => id.trim())
+                    .filter((id) => id.length > 0),
+            ),
+        );
+
+        const rawLocation = rawPreferences.baseLocation;
+        const baseLocation = rawLocation
+            ? {
+                latitude: Number(rawLocation.latitude),
+                longitude: Number(rawLocation.longitude),
+                city: rawLocation.city?.trim() || undefined,
+                address: rawLocation.address?.trim() || undefined,
+            }
+            : null;
+
+        if (baseLocation) {
+            if (Number.isNaN(baseLocation.latitude) || baseLocation.latitude < -90 || baseLocation.latitude > 90) {
+                throw new Error('Invalid athlete base latitude');
+            }
+            if (Number.isNaN(baseLocation.longitude) || baseLocation.longitude < -180 || baseLocation.longitude > 180) {
+                throw new Error('Invalid athlete base longitude');
+            }
+        }
+
+        return {
+            favoriteSportIds: uniqueSportIds,
+            baseLocation,
+            updatedAt: rawPreferences.updatedAt instanceof Date
+                ? rawPreferences.updatedAt
+                : new Date(rawPreferences.updatedAt),
+        };
     }
 
     // --- Getters ---
@@ -150,6 +211,10 @@ export class User {
         return this._role;
     }
 
+    get athletePreferences(): AthletePreferences | null {
+        return this._athletePreferences;
+    }
+
     // --- Domain behavior ---
     connect(): void {
         this._isOnline = true;
@@ -170,6 +235,18 @@ export class User {
         this._updatedAt = new Date();
     }
 
+    updateAthletePreferences(input: {
+        favoriteSportIds: string[];
+        baseLocation: AthleteBaseLocation | null;
+    }): void {
+        this._athletePreferences = User.normalizeAthletePreferences({
+            favoriteSportIds: input.favoriteSportIds,
+            baseLocation: input.baseLocation,
+            updatedAt: new Date(),
+        });
+        this._updatedAt = new Date();
+    }
+
     // --- Serialization ---
     toPrimitives() {
         return {
@@ -184,6 +261,7 @@ export class User {
             createdAt: this._createdAt,
             updatedAt: this._updatedAt,
             role: this._role,
+            athletePreferences: this._athletePreferences,
         };
     }
 }

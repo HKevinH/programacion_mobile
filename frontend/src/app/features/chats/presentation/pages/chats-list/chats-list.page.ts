@@ -49,6 +49,10 @@ export class ChatsListPage implements OnInit, OnDestroy {
             });
     }
 
+    ionViewWillEnter(): void {
+        this.chatState.loadConversations();
+    }
+
     openChat(chat: ActiveChatViewModel): void {
         this.router.navigate(['/home/chats/chat'], {
             queryParams: {

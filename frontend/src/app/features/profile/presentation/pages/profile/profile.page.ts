@@ -1,9 +1,13 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { AuthState } from '../../../../../features/auth/presentation/state/auth.state';
 import { ThemeService, ThemeMode } from '../../../../../core/services/theme.service';
 import { ToastController } from '@ionic/angular';
+import { GetSportsUseCase } from '../../../../../features/publications/application/use-cases/get-sports.use-case';
+import { Sport } from '../../../../../features/publications/domain/entities/sport.entity';
+import { User } from '../../../../../features/auth/domain/entities/user.entity';
+import { CourtLocation } from '../../../../../features/publications/domain/entities/court.entity';
 
 @Component({
     selector: 'app-profile',
@@ -11,20 +15,33 @@ import { ToastController } from '@ionic/angular';
     styleUrls: ['./profile.page.scss'],
     standalone: false,
 })
-export class ProfilePage implements OnDestroy {
+export class ProfilePage implements OnInit, OnDestroy {
     user$ = this.authState.user$;
+    sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
     theme$ = this.themeService.theme$;
     selectedImagePreview: string | null = null;
     isUpdatingAvatar = false;
+    isSavingPreferences = false;
+    favoriteSportIds: string[] = [];
+    baseLocation: CourtLocation | null = null;
+    baseCity = '';
+    baseAddress = '';
 
     private readonly destroy$ = new Subject<void>();
 
     constructor(
         private readonly authState: AuthState,
+        private readonly getSportsUseCase: GetSportsUseCase,
         private readonly themeService: ThemeService,
         private readonly router: Router,
         private readonly toastController: ToastController,
     ) { }
+
+    ngOnInit(): void {
+        this.user$
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((user) => this.syncPreferencesForm(user));
+    }
 
     ngOnDestroy(): void {
         this.destroy$.next();
@@ -49,6 +66,47 @@ export class ProfilePage implements OnDestroy {
             .subscribe({
                 next: () => this.router.navigate(['/auth/login']),
                 error: () => this.router.navigate(['/auth/login']),
+            });
+    }
+
+    get isAthlete(): boolean {
+        return this.authState.snapshot.user?.role === 'athlete';
+    }
+
+    onBaseLocationChange(location: CourtLocation): void {
+        this.baseLocation = location;
+    }
+
+    onSaveAthletePreferences(): void {
+        if (!this.isAthlete) {
+            return;
+        }
+
+        const baseLocation = this.baseLocation
+            ? {
+                latitude: Number(this.baseLocation.latitude),
+                longitude: Number(this.baseLocation.longitude),
+                city: this.baseCity.trim() || undefined,
+                address: this.baseAddress.trim() || undefined,
+            }
+            : null;
+
+        this.isSavingPreferences = true;
+        this.authState
+            .updateAthletePreferences({
+                favoriteSportIds: this.favoriteSportIds,
+                baseLocation,
+            })
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: () => {
+                    this.isSavingPreferences = false;
+                    this.presentToast('Preferencias actualizadas', 'success');
+                },
+                error: () => {
+                    this.isSavingPreferences = false;
+                    this.presentToast('No se pudieron guardar las preferencias', 'danger');
+                },
             });
     }
 
@@ -126,5 +184,26 @@ export class ProfilePage implements OnDestroy {
             position: 'top',
         });
         await toast.present();
+    }
+
+    private syncPreferencesForm(user: User | null): void {
+        if (!user?.athletePreferences) {
+            this.favoriteSportIds = [];
+            this.baseLocation = null;
+            this.baseCity = '';
+            this.baseAddress = '';
+            return;
+        }
+
+        this.favoriteSportIds = user.athletePreferences.favoriteSportIds ?? [];
+        const location = user.athletePreferences.baseLocation;
+        this.baseLocation = location
+            ? {
+                latitude: location.latitude,
+                longitude: location.longitude,
+            }
+            : null;
+        this.baseCity = location?.city ?? '';
+        this.baseAddress = location?.address ?? '';
     }
 }

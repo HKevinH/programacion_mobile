@@ -84,4 +84,29 @@ export class AuthValidators {
             ...AuthValidators.validateBirthDate(birthDate),
         ];
     }
+
+    static validateRole(role: string): string[] {
+        if (role === 'athlete' || role === 'court_landlord') {
+            return [];
+        }
+        return ['Debes seleccionar un tipo de perfil'];
+    }
+
+    static validateRegisterWithRole(
+        email: string,
+        password: string,
+        displayName: string,
+        lastName: string,
+        birthDate: string,
+        role: string,
+    ): string[] {
+        return [
+            ...AuthValidators.validateEmail(email),
+            ...AuthValidators.validatePassword(password),
+            ...AuthValidators.validateDisplayName(displayName),
+            ...AuthValidators.validateLastName(lastName),
+            ...AuthValidators.validateBirthDate(birthDate),
+            ...AuthValidators.validateRole(role),
+        ];
+    }
 }
