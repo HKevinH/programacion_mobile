@@ -17,6 +17,9 @@ export class CourtMapper {
       allowsOnlinePayment: dto.allowsOnlinePayment,
       imageUrls: dto.imageUrls ?? [],
       isActive: dto.isActive,
+      distanceKm: dto.distanceKm ?? null,
+      relevanceScore: dto.relevanceScore ?? 0,
+      matchReason: dto.matchReason ?? "fallback_recent",
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
     });

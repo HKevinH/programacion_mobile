@@ -4,7 +4,12 @@ import { ApiService } from '../../../../core/services/api.service';
 import { ApiResponse, AuthResponseDto, UserDto } from '../../application/dtos/auth.dto';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { User } from '../../domain/entities/user.entity';
-import { AuthRepository, LoginParams, RegisterParams } from '../../domain/repositories/auth.repository';
+import {
+    AuthRepository,
+    LoginParams,
+    RegisterParams,
+    UpdateAthletePreferencesParams,
+} from '../../domain/repositories/auth.repository';
 import { AuthMapper } from '../mappers/auth.mapper';
 import { TokenService } from '../services/token.service';
 
@@ -65,6 +70,12 @@ export class HttpAuthRepository extends AuthRepository {
             map(res => ({
                 profileImageUrl: res.data.profileImageUrl,
             })),
+        );
+    }
+
+    updateAthletePreferences(params: UpdateAthletePreferencesParams): Observable<User> {
+        return this.api.patch<ApiResponse<UserDto>>('/users/me/athlete-preferences', params).pipe(
+            map(res => AuthMapper.toDomainUser(res.data)),
         );
     }
 

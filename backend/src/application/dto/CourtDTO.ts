@@ -44,3 +44,21 @@ export interface CourtResponseDTO {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface DiscoverCourtResponseDTO extends CourtResponseDTO {
+  distanceKm: number | null;
+  relevanceScore: number;
+  matchReason: "sport_and_distance" | "sport_only" | "fallback_recent";
+}
+
+export interface DiscoverProfileHintsDTO {
+  missingSports: boolean;
+  missingLocation: boolean;
+  shouldSuggestProfileCompletion: boolean;
+}
+
+export interface DiscoverCourtsResponseDTO {
+  courts: DiscoverCourtResponseDTO[];
+  personalizationApplied: boolean;
+  profileHints: DiscoverProfileHintsDTO;
+}

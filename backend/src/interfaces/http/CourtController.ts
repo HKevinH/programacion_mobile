@@ -1,5 +1,10 @@
-import { CreateCourtInput, UpdateCourtInput } from "application/schemas/court.schema";
+import {
+  CreateCourtInput,
+  DiscoverCourtsQuery,
+  UpdateCourtInput,
+} from "application/schemas/court.schema";
 import { CreateCourtUseCase } from "application/use-cases/courts/CreateCourtUseCase";
+import { GetDiscoverCourtsUseCase } from "application/use-cases/courts/GetDiscoverCourtsUseCase";
 import { GetCourtByIdUseCase } from "application/use-cases/courts/GetCourtByIdUseCase";
 import { GetMyCourtsUseCase } from "application/use-cases/courts/GetMyCourtsUseCase";
 import { GetRecentCourtsUseCase } from "application/use-cases/courts/GetRecentCourtsUseCase";
@@ -20,6 +25,8 @@ export class CourtController {
     private readonly getCourtByIdUseCase: GetCourtByIdUseCase,
     @inject(GetRecentCourtsUseCase)
     private readonly getRecentCourtsUseCase: GetRecentCourtsUseCase,
+    @inject(GetDiscoverCourtsUseCase)
+    private readonly getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase,
     @inject(UpdateCourtUseCase)
     private readonly updateCourtUseCase: UpdateCourtUseCase,
   ) {}
@@ -73,6 +80,30 @@ export class CourtController {
       const limit = Number.isFinite(rawLimit) ? rawLimit : 15;
       const courts = await this.getRecentCourtsUseCase.execute(limit);
       res.status(200).json({ success: true, data: courts });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async discover(
+    req: AuthenticatedRequest & Request<unknown, unknown, unknown, DiscoverCourtsQuery>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.getDiscoverCourtsUseCase.execute({
+        requesterUserId,
+        limit: req.query.limit,
+        radiusKm: req.query.radiusKm,
+        sort: req.query.sort,
+      });
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);
     }

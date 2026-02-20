@@ -37,6 +37,10 @@ export abstract class AuthRepository {
      * Upload and update user profile image.
      */
     abstract updateProfileImage(file: File): Observable<{ profileImageUrl: string }>;
+
+    abstract updateAthletePreferences(
+        params: UpdateAthletePreferencesParams,
+    ): Observable<User>;
 }
 
 export interface RegisterParams {
@@ -50,4 +54,14 @@ export interface RegisterParams {
 export interface LoginParams {
     readonly email: string;
     readonly password: string;
+}
+
+export interface UpdateAthletePreferencesParams {
+    readonly favoriteSportIds: string[];
+    readonly baseLocation: {
+        latitude: number;
+        longitude: number;
+        city?: string;
+        address?: string;
+    } | null;
 }

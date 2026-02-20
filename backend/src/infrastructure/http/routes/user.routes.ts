@@ -8,7 +8,8 @@ import {
     loginUserSchema,
     connectUserSchema,
     userIdParamSchema,
-    searchUsersQuerySchema
+    searchUsersQuerySchema,
+    updateAthletePreferencesSchema,
 } from '@application/schemas/user.schema';
 import multer from 'multer';
 
@@ -116,6 +117,12 @@ export function createUserRoutes(): Router {
         firebaseAuthMiddleware(),
         profileImageUploadMiddleware,
         (req, res, next) => userController.updateProfileImage(req, res, next)
+    );
+
+    router.patch('/users/me/athlete-preferences',
+        firebaseAuthMiddleware(),
+        validateBody(updateAthletePreferencesSchema),
+        (req, res, next) => userController.updateAthletePreferences(req, res, next)
     );
 
     return router;

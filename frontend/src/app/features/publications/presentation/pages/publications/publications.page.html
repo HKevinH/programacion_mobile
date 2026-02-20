@@ -5,8 +5,16 @@
     <section class="discover app-card">
       <header class="discover__header">
         <h2>Descubrir</h2>
-        <p>Explora las canchas publicadas mas recientes.</p>
+        <p>Explora canchas segun tus preferencias y ubicacion.</p>
       </header>
+
+      <ion-note class="discover__hint" *ngIf="(profileHints$ | async)?.shouldSuggestProfileCompletion">
+        Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+      </ion-note>
+
+      <ion-note class="discover__hint discover__hint--success" *ngIf="(personalizationApplied$ | async)">
+        Recomendaciones personalizadas activas.
+      </ion-note>
 
       <ion-note class="discover__error" *ngIf="error$ | async as error">
         {{ error }}

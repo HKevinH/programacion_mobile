@@ -29,6 +29,15 @@ export class AuthMapper {
             profileImageUrl: dto.profileImageUrl ?? dto.photoUrl,
             photoUrl: dto.profileImageUrl ?? dto.photoUrl,
             role: dto.role as User['role'],
+            athletePreferences: dto.athletePreferences
+                ? {
+                    favoriteSportIds: dto.athletePreferences.favoriteSportIds ?? [],
+                    baseLocation: dto.athletePreferences.baseLocation ?? null,
+                    updatedAt: dto.athletePreferences.updatedAt
+                        ? new Date(dto.athletePreferences.updatedAt)
+                        : new Date(),
+                }
+                : null,
             isActive: dto.isActive,
             createdAt: dto.createdAt ? new Date(dto.createdAt) : new Date(),
             updatedAt: dto.updatedAt ? new Date(dto.updatedAt) : new Date(),

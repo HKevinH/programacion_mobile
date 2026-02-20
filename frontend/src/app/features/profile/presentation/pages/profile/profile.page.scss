@@ -119,3 +119,38 @@
     text-transform: none;
     font-size: 15px;
 }
+
+.athlete-preferences {
+    padding: 16px;
+    margin: 0 16px 10px;
+    border: 1px solid var(--app-border);
+}
+
+.athlete-preferences__header h3 {
+    margin: 0 0 4px;
+}
+
+.athlete-preferences__header p {
+    margin: 0 0 10px;
+    color: var(--app-text-secondary);
+    font-size: 13px;
+}
+
+.athlete-preferences__sports {
+    margin-bottom: 8px;
+}
+
+.athlete-preferences app-map-picker {
+    display: block;
+    margin: 8px 0;
+}
+
+.athlete-preferences ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}
+
+.athlete-preferences__save {
+    margin-top: 10px;
+}

@@ -9,14 +9,13 @@ import { CreateCourtUseCase } from '../application/use-cases/create-court.use-ca
 import { GetSportIconsUseCase } from '../application/use-cases/get-sport-icons.use-case';
 import { GetMyCourtsUseCase } from '../application/use-cases/get-my-courts.use-case';
 import { GetRecentCourtsUseCase } from '../application/use-cases/get-recent-courts.use-case';
+import { GetDiscoverCourtsUseCase } from '../application/use-cases/get-discover-courts.use-case';
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
 import { HttpSportRepository } from '../infrastructure/repositories/http-sport.repository';
 import { CourtFormComponent } from './components/court-form/court-form.component';
-import { MapPickerComponent } from './components/map-picker/map-picker.component';
-import { SportMultiSelectComponent } from './components/sport-multi-select/sport-multi-select.component';
 import { LandlordGuard } from './guards/landlord.guard';
 import { CourtCreatePage } from './pages/court-create/court-create.page';
 import { MyCourtsPage } from './pages/my-courts/my-courts.page';
@@ -37,8 +36,6 @@ const routes: Routes = [
     CourtCreatePage,
     MyCourtsPage,
     CourtFormComponent,
-    SportMultiSelectComponent,
-    MapPickerComponent,
   ],
   imports: [
     CommonModule,
@@ -53,6 +50,7 @@ const routes: Routes = [
     GetSportsUseCase,
     GetSportIconsUseCase,
     GetRecentCourtsUseCase,
+    GetDiscoverCourtsUseCase,
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,

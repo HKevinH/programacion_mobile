@@ -1,17 +1,29 @@
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, EMPTY, Observable } from "rxjs";
-import { catchError, finalize, tap } from "rxjs/operators";
-import { GetRecentCourtsUseCase } from "../../application/use-cases/get-recent-courts.use-case";
+import { catchError, finalize, map, tap } from "rxjs/operators";
+import { GetDiscoverCourtsUseCase } from "../../application/use-cases/get-discover-courts.use-case";
 import { Court } from "../../domain/entities/court.entity";
 
 export interface CourtDiscoverStateModel {
   readonly courts: Court[];
+  readonly personalizationApplied: boolean;
+  readonly profileHints: {
+    readonly missingSports: boolean;
+    readonly missingLocation: boolean;
+    readonly shouldSuggestProfileCompletion: boolean;
+  };
   readonly isLoading: boolean;
   readonly error: string | null;
 }
 
 const initialState: CourtDiscoverStateModel = {
   courts: [],
+  personalizationApplied: false,
+  profileHints: {
+    missingSports: false,
+    missingLocation: false,
+    shouldSuggestProfileCompletion: false,
+  },
   isLoading: false,
   error: null,
 };
@@ -29,16 +41,33 @@ export class CourtDiscoverState {
     this.state$.subscribe((state) => subscriber.next(state.isLoading));
   });
 
+  readonly personalizationApplied$: Observable<boolean> = new Observable((subscriber) => {
+    this.state$.subscribe((state) => subscriber.next(state.personalizationApplied));
+  });
+
+  readonly profileHints$: Observable<CourtDiscoverStateModel["profileHints"]> = new Observable((subscriber) => {
+    this.state$.subscribe((state) => subscriber.next(state.profileHints));
+  });
+
   readonly error$: Observable<string | null> = new Observable((subscriber) => {
     this.state$.subscribe((state) => subscriber.next(state.error));
   });
 
-  constructor(private readonly getRecentCourtsUseCase: GetRecentCourtsUseCase) {}
+  constructor(private readonly getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase) {}
 
-  loadRecentCourts(limit: number = 15): Observable<Court[]> {
+  loadDiscoverCourts(params?: {
+    limit?: number;
+    radiusKm?: number;
+    sort?: "relevance" | "date";
+  }): Observable<Court[]> {
     this.patchState({ isLoading: true, error: null });
-    return this.getRecentCourtsUseCase.execute(limit).pipe(
-      tap((courts) => this.patchState({ courts })),
+    return this.getDiscoverCourtsUseCase.execute(params).pipe(
+      tap((result) => this.patchState({
+        courts: result.courts,
+        personalizationApplied: result.personalizationApplied,
+        profileHints: result.profileHints,
+      })),
+      map((result) => result.courts),
       catchError((err) => {
         this.patchState({ error: this.extractError(err) });
         return EMPTY;

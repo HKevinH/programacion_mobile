@@ -46,6 +46,30 @@ export class FirestoreCourtRepository implements CourtRepository {
     return snapshot.docs.map((doc) => this.toDomain(doc));
   }
 
+  async findRecentActive(limit: number): Promise<Court[]> {
+    const snapshot = await this.collection
+      .where("isActive", "==", true)
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => this.toDomain(doc));
+  }
+
+  async findActiveBySports(sportIds: string[], limit: number): Promise<Court[]> {
+    if (!Array.isArray(sportIds) || sportIds.length === 0) {
+      return [];
+    }
+
+    const safeSportIds = sportIds.slice(0, 10);
+    const snapshot = await this.collection
+      .where("isActive", "==", true)
+      .where("sportIds", "array-contains-any", safeSportIds)
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+    return snapshot.docs.map((doc) => this.toDomain(doc));
+  }
+
   async update(court: Court): Promise<void> {
     const data = court.toPrimitives();
     await this.collection.doc(court.id).update({

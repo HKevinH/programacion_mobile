@@ -14,6 +14,9 @@ export interface Court {
   readonly allowsOnlinePayment: boolean;
   readonly imageUrls: string[];
   readonly isActive: boolean;
+  readonly distanceKm?: number | null;
+  readonly relevanceScore?: number;
+  readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -44,6 +47,9 @@ export function createCourt(
     allowsOnlinePayment: data.allowsOnlinePayment,
     imageUrls: data.imageUrls,
     isActive: data.isActive ?? true,
+    distanceKm: data.distanceKm ?? null,
+    relevanceScore: data.relevanceScore ?? 0,
+    matchReason: data.matchReason ?? "fallback_recent",
     createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
     updatedAt: data.updatedAt ? new Date(data.updatedAt) : new Date(),
   };

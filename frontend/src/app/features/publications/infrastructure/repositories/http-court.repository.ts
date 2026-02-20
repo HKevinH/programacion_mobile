@@ -2,11 +2,15 @@ import { Injectable } from "@angular/core";
 import { map, Observable } from "rxjs";
 import { ApiService } from "../../../../core/services/api.service";
 import { ApiResponse } from "../../application/dtos/sport.dto";
-import { CourtResponseDto } from "../../application/dtos/court.dto";
+import {
+  CourtResponseDto,
+  DiscoverCourtsResponseDto,
+} from "../../application/dtos/court.dto";
 import { Court } from "../../domain/entities/court.entity";
 import {
   CourtRepository,
   CreateCourtParams,
+  DiscoverCourtsResult,
 } from "../../domain/repositories/court.repository";
 import { CourtMapper } from "../mappers/court.mapper";
 
@@ -41,5 +45,30 @@ export class HttpCourtRepository extends CourtRepository {
     return this.api
       .get<ApiResponse<CourtResponseDto[]>>(`/courts/recent?limit=${limit}`)
       .pipe(map((res) => res.data.map((court) => CourtMapper.toDomainCourt(court))));
+  }
+
+  getDiscover(params?: {
+    limit?: number;
+    radiusKm?: number;
+    sort?: "relevance" | "date";
+  }): Observable<DiscoverCourtsResult> {
+    const query = new URLSearchParams();
+    if (params?.limit) query.set("limit", String(params.limit));
+    if (params?.radiusKm) query.set("radiusKm", String(params.radiusKm));
+    if (params?.sort) query.set("sort", params.sort);
+    const queryString = query.toString();
+    const endpoint = queryString.length > 0
+      ? `/courts/discover?${queryString}`
+      : "/courts/discover";
+
+    return this.api
+      .get<ApiResponse<DiscoverCourtsResponseDto>>(endpoint)
+      .pipe(
+        map((res) => ({
+          courts: res.data.courts.map((court) => CourtMapper.toDomainCourt(court)),
+          personalizationApplied: res.data.personalizationApplied,
+          profileHints: res.data.profileHints,
+        })),
+      );
   }
 }

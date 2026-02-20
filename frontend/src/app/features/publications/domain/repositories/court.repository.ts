@@ -11,8 +11,23 @@ export interface CreateCourtParams {
   readonly images: File[];
 }
 
+export interface DiscoverCourtsResult {
+  readonly courts: Court[];
+  readonly personalizationApplied: boolean;
+  readonly profileHints: {
+    readonly missingSports: boolean;
+    readonly missingLocation: boolean;
+    readonly shouldSuggestProfileCompletion: boolean;
+  };
+}
+
 export abstract class CourtRepository {
   abstract create(params: CreateCourtParams): Observable<Court>;
   abstract getMyCourts(): Observable<Court[]>;
   abstract getRecent(limit?: number): Observable<Court[]>;
+  abstract getDiscover(params?: {
+    limit?: number;
+    radiusKm?: number;
+    sort?: "relevance" | "date";
+  }): Observable<DiscoverCourtsResult>;
 }

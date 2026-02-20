@@ -25,6 +25,16 @@ export interface AuthResponseDto {
     readonly profileImageUrl?: string;
     readonly photoUrl?: string;
     readonly role?: string;
+    readonly athletePreferences?: {
+        favoriteSportIds: string[];
+        baseLocation: {
+            latitude: number;
+            longitude: number;
+            city?: string;
+            address?: string;
+        } | null;
+        updatedAt: string;
+    } | null;
     readonly isActive?: boolean;
     readonly createdAt?: string;
     readonly updatedAt?: string;
@@ -44,6 +54,16 @@ export interface UserDto {
     readonly profileImageUrl?: string;
     readonly photoUrl?: string;
     readonly role?: string;
+    readonly athletePreferences?: {
+        favoriteSportIds: string[];
+        baseLocation: {
+            latitude: number;
+            longitude: number;
+            city?: string;
+            address?: string;
+        } | null;
+        updatedAt: string;
+    } | null;
     readonly isActive?: boolean;
     readonly createdAt?: string;
     readonly updatedAt?: string;

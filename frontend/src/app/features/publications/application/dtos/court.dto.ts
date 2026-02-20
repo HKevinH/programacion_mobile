@@ -16,4 +16,19 @@ export interface CourtResponseDto {
   readonly isActive: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly distanceKm?: number | null;
+  readonly relevanceScore?: number;
+  readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
+}
+
+export interface DiscoverProfileHintsDto {
+  readonly missingSports: boolean;
+  readonly missingLocation: boolean;
+  readonly shouldSuggestProfileCompletion: boolean;
+}
+
+export interface DiscoverCourtsResponseDto {
+  readonly courts: CourtResponseDto[];
+  readonly personalizationApplied: boolean;
+  readonly profileHints: DiscoverProfileHintsDto;
 }

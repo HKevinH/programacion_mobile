@@ -4,10 +4,11 @@ import { CourtController } from "interfaces/http/CourtController";
 import {
   courtIdParamSchema,
   createCourtSchema,
+  discoverCourtsQuerySchema,
   updateCourtSchema,
 } from "application/schemas/court.schema";
 import { firebaseAuthMiddleware } from "../middleware/authMiddleware";
-import { validateBody, validateParams } from "../middleware/validationMiddleware";
+import { validateBody, validateParams, validateQuery } from "../middleware/validationMiddleware";
 import multer from "multer";
 import { NextFunction, Request, Response } from "express";
 
@@ -124,6 +125,13 @@ export function createCourtRoutes(): Router {
 
   router.get("/courts/recent", (req, res, next) =>
     courtController.getRecent(req, res, next),
+  );
+
+  router.get(
+    "/courts/discover",
+    firebaseAuthMiddleware(),
+    validateQuery(discoverCourtsQuerySchema),
+    (req, res, next) => courtController.discover(req, res, next),
   );
 
   router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>

@@ -16,6 +16,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly courts$: Observable<Court[]> = this.courtDiscoverState.courts$;
   readonly isLoading$ = this.courtDiscoverState.isLoading$;
   readonly error$ = this.courtDiscoverState.error$;
+  readonly profileHints$ = this.courtDiscoverState.profileHints$;
+  readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -25,7 +27,10 @@ export class PublicationsPage implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.courtDiscoverState.loadRecentCourts(20).pipe(takeUntil(this.destroy$)).subscribe();
+    this.courtDiscoverState
+      .loadDiscoverCourts({ limit: 20, radiusKm: 15, sort: "relevance" })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe();
   }
 
   ngOnDestroy(): void {
@@ -51,6 +56,9 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   resolveLocationLabel(court: Court): string {
+    if (typeof court.distanceKm === "number" && court.distanceKm >= 0) {
+      return `${court.distanceKm.toFixed(1)} km de ti`;
+    }
     return `${court.location.latitude.toFixed(3)}, ${court.location.longitude.toFixed(3)}`;
   }
 }

@@ -8,6 +8,7 @@ import { LoginUserUseCase } from '../../application/use-cases/login-user.use-cas
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
+import { UpdateAthletePreferencesUseCase } from '../../application/use-cases/update-athlete-preferences.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
 import { PushNotificationsService } from 'src/app/core/services/push-notifications.service';
 
@@ -57,6 +58,7 @@ export class AuthState {
         private readonly loginUseCase: LoginUserUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
         private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
+        private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
         private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
         private readonly pushNotificationsService: PushNotificationsService,
@@ -125,6 +127,33 @@ export class AuthState {
                         profileImageUrl,
                         photoUrl: profileImageUrl,
                         updatedAt: new Date(),
+                    },
+                });
+            }),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    updateAthletePreferences(params: {
+        favoriteSportIds: string[];
+        baseLocation: {
+            latitude: number;
+            longitude: number;
+            city?: string;
+            address?: string;
+        } | null;
+    }): Observable<User> {
+        this.patchState({ isLoading: true, error: null });
+        return this.updateAthletePreferencesUseCase.execute(params).pipe(
+            tap((updatedUser) => {
+                this.patchState({
+                    user: {
+                        ...(this.snapshot.user ?? updatedUser),
+                        ...updatedUser,
                     },
                 });
             }),

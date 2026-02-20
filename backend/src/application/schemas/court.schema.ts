@@ -51,6 +51,13 @@ export const courtIdParamSchema = z.object({
     .min(1, "El ID de la cancha no puede estar vacio"),
 });
 
+export const discoverCourtsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(30).optional(),
+  radiusKm: z.coerce.number().min(1).max(100).optional(),
+  sort: z.enum(["relevance", "date"]).optional(),
+});
+
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;
 export type UpdateCourtInput = z.infer<typeof updateCourtSchema>;
 export type CourtIdParam = z.infer<typeof courtIdParamSchema>;
+export type DiscoverCourtsQuery = z.infer<typeof discoverCourtsQuerySchema>;

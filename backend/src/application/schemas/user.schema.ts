@@ -82,3 +82,37 @@ export const searchUsersQuerySchema = z.object({
 });
 
 export type SearchUsersQuery = z.infer<typeof searchUsersQuerySchema>;
+
+const athleteBaseLocationSchema = z.object({
+    latitude: z
+        .number({ message: 'La latitud es requerida' })
+        .min(-90, 'La latitud debe estar entre -90 y 90')
+        .max(90, 'La latitud debe estar entre -90 y 90'),
+    longitude: z
+        .number({ message: 'La longitud es requerida' })
+        .min(-180, 'La longitud debe estar entre -180 y 180')
+        .max(180, 'La longitud debe estar entre -180 y 180'),
+    city: z
+        .string()
+        .max(120, 'La ciudad no puede exceder 120 caracteres')
+        .optional(),
+    address: z
+        .string()
+        .max(200, 'La direccion no puede exceder 200 caracteres')
+        .optional(),
+});
+
+export const updateAthletePreferencesSchema = z.object({
+    favoriteSportIds: z
+        .array(
+            z
+                .string({ message: 'El ID del deporte es requerido' })
+                .min(1, 'El ID del deporte no puede estar vacio')
+                .transform((val) => val.trim()),
+        )
+        .max(20, 'No puedes seleccionar mas de 20 deportes')
+        .default([]),
+    baseLocation: athleteBaseLocationSchema.nullable().optional(),
+});
+
+export type UpdateAthletePreferencesInput = z.infer<typeof updateAthletePreferencesSchema>;
