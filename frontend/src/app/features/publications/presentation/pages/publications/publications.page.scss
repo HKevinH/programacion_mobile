@@ -47,3 +47,14 @@
 .discover-detail__reserve-btn{width:100%;margin-top:12px;border:0;background:var(--ion-color-primary);color:var(--ion-color-primary-contrast);border-radius:12px;padding:10px 12px;font-weight:700}
 .discover-detail__reserve-btn[disabled]{opacity:.6}
 .discover-card__reservation-message,.discover__empty{color:var(--app-text-secondary);font-size:12px}
+
+.my-reservations{margin-top:14px}
+.my-reservations__header h2{margin:0 0 4px}
+.my-reservations__header p{margin:0 0 14px;color:var(--app-text-secondary);font-size:12px}
+.my-reservations__error{display:block;color:var(--ion-color-danger)}
+.my-reservations__loading{display:grid;place-items:center;padding:12px 0}
+.my-reservations__list{display:grid;gap:10px}
+.my-reservations__item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--app-border);border-radius:12px;background:rgba(255,255,255,.04)}
+.my-reservations__item h3{margin:0 0 3px;font-size:14px}
+.my-reservations__item p{margin:0;color:var(--app-text-secondary);font-size:12px}
+.my-reservations__empty{margin:0;color:var(--app-text-secondary);font-size:12px}

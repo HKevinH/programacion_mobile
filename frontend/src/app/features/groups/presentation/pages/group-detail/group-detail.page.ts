@@ -1,10 +1,12 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+ï»¿import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { GetFriendsUseCase } from '../../../../friends/application/use-cases/get-friends.use-case';
 import { Friend } from '../../../../friends/domain/entities/friend.entity';
 import { AuthState } from '../../../../auth/presentation/state/auth.state';
 import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
+import { GetMyReservationsUseCase } from '../../../../publications/application/use-cases/get-my-reservations.use-case';
+import { CourtReservation } from '../../../../publications/domain/entities/court.entity';
 import { Sport } from '../../../../publications/domain/entities/sport.entity';
 import { AttendanceStatus, GroupDetail, GroupMember } from '../../../domain/entities/group.entity';
 import { GroupState } from '../../state/group.state';
@@ -26,7 +28,10 @@ export class GroupDetailPage implements OnInit, OnDestroy {
     groupId = '';
     currentUserId = '';
     friends: Friend[] = [];
-    reservationInput = '';
+    myReservations: CourtReservation[] = [];
+    selectedReservationId = '';
+    selectedReservationCourtId: string | null = null;
+    loadingReservations = false;
     isReservationEditorOpen = false;
 
     private readonly destroy$ = new Subject<void>();
@@ -38,6 +43,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         private readonly authState: AuthState,
         private readonly getFriendsUseCase: GetFriendsUseCase,
         private readonly getSportsUseCase: GetSportsUseCase,
+        private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
     ) { }
 
     ngOnInit(): void {
@@ -47,12 +53,16 @@ export class GroupDetailPage implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe((group) => {
                 this.group = group;
-                this.reservationInput = group?.courtReservationId ?? '';
+                this.selectedReservationId = group?.courtReservationId ?? '';
+                const selectedReservation = this.myReservations.find((reservation) => reservation.id === this.selectedReservationId);
+                this.selectedReservationCourtId = selectedReservation?.courtId ?? null;
             });
 
         this.getFriendsUseCase.execute()
             .pipe(takeUntil(this.destroy$))
             .subscribe((friends) => this.friends = friends);
+
+        this.loadMyReservations();
 
         this.route.paramMap
             .pipe(takeUntil(this.destroy$))
@@ -94,7 +104,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     resolveMemberName(member: GroupMember): string {
         if (member.userId === this.currentUserId) {
-            return this.authState.snapshot.user?.displayName ?? 'Tú';
+            return this.authState.snapshot.user?.displayName ?? 'Tu';
         }
         return this.friends.find((friend) => friend.friendId === member.userId)?.friendName ?? member.userId;
     }
@@ -126,7 +136,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         const eventDate = new Date(this.group.eventDateTime).getTime();
         const threeHours = 3 * 60 * 60 * 1000;
 
-        if (now < eventDate) return 'Próximo';
+        if (now < eventDate) return 'Proximo';
         if (now <= eventDate + threeHours) return 'Activo';
         return 'Finalizado';
     }
@@ -144,6 +154,13 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     toggleReservationEditor(): void {
         this.isReservationEditorOpen = !this.isReservationEditorOpen;
+        if (!this.isReservationEditorOpen) {
+            return;
+        }
+
+        this.selectedReservationId = this.group?.courtReservationId ?? '';
+        const selectedReservation = this.myReservations.find((reservation) => reservation.id === this.selectedReservationId);
+        this.selectedReservationCourtId = selectedReservation?.courtId ?? null;
     }
 
     onAddMember(userId: string): void {
@@ -173,8 +190,12 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     onUpdateReservation(): void {
         if (!this.groupId || !this.isAdmin) return;
-        const value = this.reservationInput.trim();
-        this.groupState.updateReservation(this.groupId, value.length > 0 ? value : null)
+        const value = this.selectedReservationId.trim();
+        this.groupState.updateReservation(
+            this.groupId,
+            value.length > 0 ? value : null,
+            value.length > 0 ? this.selectedReservationCourtId : null,
+        )
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: () => {
@@ -184,8 +205,44 @@ export class GroupDetailPage implements OnInit, OnDestroy {
             });
     }
 
+    onReservationSelected(value: string | null | undefined): void {
+        this.selectedReservationId = value ?? '';
+        const selectedReservation = this.myReservations.find((reservation) => reservation.id === this.selectedReservationId);
+        this.selectedReservationCourtId = selectedReservation?.courtId ?? null;
+    }
+
+    reservationDisplayLabel(reservation: CourtReservation): string {
+        const date = reservation.startAt.toLocaleDateString();
+        const time = reservation.startAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `${reservation.courtName ?? reservation.courtId} Â· ${date} ${time}`;
+    }
+
     resolveCurrentUserAttendanceStatus(): AttendanceStatus {
         if (!this.group) return 'PENDING';
         return this.group.members.find((member) => member.userId === this.currentUserId)?.attendanceStatus ?? 'PENDING';
+    }
+
+    private loadMyReservations(): void {
+        this.loadingReservations = true;
+        this.getMyReservationsUseCase.execute()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (reservations) => {
+                    const now = Date.now();
+                    this.myReservations = reservations.filter((reservation) => {
+                        if (reservation.status === 'cancelled') {
+                            return false;
+                        }
+                        return reservation.endAt.getTime() > now;
+                    });
+                    const selectedReservation = this.myReservations.find((reservation) => reservation.id === this.selectedReservationId);
+                    this.selectedReservationCourtId = selectedReservation?.courtId ?? null;
+                    this.loadingReservations = false;
+                },
+                error: () => {
+                    this.myReservations = [];
+                    this.loadingReservations = false;
+                },
+            });
     }
 }

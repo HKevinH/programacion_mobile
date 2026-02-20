@@ -53,9 +53,13 @@ export class HttpGroupRepository extends GroupRepository {
             .pipe(map(() => void 0));
     }
 
-    updateReservation(groupId: string, courtReservationId: string | null): Observable<Group> {
+    updateReservation(
+        groupId: string,
+        courtReservationId: string | null,
+        courtId?: string | null,
+    ): Observable<Group> {
         return this.api
-            .patch<ApiResponse<GroupSummaryDto>>(`/groups/${groupId}/reservation`, { courtReservationId })
+            .patch<ApiResponse<GroupSummaryDto>>(`/groups/${groupId}/reservation`, { courtReservationId, courtId: courtId ?? null })
             .pipe(map((res) => GroupMapper.toDomainGroup(res.data)));
     }
 

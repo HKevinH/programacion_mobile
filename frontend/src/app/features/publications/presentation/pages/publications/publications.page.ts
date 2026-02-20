@@ -4,11 +4,13 @@ import { GeolocationService } from "../../../../../core/services/geolocation.ser
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
 import { CreateCourtReservationUseCase } from "../../../application/use-cases/create-court-reservation.use-case";
 import { GetCourtAvailabilityUseCase } from "../../../application/use-cases/get-court-availability.use-case";
+import { GetMyReservationsUseCase } from "../../../application/use-cases/get-my-reservations.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import {
   Court,
   CourtAvailability,
   CourtAvailabilitySlot,
+  CourtReservation,
 } from "../../../domain/entities/court.entity";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { CourtDiscoverState } from "../../state/court-discover.state";
@@ -31,6 +33,9 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
   readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
 
+  myReservations: CourtReservation[] = [];
+  loadingMyReservations = false;
+  myReservationsError: string | null = null;
   selectedDateByCourt: Record<string, string> = {};
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};
   reservationMessageByCourt: Record<string, string | undefined> = {};
@@ -49,6 +54,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly courtDiscoverState: CourtDiscoverState,
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
+    private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
   ) { }
 
   ngOnInit(): void {
@@ -58,6 +64,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
     if (!shouldSetBaseLocation) {
       this.triggerDiscoverLoad();
+      this.loadMyReservations();
       return;
     }
 
@@ -85,7 +92,11 @@ export class PublicationsPage implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
       )
       .subscribe({
-        error: () => this.triggerDiscoverLoad(),
+        error: () => {
+          this.triggerDiscoverLoad();
+          this.loadMyReservations();
+        },
+        complete: () => this.loadMyReservations(),
       });
   }
 
@@ -350,12 +361,41 @@ export class PublicationsPage implements OnInit, OnDestroy {
           this.availabilityByCourt[court.id] = availability;
           this.selectedSlotStartByCourt[court.id] = undefined;
           this.reservationMessageByCourt[court.id] = "Reserva confirmada";
+          this.loadMyReservations();
         },
         error: (error: unknown) => {
           const message = error instanceof Error ? error.message : "No se pudo crear la reserva";
           this.reservationMessageByCourt[court.id] = message;
         },
       });
+  }
+
+  reservationStatusLabel(reservation: CourtReservation): string {
+    const displayStatus = reservation.displayStatus ?? this.resolveDisplayStatus(reservation);
+    if (displayStatus === "confirmed") {
+      return "Confirmada";
+    }
+    if (displayStatus === "pending") {
+      return "Pendiente";
+    }
+    if (displayStatus === "cancelled") {
+      return "Cancelada";
+    }
+    return "Finalizada";
+  }
+
+  reservationStatusColor(reservation: CourtReservation): "success" | "warning" | "danger" | "medium" {
+    const displayStatus = reservation.displayStatus ?? this.resolveDisplayStatus(reservation);
+    if (displayStatus === "confirmed") {
+      return "success";
+    }
+    if (displayStatus === "pending") {
+      return "warning";
+    }
+    if (displayStatus === "cancelled") {
+      return "danger";
+    }
+    return "medium";
   }
 
   today(): string {
@@ -404,5 +444,43 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return;
     }
     this.onDateChange(courtId, selectedDate);
+  }
+
+  private loadMyReservations(): void {
+    if (!this.isAthlete) {
+      return;
+    }
+    this.loadingMyReservations = true;
+    this.myReservationsError = null;
+    this.getMyReservationsUseCase.execute()
+      .pipe(
+        finalize(() => {
+          this.loadingMyReservations = false;
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (reservations) => {
+          this.myReservations = reservations;
+        },
+        error: (error: unknown) => {
+          this.myReservationsError = error instanceof Error ? error.message : "No se pudieron cargar tus reservas";
+        },
+      });
+  }
+
+  private resolveDisplayStatus(
+    reservation: CourtReservation,
+  ): "confirmed" | "pending" | "cancelled" | "finished" {
+    if (reservation.status === "cancelled") {
+      return "cancelled";
+    }
+    if (reservation.status === "pending") {
+      return "pending";
+    }
+    if (reservation.status === "expired" || reservation.endAt.getTime() <= Date.now()) {
+      return "finished";
+    }
+    return "confirmed";
   }
 }

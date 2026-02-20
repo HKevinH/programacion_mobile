@@ -15,6 +15,7 @@ import { CreateCourtReservationUseCase } from '../application/use-cases/create-c
 import { UpdateCourtAvailabilityUseCase } from '../application/use-cases/update-court-availability.use-case';
 import { GetCourtUsageMetricsUseCase } from '../application/use-cases/get-court-usage-metrics.use-case';
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
+import { GetMyReservationsUseCase } from '../application/use-cases/get-my-reservations.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
@@ -60,6 +61,7 @@ const routes: Routes = [
     CreateCourtReservationUseCase,
     UpdateCourtAvailabilityUseCase,
     GetCourtUsageMetricsUseCase,
+    GetMyReservationsUseCase,
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,

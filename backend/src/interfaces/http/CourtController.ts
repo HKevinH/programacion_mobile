@@ -2,6 +2,7 @@ import {
   CreateCourtReservationInput,
   CreateCourtInput,
   CourtMetricsQuery,
+  GetMyCourtReservationsQuery,
   DiscoverCourtsQuery,
   GetCourtAvailabilityQuery,
   UpdateCourtAvailabilityInput,
@@ -16,6 +17,7 @@ import { GetCourtByIdUseCase } from "application/use-cases/courts/GetCourtByIdUs
 import { GetMyCourtsUseCase } from "application/use-cases/courts/GetMyCourtsUseCase";
 import { GetRecentCourtsUseCase } from "application/use-cases/courts/GetRecentCourtsUseCase";
 import { GetCourtUsageMetricsUseCase } from "application/use-cases/courts/GetCourtUsageMetricsUseCase";
+import { GetMyCourtReservationsUseCase } from "application/use-cases/courts/GetMyCourtReservationsUseCase";
 import { UpdateCourtAvailabilityUseCase } from "application/use-cases/courts/UpdateCourtAvailabilityUseCase";
 import { UpdateCourtUseCase } from "application/use-cases/courts/UpdateCourtUseCase";
 import { NextFunction, Request, Response } from "express";
@@ -48,6 +50,8 @@ export class CourtController {
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
     @inject(GetCourtUsageMetricsUseCase)
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
+    @inject(GetMyCourtReservationsUseCase)
+    private readonly getMyCourtReservationsUseCase: GetMyCourtReservationsUseCase,
   ) {}
 
   async create(
@@ -286,6 +290,28 @@ export class CourtController {
         from: String(req.query.from),
         to: String(req.query.to),
         groupBy: req.query.groupBy,
+      });
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getMyReservations(
+    req: AuthenticatedRequest & Request<unknown, unknown, unknown, GetMyCourtReservationsQuery>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.getMyCourtReservationsUseCase.execute({
+        requesterUserId,
+        courtId: req.query.courtId,
       });
       res.status(200).json({ success: true, data: result });
     } catch (error) {

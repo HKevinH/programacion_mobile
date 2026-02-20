@@ -79,9 +79,18 @@ export function configureDependencies(): void {
         async canUseReservation(
           courtReservationId: string,
           requesterUserId: string,
+          expectedCourtId?: string,
         ): Promise<boolean> {
           const reservation = await courtReservationRepo.findById(courtReservationId);
-          return reservation?.athleteId === requesterUserId;
+          if (!reservation || reservation.athleteId !== requesterUserId) {
+            return false;
+          }
+
+          if (expectedCourtId && reservation.courtId !== expectedCourtId) {
+            return false;
+          }
+
+          return true;
         },
       },
     });

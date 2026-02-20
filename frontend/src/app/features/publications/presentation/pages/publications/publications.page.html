@@ -130,5 +130,36 @@
         </ng-container>
       </ng-container>
     </section>
+
+    <section class="my-reservations app-card" *ngIf="isAthlete">
+      <header class="my-reservations__header">
+        <h2>Mis reservas</h2>
+        <p>Solo veras tus reservas activas e historicas.</p>
+      </header>
+
+      <ion-note class="my-reservations__error" *ngIf="myReservationsError">
+        {{ myReservationsError }}
+      </ion-note>
+
+      <div class="my-reservations__loading" *ngIf="loadingMyReservations">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <div class="my-reservations__list" *ngIf="!loadingMyReservations && myReservations.length > 0">
+        <article class="my-reservations__item" *ngFor="let reservation of myReservations">
+          <div>
+            <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
+            <p>{{ reservation.startAt | date:'mediumDate' }} · {{ reservation.startAt | date:'shortTime' }}</p>
+          </div>
+          <ion-badge [color]="reservationStatusColor(reservation)">
+            {{ reservationStatusLabel(reservation) }}
+          </ion-badge>
+        </article>
+      </div>
+
+      <p class="my-reservations__empty" *ngIf="!loadingMyReservations && myReservations.length === 0">
+        Aun no tienes reservas registradas.
+      </p>
+    </section>
   </div>
 </ion-content>

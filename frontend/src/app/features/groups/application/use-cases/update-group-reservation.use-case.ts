@@ -7,7 +7,7 @@ import { GroupRepository } from '../../domain/repositories/group.repository';
 export class UpdateGroupReservationUseCase {
     constructor(private readonly repository: GroupRepository) { }
 
-    execute(groupId: string, courtReservationId: string | null): Observable<Group> {
-        return this.repository.updateReservation(groupId, courtReservationId);
+    execute(groupId: string, courtReservationId: string | null, courtId?: string | null): Observable<Group> {
+        return this.repository.updateReservation(groupId, courtReservationId, courtId);
     }
 }

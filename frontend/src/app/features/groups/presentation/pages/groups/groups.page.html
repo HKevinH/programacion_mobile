@@ -1,4 +1,4 @@
-<app-main-header></app-main-header>
+ï»¿<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="groups-content app-page-content">
     <div class="app-page-container">
@@ -37,7 +37,7 @@
                     <div class="empty-state-icon app-empty-state-icon">
                         <ion-icon name="people-outline"></ion-icon>
                     </div>
-                    <h2 class="app-empty-state-title">Sin grupos todavía</h2>
+                    <h2 class="app-empty-state-title">Sin grupos todavÃ­a</h2>
                     <p class="app-empty-state-description">
                         Crea tu primer grupo para organizar partidos y controlar asistencia.
                     </p>
@@ -69,7 +69,7 @@
                 </ion-item>
 
                 <ion-item lines="none">
-                    <ion-label position="stacked">Descripción (opcional)</ion-label>
+                    <ion-label position="stacked">DescripciÃ³n (opcional)</ion-label>
                     <ion-textarea formControlName="description" autoGrow="true"></ion-textarea>
                 </ion-item>
 
@@ -89,11 +89,6 @@
                         presentation="date-time"
                         [preferWheel]="true"
                     ></ion-datetime>
-                </ion-item>
-
-                <ion-item lines="none">
-                    <ion-label position="stacked">Reserva/Cancha asociada (opcional)</ion-label>
-                    <ion-input formControlName="courtReservationId" placeholder="ID de reserva"></ion-input>
                 </ion-item>
 
                 <ion-button expand="block" type="submit" [disabled]="createForm.invalid">

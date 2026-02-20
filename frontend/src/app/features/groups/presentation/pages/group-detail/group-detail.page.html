@@ -1,4 +1,4 @@
-<app-main-header></app-main-header>
+ï»¿<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="app-page-content group-detail-content">
     <div class="app-page-container group-detail-page">
@@ -27,7 +27,7 @@
                 </div>
 
                 <h1>{{ selected.name }}</h1>
-                <p>{{ selected.description || 'Grupo deportivo sin descripción' }}</p>
+                <p>{{ selected.description || 'Grupo deportivo sin descripciÃ³n' }}</p>
 
                 <div class="group-hero__meta" *ngIf="sports$ | async as sports">
                     <article class="group-hero__meta-item">
@@ -74,7 +74,7 @@
 
                 <ng-template #noReservation>
                     <div class="court-card court-card--empty">
-                        Aún no hay una cancha asociada a este grupo.
+                        AÃºn no hay una cancha asociada a este grupo.
                     </div>
                 </ng-template>
 
@@ -86,9 +86,24 @@
 
                     <div class="reservation-editor__panel" *ngIf="isReservationEditorOpen">
                         <ion-item lines="none">
-                            <ion-label position="stacked">ID de reserva</ion-label>
-                            <ion-input [(ngModel)]="reservationInput" placeholder="Ingresa el ID o deja vacío para quitarla"></ion-input>
+                            <ion-label position="stacked">Reserva asociada</ion-label>
+                            <ion-select
+                                [value]="selectedReservationId"
+                                interface="popover"
+                                placeholder="Selecciona una reserva valida"
+                                (ionChange)="onReservationSelected($any($event.detail.value))"
+                            >
+                                <ion-select-option value="">Sin reserva</ion-select-option>
+                                <ion-select-option *ngFor="let reservation of myReservations" [value]="reservation.id">
+                                    {{ reservationDisplayLabel(reservation) }}
+                                </ion-select-option>
+                            </ion-select>
                         </ion-item>
+
+                        <small *ngIf="loadingReservations">Cargando tus reservas...</small>
+                        <small *ngIf="!loadingReservations && myReservations.length === 0">
+                            No tienes reservas activas para asociar.
+                        </small>
 
                         <ion-button expand="block" fill="solid" color="primary" (click)="onUpdateReservation()">
                             Guardar reserva

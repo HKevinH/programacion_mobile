@@ -191,6 +191,7 @@ export class GroupController {
         requesterUserId,
         String(req.params.id),
         (req.body as UpdateGroupReservationInput).courtReservationId ?? null,
+        (req.body as UpdateGroupReservationInput).courtId ?? null,
       );
       res.status(200).json({ success: true, data: result });
     } catch (error) {

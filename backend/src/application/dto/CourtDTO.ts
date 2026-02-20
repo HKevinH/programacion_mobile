@@ -117,6 +117,20 @@ export interface CourtReservationResponseDTO {
   cancelledAt: string | null;
 }
 
+export interface MyCourtReservationItemDTO {
+  id: string;
+  courtId: string;
+  courtName: string;
+  athleteId: string;
+  startAt: string;
+  endAt: string;
+  status: string;
+  displayStatus: "confirmed" | "pending" | "cancelled" | "finished";
+  createdAt: string;
+  updatedAt: string;
+  cancelledAt: string | null;
+}
+
 export interface CourtMetricsPeriodDTO {
   key: string;
   reservationsCount: number;

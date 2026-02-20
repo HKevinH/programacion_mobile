@@ -91,7 +91,19 @@ export const updateGroupReservationSchema = z.object({
     .min(1, "Reservation ID cannot be empty")
     .transform((value) => value.trim())
     .nullable(),
-});
+  courtId: z
+    .string()
+    .min(1, "Court ID cannot be empty")
+    .transform((value) => value.trim())
+    .nullable()
+    .optional(),
+}).refine(
+  (value) => value.courtReservationId === null || Boolean(value.courtId),
+  {
+    message: "Court ID is required when reservation is provided",
+    path: ["courtId"],
+  },
+);
 
 export const updateAttendanceStatusSchema = z.object({
   attendanceStatus: z.nativeEnum(AttendanceStatus, {

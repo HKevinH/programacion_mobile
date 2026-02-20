@@ -24,6 +24,10 @@ export abstract class GroupRepository {
     abstract update(params: UpdateGroupParams): Observable<Group>;
     abstract addMember(groupId: string, userId: string): Observable<GroupMember>;
     abstract removeMember(groupId: string, userId: string): Observable<void>;
-    abstract updateReservation(groupId: string, courtReservationId: string | null): Observable<Group>;
+    abstract updateReservation(
+        groupId: string,
+        courtReservationId: string | null,
+        courtId?: string | null,
+    ): Observable<Group>;
     abstract updateAttendance(groupId: string, attendanceStatus: AttendanceStatus): Observable<GroupMember>;
 }

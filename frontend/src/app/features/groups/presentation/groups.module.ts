@@ -21,8 +21,11 @@ import { UpdateGroupAttendanceUseCase } from '../application/use-cases/update-gr
 import { UpdateGroupReservationUseCase } from '../application/use-cases/update-group-reservation.use-case';
 import { UpdateGroupUseCase } from '../application/use-cases/update-group.use-case';
 import { SportRepository } from '../../publications/domain/repositories/sport.repository';
+import { CourtRepository } from '../../publications/domain/repositories/court.repository';
 import { HttpSportRepository } from '../../publications/infrastructure/repositories/http-sport.repository';
+import { HttpCourtRepository } from '../../publications/infrastructure/repositories/http-court.repository';
 import { GetSportsUseCase } from '../../publications/application/use-cases/get-sports.use-case';
+import { GetMyReservationsUseCase } from '../../publications/application/use-cases/get-my-reservations.use-case';
 import { AthleteOnlyGuard } from './guards/athlete-only.guard';
 
 const routes: Routes = [
@@ -49,6 +52,7 @@ const routes: Routes = [
     providers: [
         { provide: GroupRepository, useClass: HttpGroupRepository },
         { provide: SportRepository, useClass: HttpSportRepository },
+        { provide: CourtRepository, useClass: HttpCourtRepository },
         CreateGroupUseCase,
         GetMyGroupsUseCase,
         GetGroupByIdUseCase,
@@ -58,6 +62,7 @@ const routes: Routes = [
         UpdateGroupReservationUseCase,
         UpdateGroupUseCase,
         GetSportsUseCase,
+        GetMyReservationsUseCase,
         GroupState,
         AthleteOnlyGuard,
     ],

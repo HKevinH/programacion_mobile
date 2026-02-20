@@ -37,7 +37,6 @@ export class GroupsPage implements OnInit, OnDestroy {
             description: [''],
             sportId: ['', [Validators.required]],
             eventDateTime: ['', [Validators.required]],
-            courtReservationId: [''],
         });
 
         this.groupState.loadMyGroups().pipe(takeUntil(this.destroy$)).subscribe();
@@ -68,14 +67,13 @@ export class GroupsPage implements OnInit, OnDestroy {
             return;
         }
 
-        const { name, description, sportId, eventDateTime, courtReservationId } = this.createForm.value;
+        const { name, description, sportId, eventDateTime } = this.createForm.value;
         this.groupState
             .createGroup({
                 name,
                 description: description?.trim() || undefined,
                 sportId,
                 eventDateTime: new Date(eventDateTime).toISOString(),
-                courtReservationId: courtReservationId?.trim() ? courtReservationId.trim() : null,
             })
             .pipe(takeUntil(this.destroy$))
             .subscribe({
