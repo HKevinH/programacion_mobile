@@ -4,10 +4,13 @@
     <div class="app-page-container">
         <section class="groups-panel app-card">
             <header class="groups-panel__header">
-                <h2>Tus Grupos Deportivos</h2>
-                <ion-button size="small" (click)="openCreateModal()">
+                <div class="groups-panel__title">
+                    <h2>Tus Grupos Deportivos</h2>
+                    <p>Organiza tus partidos, asistencia y reservas en un solo lugar.</p>
+                </div>
+                <ion-button class="groups-panel__create-btn" size="small" (click)="openCreateModal()">
                     <ion-icon name="add-outline" slot="start"></ion-icon>
-                    Crear Grupo
+                    Crear grupo
                 </ion-button>
             </header>
 
@@ -34,13 +37,13 @@
                     <div class="empty-state-icon app-empty-state-icon">
                         <ion-icon name="people-outline"></ion-icon>
                     </div>
-                    <h2 class="app-empty-state-title">Sin grupos todavÃ­a</h2>
+                    <h2 class="app-empty-state-title">Sin grupos todavía</h2>
                     <p class="app-empty-state-description">
                         Crea tu primer grupo para organizar partidos y controlar asistencia.
                     </p>
                     <ion-button class="btn-gradient" shape="round" (click)="openCreateModal()">
                         <ion-icon name="add-outline" slot="start"></ion-icon>
-                        Crear Grupo
+                        Crear grupo
                     </ion-button>
                 </div>
             </ng-container>
@@ -66,7 +69,7 @@
                 </ion-item>
 
                 <ion-item lines="none">
-                    <ion-label position="stacked">DescripciÃ³n (opcional)</ion-label>
+                    <ion-label position="stacked">Descripción (opcional)</ion-label>
                     <ion-textarea formControlName="description" autoGrow="true"></ion-textarea>
                 </ion-item>
 

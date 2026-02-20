@@ -1,20 +1,25 @@
 <article class="group-card" (click)="onOpen()">
-    <div class="group-card__header">
-        <strong>{{ group.name }}</strong>
-        <ion-chip [color]="group.myRole === 'ADMIN' ? 'primary' : 'medium'" outline="true">
-            <ion-label>{{ group.myRole }}</ion-label>
+    <header class="group-card__header">
+        <h3>{{ group.name }}</h3>
+        <ion-chip class="group-card__role" [class.group-card__role--admin]="group.myRole === 'ADMIN'">
+            <ion-label>{{ resolveRoleLabel() }}</ion-label>
         </ion-chip>
-    </div>
+    </header>
+
     <p class="group-card__description" *ngIf="group.description">{{ group.description }}</p>
+
     <div class="group-card__meta">
-        <small>{{ resolveSportName() }}</small>
-        <small>{{ group.eventDateTime | date:'medium' }}</small>
-        <small>{{ group.membersCount }} miembros</small>
+        <p>{{ resolveSportName() }} • {{ group.eventDateTime | date:'mediumDate' }} • {{ group.eventDateTime | date:'shortTime' }}</p>
+        <p>Miembros: {{ group.membersCount }}</p>
     </div>
-    <div class="group-card__attendance">
-        <ion-badge [color]="group.myAttendanceStatus === 'CONFIRMED' ? 'success' : group.myAttendanceStatus === 'DECLINED' ? 'danger' : 'warning'">
-            {{ group.myAttendanceStatus }}
-        </ion-badge>
-        <small *ngIf="group.courtReservationId">Reserva: {{ group.courtReservationId }}</small>
-    </div>
+
+    <footer class="group-card__footer">
+        <span class="group-card__status-chip" [ngClass]="resolveAttendanceClass()">
+            {{ resolveAttendanceLabel() }}
+        </span>
+
+        <small class="group-card__reservation">
+            {{ group.courtReservationId ? ('Reserva asociada: ' + group.courtReservationId) : 'Sin reserva asociada' }}
+        </small>
+    </footer>
 </article>
