@@ -1,15 +1,24 @@
 <div class="attendance-status">
-    <ion-badge [color]="color">{{ status }}</ion-badge>
+    <ng-container *ngIf="editable; else readOnlyStatus">
+        <div class="attendance-status__actions" role="radiogroup" aria-label="Estado de asistencia">
+            <button
+                *ngFor="let option of options"
+                type="button"
+                class="attendance-chip"
+                [class.is-active]="option === status"
+                [class.is-confirmed]="option === 'CONFIRMED'"
+                [class.is-pending]="option === 'PENDING'"
+                [class.is-declined]="option === 'DECLINED'"
+                (click)="onSelectStatus(option)"
+            >
+                {{ resolveStatusLabel(option) }}
+            </button>
+        </div>
+    </ng-container>
 
-    <div class="attendance-status__actions" *ngIf="editable">
-        <ion-button
-            *ngFor="let option of options"
-            size="small"
-            fill="clear"
-            [color]="option === status ? 'primary' : 'medium'"
-            (click)="onSelectStatus(option)"
-        >
-            {{ option }}
-        </ion-button>
-    </div>
+    <ng-template #readOnlyStatus>
+        <ion-badge [color]="color" class="attendance-status__badge">
+            {{ statusLabel }}
+        </ion-badge>
+    </ng-template>
 </div>

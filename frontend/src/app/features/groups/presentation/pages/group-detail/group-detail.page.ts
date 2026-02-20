@@ -1,13 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Friend } from '../../../../friends/domain/entities/friend.entity';
+import { Subject, takeUntil } from 'rxjs';
 import { GetFriendsUseCase } from '../../../../friends/application/use-cases/get-friends.use-case';
-import { AttendanceStatus, GroupDetail, GroupMember } from '../../../domain/entities/group.entity';
-import { GroupState } from '../../state/group.state';
+import { Friend } from '../../../../friends/domain/entities/friend.entity';
 import { AuthState } from '../../../../auth/presentation/state/auth.state';
 import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
 import { Sport } from '../../../../publications/domain/entities/sport.entity';
-import { Subject, takeUntil } from 'rxjs';
+import { AttendanceStatus, GroupDetail, GroupMember } from '../../../domain/entities/group.entity';
+import { GroupState } from '../../state/group.state';
 
 @Component({
     selector: 'app-group-detail',
@@ -27,6 +27,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
     currentUserId = '';
     friends: Friend[] = [];
     reservationInput = '';
+    isReservationEditorOpen = false;
 
     private readonly destroy$ = new Subject<void>();
 
@@ -93,9 +94,56 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     resolveMemberName(member: GroupMember): string {
         if (member.userId === this.currentUserId) {
-            return this.authState.snapshot.user?.displayName ?? 'TÃº';
+            return this.authState.snapshot.user?.displayName ?? 'Tú';
         }
         return this.friends.find((friend) => friend.friendId === member.userId)?.friendName ?? member.userId;
+    }
+
+    resolveMemberPhoto(member: GroupMember): string | null {
+        if (member.userId === this.currentUserId) {
+            return this.authState.snapshot.user?.photoUrl ?? null;
+        }
+        return this.friends.find((friend) => friend.friendId === member.userId)?.friendPhotoUrl ?? null;
+    }
+
+    resolveRoleLabel(role: GroupMember['role']): string {
+        return role === 'ADMIN' ? 'Administrador' : 'Miembro';
+    }
+
+    resolveCreatorName(): string {
+        if (!this.group) return 'Sin definir';
+        const creator = this.group.members.find((member) => member.userId === this.group?.createdBy);
+        if (!creator) return this.group.createdBy;
+        return this.resolveMemberName(creator);
+    }
+
+    resolveGroupLifecycleLabel(): string {
+        if (!this.group) return 'Pendiente';
+
+        if (!this.group.isActive) return 'Finalizado';
+
+        const now = Date.now();
+        const eventDate = new Date(this.group.eventDateTime).getTime();
+        const threeHours = 3 * 60 * 60 * 1000;
+
+        if (now < eventDate) return 'Próximo';
+        if (now <= eventDate + threeHours) return 'Activo';
+        return 'Finalizado';
+    }
+
+    resolveGroupLifecycleColor(): string {
+        const status = this.resolveGroupLifecycleLabel();
+        if (status === 'Activo') return 'success';
+        if (status === 'Finalizado') return 'medium';
+        return 'warning';
+    }
+
+    hasReservation(): boolean {
+        return Boolean(this.group?.courtReservationId);
+    }
+
+    toggleReservationEditor(): void {
+        this.isReservationEditorOpen = !this.isReservationEditorOpen;
     }
 
     onAddMember(userId: string): void {
@@ -128,7 +176,12 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         const value = this.reservationInput.trim();
         this.groupState.updateReservation(this.groupId, value.length > 0 ? value : null)
             .pipe(takeUntil(this.destroy$))
-            .subscribe();
+            .subscribe({
+                next: () => {
+                    this.isReservationEditorOpen = false;
+                    this.groupState.loadGroupDetail(this.groupId).pipe(takeUntil(this.destroy$)).subscribe();
+                },
+            });
     }
 
     resolveCurrentUserAttendanceStatus(): AttendanceStatus {
