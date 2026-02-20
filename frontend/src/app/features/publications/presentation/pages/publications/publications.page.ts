@@ -37,6 +37,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   loadingAvailabilityByCourt: Record<string, boolean> = {};
   reservingByCourt: Record<string, boolean> = {};
   selectedCourtId: string | null = null;
+  expandedCourtId: string | null = null;
   selectedSlotStartByCourt: Record<string, string | undefined> = {};
 
   private readonly destroy$ = new Subject<void>();
@@ -149,21 +150,19 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   onCourtSelect(court: Court): void {
-    console.log("Selected court:", court);
     if (this.selectedCourtId === court.id) {
       return;
     }
     this.selectedCourtId = court.id;
-    this.ensureAvailabilityLoaded(court.id);
   }
 
   onCarouselScroll(event: Event, courts: Court[]): void {
     if (!courts.length) return;
 
     const carousel = event.target as HTMLElement;
-    const index = Math.round(
-      carousel.scrollLeft / carousel.offsetWidth
-    );
+    const firstCard = carousel.firstElementChild as HTMLElement | null;
+    const cardWidth = firstCard?.offsetWidth ?? carousel.offsetWidth;
+    const index = Math.round(carousel.scrollLeft / cardWidth);
 
     const boundedIndex = Math.min(
       Math.max(index, 0),
@@ -174,7 +173,6 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
     if (activeCourt && this.selectedCourtId !== activeCourt.id) {
       this.selectedCourtId = activeCourt.id;
-      this.ensureAvailabilityLoaded(activeCourt.id);
     }
   }
 
@@ -185,8 +183,6 @@ export class PublicationsPage implements OnInit, OnDestroy {
     }
     const carousel = this.discoverCarousel?.nativeElement;
     if (carousel) {
-      // const nextLeft = carousel.clientWidth * index;
-      // carousel.scrollTo({ left: nextLeft, behavior: "smooth" });
       const width = carousel.offsetWidth;
       carousel.scrollTo({
         left: width * index,
@@ -194,7 +190,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
       });
     }
     this.selectedCourtId = activeCourt.id;
-    this.ensureAvailabilityLoaded(activeCourt.id);
+  }
+
+  onViewSchedules(court: Court, event: Event): void {
+    event.stopPropagation();
+    this.selectedCourtId = court.id;
+    if (this.expandedCourtId === court.id) {
+      this.expandedCourtId = null;
+      return;
+    }
+    this.expandedCourtId = court.id;
+    this.ensureAvailabilityLoaded(court.id);
   }
 
   isCourtSelected(courtId: string): boolean {
@@ -206,6 +212,10 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return null;
     }
     return courts.find((court) => court.id === this.selectedCourtId) ?? null;
+  }
+
+  isScheduleVisible(courtId: string): boolean {
+    return this.selectedCourtId === courtId && this.expandedCourtId === courtId;
   }
 
   slotClass(slot: CourtAvailabilitySlot): string {
@@ -220,6 +230,31 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
   formatSlot(slot: CourtAvailabilitySlot): string {
     return `${slot.startAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${slot.endAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  }
+
+  quickDateOptions(courtId: string): string[] {
+    const selected = this.selectedDateByCourt[courtId] ?? this.today();
+    const base = new Date(`${selected}T00:00:00`);
+    return Array.from({ length: 5 }, (_unused, index) => {
+      const nextDate = new Date(base);
+      nextDate.setDate(base.getDate() + index);
+      const offsetMs = nextDate.getTimezoneOffset() * 60 * 1000;
+      return new Date(nextDate.getTime() - offsetMs).toISOString().slice(0, 10);
+    });
+  }
+
+  formatDatePill(date: string): string {
+    return new Intl.DateTimeFormat("es-ES", {
+      weekday: "short",
+      day: "2-digit",
+    }).format(new Date(`${date}T00:00:00`));
+  }
+
+  onDatePillSelect(courtId: string, date: string): void {
+    if (this.selectedDateByCourt[courtId] === date) {
+      return;
+    }
+    this.onDateChange(courtId, date);
   }
 
   onSlotSelect(courtId: string, slot: CourtAvailabilitySlot): void {
@@ -293,10 +328,6 @@ export class PublicationsPage implements OnInit, OnDestroy {
     return "Ver horarios";
   }
 
-  shouldShowAvailabilityChip(courtId: string): boolean {
-    return this.isCourtSelected(courtId);
-  }
-
   reserveSlot(court: Court, slot: CourtAvailabilitySlot): void {
     if (slot.status !== "AVAILABLE") {
       return;
@@ -345,6 +376,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     this.loadDiscoverCourts().pipe(takeUntil(this.destroy$)).subscribe((courts) => {
       if (courts.length === 0) {
         this.selectedCourtId = null;
+        this.expandedCourtId = null;
         return;
       }
 
@@ -355,9 +387,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
       if (!currentSelectionExists) {
         this.selectedCourtId = courts[0].id;
       }
-
-      if (this.selectedCourtId) {
-        this.ensureAvailabilityLoaded(this.selectedCourtId);
+      if (this.expandedCourtId && !courts.some((court) => court.id === this.expandedCourtId)) {
+        this.expandedCourtId = null;
       }
     });
   }

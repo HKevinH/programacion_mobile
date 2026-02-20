@@ -1,267 +1,49 @@
-.discover__header h2 {
-  margin: 0 0 4px
-}
+.discover__header h2{margin:0 0 4px}
+.discover__header p{margin:0 0 14px;color:var(--app-text-secondary);line-height:1.45}
+.discover__hint{display:block;margin-bottom:10px;color:var(--ion-color-medium)}
+.discover__hint--success{color:var(--ion-color-success)}
+.discover__error{color:var(--ion-color-danger)}
+.discover__loading,.discover-card__slots-loading{display:grid;place-items:center}
+.discover__loading{padding:16px 0}
 
-.discover__header p {
-  margin: 0 0 14px;
-  color: var(--app-text-secondary);
-  line-height: 1.45
-}
+.discover__carousel{display:flex;overflow-x:auto;overflow-y:hidden;width:100%;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+.discover__carousel::-webkit-scrollbar{display:none}
 
-.discover__hint {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--ion-color-medium)
-}
+.discover-card{position:relative;flex:0 0 100%;min-width:100%;scroll-snap-align:start;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:var(--app-surface);transition:transform .2s ease,border-color .2s ease}
+.discover-card:active{transform:scale(.98)}
+.discover-card--selected{border-color:rgba(var(--ion-color-primary-rgb),.65)}
+.discover-card__image{min-height:250px;background:rgba(var(--ion-color-primary-rgb),.1)}
+.discover-card__image img{width:100%;height:100%;object-fit:cover}
+.discover-card__image--empty{display:grid;place-items:center;color:var(--app-text-secondary)}
+.discover-card__overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:16px;color:#f8fbff;background:linear-gradient(180deg,rgba(5,10,24,0) 20%,rgba(5,10,24,.52) 60%,rgba(5,10,24,.86) 100%)}
+.discover-card__sport{font-size:11px;text-transform:uppercase}
+.discover-card__overlay h3{margin:0;font-size:22px;line-height:1.1}
+.discover-card__overlay p{margin:0;font-size:12px;color:rgba(244,249,255,.9)}
+.discover-card__footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.discover-card__price{font-weight:700}
+.discover-card__cta{border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);color:#f7fbff}
 
-.discover__hint--success {
-  color: var(--ion-color-success)
-}
+.discover__dots{display:flex;justify-content:center;gap:8px;margin:10px 0 14px}
+.discover__dot{width:7px;height:7px;border:0;border-radius:999px;padding:0;background:rgba(var(--ion-color-medium-rgb),.36)}
+.discover__dot--active{width:20px;background:rgba(var(--ion-color-primary-rgb),.94)}
 
-.discover__error {
-  color: var(--ion-color-danger)
-}
+.discover-detail{border:0;background:transparent}
+.discover-detail__panel{padding:14px;border-radius:20px;border:1px solid rgba(var(--ion-color-primary-rgb),.18);background:rgba(255,255,255,.06)}
+.discover-detail__header h3{margin:0}
+.discover-detail__header p{margin:4px 0 0;color:var(--app-text-secondary);font-size:12px}
+.discover-detail__date-pills{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.discover-detail__date-pills::-webkit-scrollbar{display:none}
+.discover-detail__date-pill{border:1px solid var(--app-border);border-radius:999px;padding:7px 11px;font-size:12px;background:rgba(255,255,255,.05);color:var(--app-text-primary);white-space:nowrap}
+.discover-detail__date-pill--active{border-color:rgba(var(--ion-color-primary-rgb),.55);background:rgba(var(--ion-color-primary-rgb),.16)}
+.discover-detail__date-input{margin-top:8px}
 
-.discover__loading,
-.discover-card__slots-loading {
-  display: grid;
-  place-items: center
-}
+.discover-card__slots{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:230px;overflow-y:auto}
+.slot{border:1px solid var(--app-border);border-radius:12px;padding:10px 6px;font-size:12px;text-align:center;font-weight:700}
+.slot--available{background:rgba(var(--ion-color-success-rgb),.15)}
+.slot--occupied{background:rgba(var(--ion-color-danger-rgb),.15);color:var(--ion-color-danger)}
+.slot--disabled{background:rgba(var(--ion-color-medium-rgb),.16);color:var(--ion-color-medium)}
+.slot--selected{border-color:rgba(var(--ion-color-primary-rgb),.6)}
 
-.discover__loading {
-  padding: 16px 0
-}
-
-
-.discover__carousel {
-  display: flex;
-  flex-direction: row;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  width: 100%;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  scroll-behavior: smooth;
-  touch-action: pan-x;
-}
-
-.discover__carousel::-webkit-scrollbar {
-  display: none;
-}
-
-.discover__carousel::-webkit-scrollbar {
-  display: none
-}
-
-.discover-card {
-  position: relative;
-  flex: 0 0 100%;
-  min-width: 100%;
-  max-width: 100%;
-  scroll-snap-align: start;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--app-surface);
-  border: 1px solid rgba(255, 255, 255, .08);
-  box-shadow: 0 14px 28px rgba(8, 15, 40, .1);
-  transition: transform .2s ease, border-color .2s ease
-}
-
-.discover-card:active {
-  transform: scale(.98)
-}
-
-.discover-card--selected {
-  border: 2px solid rgba(var(--ion-color-primary-rgb), .8);
-}
-
-.discover-card__image {
-  min-height: 248px;
-  background: rgba(var(--ion-color-primary-rgb), .1)
-}
-
-.discover-card__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover
-}
-
-.discover-card__image--empty {
-  display: grid;
-  place-items: center;
-  color: var(--app-text-secondary)
-}
-
-.discover-card__overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: 16px;
-  color: #f8fbff;
-  background: linear-gradient(180deg, rgba(5, 10, 24, 0) 22%, rgba(5, 10, 24, .5) 60%, rgba(5, 10, 24, .84) 100%)
-}
-
-.discover-card__overlay h3 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.1;
-  font-weight: 800
-}
-
-.discover-card__overlay p {
-  margin: 0;
-  font-size: 12px;
-  color: rgba(244, 249, 255, .92)
-}
-
-.discover-card__sport {
-  font-size: 11px;
-  text-transform: uppercase
-}
-
-.discover-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px
-}
-
-.discover-card__price {
-  font-weight: 700
-}
-
-.discover-card__availability {
-  border-radius: 999px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  border: 1px solid transparent;
-  color: var(--ion-color-medium);
-  background: rgba(var(--ion-color-medium-rgb), .22)
-}
-
-.discover-card__availability--available {
-  color: #8ef2b4;
-  border-color: rgba(var(--ion-color-success-rgb), .56);
-  background: rgba(var(--ion-color-success-rgb), .2)
-}
-
-.discover-card__availability--limited {
-  color: #ffd585;
-  background: rgba(var(--ion-color-warning-rgb), .2)
-}
-
-.discover-card__availability--unavailable {
-  color: #ff9a9a;
-  background: rgba(var(--ion-color-danger-rgb), .2)
-}
-
-.discover__dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 2px 0 12px
-}
-
-.discover__dot {
-  width: 7px;
-  height: 7px;
-  border: 0;
-  border-radius: 999px;
-  padding: 0;
-  background: rgba(var(--ion-color-medium-rgb), .36)
-}
-
-.discover__dot--active {
-  width: 20px;
-  background: rgba(var(--ion-color-primary-rgb), .94)
-}
-
-.discover-detail {
-  margin-top: 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 16px
-}
-
-.discover-detail__header h3 {
-  margin: 0
-}
-
-.discover-detail__header p,
-.discover-detail__controls label,
-.discover-card__reservation-message {
-  margin: 4px 0 0;
-  color: var(--app-text-secondary);
-  font-size: 12px
-}
-
-.discover-detail__controls {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px
-}
-
-.discover-detail__legend {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--app-text-secondary)
-}
-
-.discover-card__slots {
-  margin-top: 12px;
-  display: grid;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto
-}
-
-.slot {
-  border: 1px solid var(--app-border);
-  border-radius: 10px;
-  padding: 8px;
-  font-size: 12px;
-  text-align: center;
-  font-weight: 600
-}
-
-.slot--available {
-  background: rgba(var(--ion-color-success-rgb), .12)
-}
-
-.slot--occupied {
-  background: rgba(var(--ion-color-danger-rgb), .12);
-  color: var(--ion-color-danger)
-}
-
-.slot--disabled {
-  background: rgba(var(--ion-color-medium-rgb), .12);
-  color: var(--ion-color-medium)
-}
-
-.discover-detail__reserve-btn {
-  width: 100%;
-  margin-top: 12px;
-  border: 0;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-weight: 700
-}
-
-.discover-detail__reserve-btn[disabled] {
-  opacity: .6
-}
-
-.discover__empty {
-  margin: 0;
-  color: var(--app-text-secondary)
-}
+.discover-detail__reserve-btn{width:100%;margin-top:12px;border:0;background:var(--ion-color-primary);color:var(--ion-color-primary-contrast);border-radius:12px;padding:10px 12px;font-weight:700}
+.discover-detail__reserve-btn[disabled]{opacity:.6}
+.discover-card__reservation-message,.discover__empty{color:var(--app-text-secondary);font-size:12px}
