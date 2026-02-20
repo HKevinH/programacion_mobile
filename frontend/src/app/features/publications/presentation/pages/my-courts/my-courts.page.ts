@@ -1,7 +1,13 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
-import { Observable, Subject, takeUntil } from "rxjs";
-import { Court } from "../../../domain/entities/court.entity";
+import { Observable, Subject, finalize, takeUntil } from "rxjs";
+import {
+  Court,
+  CourtAvailabilityDayRule,
+  CourtUsageMetrics,
+} from "../../../domain/entities/court.entity";
+import { GetCourtUsageMetricsUseCase } from "../../../application/use-cases/get-court-usage-metrics.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
+import { UpdateCourtAvailabilityUseCase } from "../../../application/use-cases/update-court-availability.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import { CourtManagementState } from "../../state/court-management.state";
 
@@ -16,12 +22,30 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
+  readonly weekdays = [
+    { dayOfWeek: 0, label: "Domingo" },
+    { dayOfWeek: 1, label: "Lunes" },
+    { dayOfWeek: 2, label: "Martes" },
+    { dayOfWeek: 3, label: "Miercoles" },
+    { dayOfWeek: 4, label: "Jueves" },
+    { dayOfWeek: 5, label: "Viernes" },
+    { dayOfWeek: 6, label: "Sabado" },
+  ] as const;
+  availabilityRulesByCourt: Record<string, CourtAvailabilityDayRule[]> = {};
+  metricsByCourt: Record<string, CourtUsageMetrics | undefined> = {};
+  loadingByCourt: Record<string, boolean> = {};
+  messageByCourt: Record<string, string | undefined> = {};
+  slotDurationMinutes = 60;
+  minReservationDurationMinutes = 60;
+  timezone = "UTC";
 
   private readonly destroy$ = new Subject<void>();
 
   constructor(
     private readonly courtManagementState: CourtManagementState,
     private readonly getSportsUseCase: GetSportsUseCase,
+    private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
+    private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
   ) {}
 
   ngOnInit(): void {
@@ -47,5 +71,121 @@ export class MyCourtsPage implements OnInit, OnDestroy {
       .filter((name): name is string => Boolean(name));
 
     return labels.length > 0 ? labels.join(", ") : "Sin deportes asociados";
+  }
+
+  getCourtRules(courtId: string): CourtAvailabilityDayRule[] {
+    if (!this.availabilityRulesByCourt[courtId]) {
+      this.availabilityRulesByCourt[courtId] = this.weekdays.map(({ dayOfWeek }) => ({
+        dayOfWeek,
+        isEnabled: false,
+        windows: [],
+      }));
+    }
+    return this.availabilityRulesByCourt[courtId];
+  }
+
+  toggleDay(courtId: string, dayOfWeek: number, enabled: boolean): void {
+    this.availabilityRulesByCourt[courtId] = this.getCourtRules(courtId).map((rule) => {
+      if (rule.dayOfWeek !== dayOfWeek) {
+        return rule;
+      }
+      return {
+        ...rule,
+        isEnabled: enabled,
+        windows: enabled
+          ? rule.windows.length > 0
+            ? rule.windows
+            : [{ startTime: "08:00", endTime: "09:00" }]
+          : [],
+      };
+    });
+  }
+
+  getDayRule(courtId: string, dayOfWeek: number): CourtAvailabilityDayRule {
+    return (
+      this.getCourtRules(courtId).find((rule) => rule.dayOfWeek === dayOfWeek) ?? {
+        dayOfWeek,
+        isEnabled: false,
+        windows: [],
+      }
+    );
+  }
+
+  isDayEnabled(courtId: string, dayOfWeek: number): boolean {
+    return this.getDayRule(courtId, dayOfWeek).isEnabled;
+  }
+
+  getDayWindowValue(
+    courtId: string,
+    dayOfWeek: number,
+    field: "startTime" | "endTime",
+  ): string {
+    const fallback = field === "startTime" ? "08:00" : "09:00";
+    const window = this.getDayRule(courtId, dayOfWeek).windows[0];
+    return window?.[field] ?? fallback;
+  }
+
+  updateWindow(courtId: string, dayOfWeek: number, field: "startTime" | "endTime", value: string): void {
+    this.availabilityRulesByCourt[courtId] = this.getCourtRules(courtId).map((rule) => {
+      if (rule.dayOfWeek !== dayOfWeek || !rule.isEnabled) {
+        return rule;
+      }
+      const currentWindow = rule.windows[0] ?? { startTime: "08:00", endTime: "09:00" };
+      return {
+        ...rule,
+        windows: [{ ...currentWindow, [field]: value }],
+      };
+    });
+  }
+
+  saveAvailability(court: Court): void {
+    this.loadingByCourt[court.id] = true;
+    this.messageByCourt[court.id] = undefined;
+    this.updateCourtAvailabilityUseCase.execute(court.id, {
+      slotDurationMinutes: this.slotDurationMinutes,
+      minReservationDurationMinutes: this.minReservationDurationMinutes,
+      timezone: this.timezone,
+      weeklyRules: this.getCourtRules(court.id),
+    }).pipe(
+      finalize(() => {
+        this.loadingByCourt[court.id] = false;
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: () => {
+        this.messageByCourt[court.id] = "Disponibilidad actualizada";
+      },
+      error: (error: unknown) => {
+        this.messageByCourt[court.id] = error instanceof Error ? error.message : "Error al actualizar";
+      },
+    });
+  }
+
+  loadMetrics(court: Court, groupBy: "week" | "month"): void {
+    this.loadingByCourt[court.id] = true;
+    this.messageByCourt[court.id] = undefined;
+    const to = new Date();
+    const from = new Date();
+    from.setDate(groupBy === "week" ? to.getDate() - 7 : to.getDate() - 30);
+    const fromIso = from.toISOString().slice(0, 10);
+    const toIso = to.toISOString().slice(0, 10);
+
+    this.getCourtUsageMetricsUseCase.execute(court.id, {
+      from: fromIso,
+      to: toIso,
+      groupBy,
+    }).pipe(
+      finalize(() => {
+        this.loadingByCourt[court.id] = false;
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: (metrics) => {
+        this.metricsByCourt[court.id] = metrics;
+      },
+      error: (error: unknown) => {
+        this.messageByCourt[court.id] = error instanceof Error ? error.message : "Error al cargar metricas";
+      },
+    });
   }
 }

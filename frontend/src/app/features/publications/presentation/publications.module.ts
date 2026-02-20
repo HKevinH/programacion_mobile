@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule, Routes } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
@@ -10,6 +10,10 @@ import { GetSportIconsUseCase } from '../application/use-cases/get-sport-icons.u
 import { GetMyCourtsUseCase } from '../application/use-cases/get-my-courts.use-case';
 import { GetRecentCourtsUseCase } from '../application/use-cases/get-recent-courts.use-case';
 import { GetDiscoverCourtsUseCase } from '../application/use-cases/get-discover-courts.use-case';
+import { GetCourtAvailabilityUseCase } from '../application/use-cases/get-court-availability.use-case';
+import { CreateCourtReservationUseCase } from '../application/use-cases/create-court-reservation.use-case';
+import { UpdateCourtAvailabilityUseCase } from '../application/use-cases/update-court-availability.use-case';
+import { GetCourtUsageMetricsUseCase } from '../application/use-cases/get-court-usage-metrics.use-case';
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
@@ -40,6 +44,7 @@ const routes: Routes = [
   imports: [
     CommonModule,
     IonicModule,
+    FormsModule,
     ReactiveFormsModule,
     SharedModule,
     RouterModule.forChild(routes),
@@ -51,6 +56,10 @@ const routes: Routes = [
     GetSportIconsUseCase,
     GetRecentCourtsUseCase,
     GetDiscoverCourtsUseCase,
+    GetCourtAvailabilityUseCase,
+    CreateCourtReservationUseCase,
+    UpdateCourtAvailabilityUseCase,
+    GetCourtUsageMetricsUseCase,
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,

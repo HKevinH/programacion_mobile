@@ -1,5 +1,18 @@
-import { CourtResponseDto } from "../../application/dtos/court.dto";
-import { Court, createCourt } from "../../domain/entities/court.entity";
+import {
+  CourtAvailabilityConfigDto,
+  CourtAvailabilityResponseDto,
+  CourtReservationResponseDto,
+  CourtResponseDto,
+  CourtUsageMetricsDto,
+} from "../../application/dtos/court.dto";
+import {
+  Court,
+  CourtAvailability,
+  CourtAvailabilityConfig,
+  CourtReservation,
+  CourtUsageMetrics,
+  createCourt,
+} from "../../domain/entities/court.entity";
 
 export class CourtMapper {
   static toDomainCourt(dto: CourtResponseDto): Court {
@@ -23,5 +36,59 @@ export class CourtMapper {
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
     });
+  }
+
+  static toDomainAvailability(dto: CourtAvailabilityResponseDto): CourtAvailability {
+    return {
+      courtId: dto.courtId,
+      date: dto.date,
+      timezone: dto.timezone,
+      slotDurationMinutes: dto.slotDurationMinutes,
+      slots: dto.slots.map((slot) => ({
+        startAt: new Date(slot.startAt),
+        endAt: new Date(slot.endAt),
+        status: slot.status,
+      })),
+    };
+  }
+
+  static toDomainReservation(dto: CourtReservationResponseDto): CourtReservation {
+    return {
+      id: dto.id,
+      courtId: dto.courtId,
+      athleteId: dto.athleteId,
+      startAt: new Date(dto.startAt),
+      endAt: new Date(dto.endAt),
+      status: dto.status,
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
+      cancelledAt: dto.cancelledAt ? new Date(dto.cancelledAt) : null,
+    };
+  }
+
+  static toDomainAvailabilityConfig(dto: CourtAvailabilityConfigDto): CourtAvailabilityConfig {
+    return {
+      courtId: dto.courtId,
+      slotDurationMinutes: dto.slotDurationMinutes,
+      minReservationDurationMinutes: dto.minReservationDurationMinutes,
+      timezone: dto.timezone,
+      weeklyRules: dto.weeklyRules,
+      updatedAt: new Date(dto.updatedAt),
+    };
+  }
+
+  static toDomainUsageMetrics(dto: CourtUsageMetricsDto): CourtUsageMetrics {
+    return {
+      courtId: dto.courtId,
+      from: dto.from,
+      to: dto.to,
+      groupBy: dto.groupBy,
+      reservationsCount: dto.reservationsCount,
+      totalHoursBooked: dto.totalHoursBooked,
+      busiestDay: dto.busiestDay,
+      mostRequestedSlot: dto.mostRequestedSlot,
+      occupancyRate: dto.occupancyRate,
+      periods: dto.periods,
+    };
   }
 }

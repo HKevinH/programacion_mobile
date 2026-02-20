@@ -3,10 +3,20 @@ import { map, Observable } from "rxjs";
 import { ApiService } from "../../../../core/services/api.service";
 import { ApiResponse } from "../../application/dtos/sport.dto";
 import {
+  CourtAvailabilityConfigDto,
+  CourtAvailabilityResponseDto,
+  CourtReservationResponseDto,
   CourtResponseDto,
+  CourtUsageMetricsDto,
   DiscoverCourtsResponseDto,
 } from "../../application/dtos/court.dto";
-import { Court } from "../../domain/entities/court.entity";
+import {
+  Court,
+  CourtAvailability,
+  CourtAvailabilityConfig,
+  CourtReservation,
+  CourtUsageMetrics,
+} from "../../domain/entities/court.entity";
 import {
   CourtRepository,
   CreateCourtParams,
@@ -70,5 +80,67 @@ export class HttpCourtRepository extends CourtRepository {
           profileHints: res.data.profileHints,
         })),
       );
+  }
+
+  getAvailability(courtId: string, date: string): Observable<CourtAvailability> {
+    return this.api
+      .get<ApiResponse<CourtAvailabilityResponseDto>>(
+        `/courts/${courtId}/availability?date=${date}`,
+      )
+      .pipe(map((res) => CourtMapper.toDomainAvailability(res.data)));
+  }
+
+  reserveCourt(
+    courtId: string,
+    input: { startAt: string; endAt: string },
+  ): Observable<CourtReservation> {
+    return this.api
+      .post<ApiResponse<CourtReservationResponseDto>>(
+        `/courts/${courtId}/reservations`,
+        input,
+      )
+      .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
+  cancelReservation(reservationId: string): Observable<CourtReservation> {
+    return this.api
+      .post<ApiResponse<CourtReservationResponseDto>>(
+        `/reservations/${reservationId}/cancel`,
+        {},
+      )
+      .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
+  updateAvailabilityConfig(
+    courtId: string,
+    input: {
+      slotDurationMinutes: number;
+      minReservationDurationMinutes: number;
+      timezone: string;
+      weeklyRules: {
+        dayOfWeek: number;
+        isEnabled: boolean;
+        windows: { startTime: string; endTime: string }[];
+      }[];
+    },
+  ): Observable<CourtAvailabilityConfig> {
+    return this.api
+      .put<ApiResponse<CourtAvailabilityConfigDto>>(`/courts/${courtId}/availability`, input)
+      .pipe(map((res) => CourtMapper.toDomainAvailabilityConfig(res.data)));
+  }
+
+  getUsageMetrics(
+    courtId: string,
+    input: { from: string; to: string; groupBy?: "week" | "month" },
+  ): Observable<CourtUsageMetrics> {
+    const query = new URLSearchParams({
+      from: input.from,
+      to: input.to,
+      ...(input.groupBy ? { groupBy: input.groupBy } : {}),
+    });
+
+    return this.api
+      .get<ApiResponse<CourtUsageMetricsDto>>(`/courts/${courtId}/metrics?${query.toString()}`)
+      .pipe(map((res) => CourtMapper.toDomainUsageMetrics(res.data)));
   }
 }

@@ -2,9 +2,13 @@ import { Router } from "express";
 import { container } from "tsyringe";
 import { CourtController } from "interfaces/http/CourtController";
 import {
+  courtMetricsQuerySchema,
   courtIdParamSchema,
+  createCourtReservationSchema,
   createCourtSchema,
   discoverCourtsQuerySchema,
+  getCourtAvailabilityQuerySchema,
+  updateCourtAvailabilitySchema,
   updateCourtSchema,
 } from "application/schemas/court.schema";
 import { firebaseAuthMiddleware } from "../middleware/authMiddleware";
@@ -153,6 +157,44 @@ export function createCourtRoutes(): Router {
     validateParams(courtIdParamSchema),
     validateBody(updateCourtSchema),
     (req, res, next) => courtController.update(req, res, next),
+  );
+
+  router.put(
+    "/courts/:id/availability",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    validateBody(updateCourtAvailabilitySchema),
+    (req, res, next) => courtController.updateAvailability(req as never, res, next),
+  );
+
+  router.get(
+    "/courts/:id/availability",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    validateQuery(getCourtAvailabilityQuerySchema),
+    (req, res, next) => courtController.getAvailability(req as never, res, next),
+  );
+
+  router.post(
+    "/courts/:id/reservations",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    validateBody(createCourtReservationSchema),
+    (req, res, next) => courtController.createReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/cancel",
+    firebaseAuthMiddleware(),
+    (req, res, next) => courtController.cancelReservation(req as never, res, next),
+  );
+
+  router.get(
+    "/courts/:id/metrics",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    validateQuery(courtMetricsQuerySchema),
+    (req, res, next) => courtController.getMetrics(req as never, res, next),
   );
 
   return router;

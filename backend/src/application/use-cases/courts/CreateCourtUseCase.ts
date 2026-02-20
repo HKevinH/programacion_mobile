@@ -13,9 +13,11 @@ import {
 } from "domain/errors/DomainErrors";
 import { CourtRepository } from "domain/repositories/CourtRepository";
 import { CourtImageStorageService } from "domain/repositories/CourtImageStorageService";
+import { CourtAvailabilityRepository } from "domain/repositories/CourtAvailabilityRepository";
 import { SportsRepository } from "domain/repositories/SportsRepository";
 import { UserRepository } from "domain/repositories/UserRepository";
 import { Logger } from "shared/logger/Logger";
+import { CourtAvailability } from "domain/entities/CourtAvailability";
 
 @injectable()
 export class CreateCourtUseCase {
@@ -34,6 +36,8 @@ export class CreateCourtUseCase {
     private readonly sportsRepository: SportsRepository,
     @inject("CourtImageStorageService")
     private readonly courtImageStorageService: CourtImageStorageService,
+    @inject("CourtAvailabilityRepository")
+    private readonly courtAvailabilityRepository: CourtAvailabilityRepository,
     @inject("UserRepository")
     private readonly userRepository: UserRepository,
     @inject("Logger")
@@ -73,6 +77,9 @@ export class CreateCourtUseCase {
     });
 
     await this.courtRepository.save(court);
+    await this.courtAvailabilityRepository.save(
+      CourtAvailability.createDisabledDefault(court.id),
+    );
     return court.toPrimitives();
   }
 

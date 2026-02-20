@@ -62,3 +62,76 @@ export interface DiscoverCourtsResponseDTO {
   personalizationApplied: boolean;
   profileHints: DiscoverProfileHintsDTO;
 }
+
+export interface CourtAvailabilityWindowDTO {
+  startTime: string;
+  endTime: string;
+}
+
+export interface CourtAvailabilityDayRuleDTO {
+  dayOfWeek: number;
+  windows: CourtAvailabilityWindowDTO[];
+  isEnabled: boolean;
+}
+
+export interface CourtAvailabilityConfigDTO {
+  courtId: string;
+  slotDurationMinutes: number;
+  minReservationDurationMinutes: number;
+  timezone: string;
+  weeklyRules: CourtAvailabilityDayRuleDTO[];
+  updatedAt: Date;
+}
+
+export type CourtAvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
+
+export interface CourtAvailabilitySlotDTO {
+  startAt: string;
+  endAt: string;
+  status: CourtAvailabilitySlotStatus;
+}
+
+export interface CourtAvailabilityByDateDTO {
+  courtId: string;
+  date: string;
+  timezone: string;
+  slotDurationMinutes: number;
+  slots: CourtAvailabilitySlotDTO[];
+}
+
+export interface CreateCourtReservationDTO {
+  courtId: string;
+  startAt: string;
+  endAt: string;
+}
+
+export interface CourtReservationResponseDTO {
+  id: string;
+  courtId: string;
+  athleteId: string;
+  startAt: string;
+  endAt: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  cancelledAt: string | null;
+}
+
+export interface CourtMetricsPeriodDTO {
+  key: string;
+  reservationsCount: number;
+  hoursBooked: number;
+}
+
+export interface CourtUsageMetricsDTO {
+  courtId: string;
+  from: string;
+  to: string;
+  groupBy: "week" | "month";
+  reservationsCount: number;
+  totalHoursBooked: number;
+  busiestDay: string | null;
+  mostRequestedSlot: string | null;
+  occupancyRate: number;
+  periods: CourtMetricsPeriodDTO[];
+}

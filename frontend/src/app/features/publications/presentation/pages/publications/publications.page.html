@@ -37,6 +37,33 @@
                 <small>{{ resolveSportName(court, sports) }}</small>
                 <small>{{ resolveLocationLabel(court) }}</small>
                 <span class="discover-card__price">{{ court.rentalPrice }}</span>
+
+                <section class="discover-card__reservation" *ngIf="isAthlete">
+                  <label>Fecha</label>
+                  <ion-input
+                    type="date"
+                    [value]="selectedDateByCourt[court.id] || today()"
+                    (ionChange)="onDateChange(court.id, $any($event.detail.value))"
+                  ></ion-input>
+
+                  <div class="discover-card__slots" *ngIf="!loadingAvailabilityByCourt[court.id]">
+                    <button
+                      type="button"
+                      *ngFor="let slot of getSlots(court.id)"
+                      [class]="slotClass(slot)"
+                      [disabled]="slot.status !== 'AVAILABLE' || reservingByCourt[court.id]"
+                      (click)="reserveSlot(court, slot)"
+                    >
+                      {{ formatSlot(slot) }}
+                    </button>
+                  </div>
+                  <div class="discover-card__slots-loading" *ngIf="loadingAvailabilityByCourt[court.id]">
+                    <ion-spinner name="crescent"></ion-spinner>
+                  </div>
+                  <small class="discover-card__reservation-message" *ngIf="reservationMessageByCourt[court.id]">
+                    {{ reservationMessageByCourt[court.id] }}
+                  </small>
+                </section>
               </div>
             </article>
           </div>

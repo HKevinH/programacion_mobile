@@ -41,6 +41,48 @@
   gap: 6px;
 }
 
+.my-courts__config,
+.my-courts__metrics {
+  margin-top: 10px;
+  border-top: 1px solid var(--app-border);
+  padding-top: 10px;
+}
+
+.my-courts__config h4,
+.my-courts__metrics h4 {
+  margin: 0 0 8px;
+}
+
+.my-courts__config-meta {
+  display: grid;
+  gap: 6px;
+}
+
+.my-courts__days {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.my-courts__day {
+  display: grid;
+  grid-template-columns: auto 1fr 96px 96px;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-courts__metrics-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.my-courts__status {
+  display: block;
+  margin-top: 8px;
+  color: var(--app-text-secondary);
+}
+
 .my-courts__images img {
   width: 100%;
   aspect-ratio: 1 / 1;

@@ -32,3 +32,70 @@ export interface DiscoverCourtsResponseDto {
   readonly personalizationApplied: boolean;
   readonly profileHints: DiscoverProfileHintsDto;
 }
+
+export type AvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
+
+export interface CourtAvailabilitySlotDto {
+  readonly startAt: string;
+  readonly endAt: string;
+  readonly status: AvailabilitySlotStatus;
+}
+
+export interface CourtAvailabilityResponseDto {
+  readonly courtId: string;
+  readonly date: string;
+  readonly timezone: string;
+  readonly slotDurationMinutes: number;
+  readonly slots: CourtAvailabilitySlotDto[];
+}
+
+export interface CourtAvailabilityWindowDto {
+  readonly startTime: string;
+  readonly endTime: string;
+}
+
+export interface CourtAvailabilityDayRuleDto {
+  readonly dayOfWeek: number;
+  readonly isEnabled: boolean;
+  readonly windows: CourtAvailabilityWindowDto[];
+}
+
+export interface CourtAvailabilityConfigDto {
+  readonly courtId: string;
+  readonly slotDurationMinutes: number;
+  readonly minReservationDurationMinutes: number;
+  readonly timezone: string;
+  readonly weeklyRules: CourtAvailabilityDayRuleDto[];
+  readonly updatedAt: string;
+}
+
+export interface CourtReservationResponseDto {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly startAt: string;
+  readonly endAt: string;
+  readonly status: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly cancelledAt: string | null;
+}
+
+export interface CourtMetricPeriodDto {
+  readonly key: string;
+  readonly reservationsCount: number;
+  readonly hoursBooked: number;
+}
+
+export interface CourtUsageMetricsDto {
+  readonly courtId: string;
+  readonly from: string;
+  readonly to: string;
+  readonly groupBy: "week" | "month";
+  readonly reservationsCount: number;
+  readonly totalHoursBooked: number;
+  readonly busiestDay: string | null;
+  readonly mostRequestedSlot: string | null;
+  readonly occupancyRate: number;
+  readonly periods: CourtMetricPeriodDto[];
+}

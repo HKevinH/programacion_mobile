@@ -1,5 +1,12 @@
 import { Observable } from "rxjs";
-import { Court, CourtLocation } from "../entities/court.entity";
+import {
+  Court,
+  CourtAvailability,
+  CourtAvailabilityConfig,
+  CourtLocation,
+  CourtReservation,
+  CourtUsageMetrics,
+} from "../entities/court.entity";
 
 export interface CreateCourtParams {
   readonly name: string;
@@ -30,4 +37,27 @@ export abstract class CourtRepository {
     radiusKm?: number;
     sort?: "relevance" | "date";
   }): Observable<DiscoverCourtsResult>;
+  abstract getAvailability(courtId: string, date: string): Observable<CourtAvailability>;
+  abstract reserveCourt(
+    courtId: string,
+    input: { startAt: string; endAt: string },
+  ): Observable<CourtReservation>;
+  abstract cancelReservation(reservationId: string): Observable<CourtReservation>;
+  abstract updateAvailabilityConfig(
+    courtId: string,
+    input: {
+      slotDurationMinutes: number;
+      minReservationDurationMinutes: number;
+      timezone: string;
+      weeklyRules: {
+        dayOfWeek: number;
+        isEnabled: boolean;
+        windows: { startTime: string; endTime: string }[];
+      }[];
+    },
+  ): Observable<CourtAvailabilityConfig>;
+  abstract getUsageMetrics(
+    courtId: string,
+    input: { from: string; to: string; groupBy?: "week" | "month" },
+  ): Observable<CourtUsageMetrics>;
 }

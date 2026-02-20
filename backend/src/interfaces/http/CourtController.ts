@@ -1,13 +1,22 @@
 import {
+  CreateCourtReservationInput,
   CreateCourtInput,
+  CourtMetricsQuery,
   DiscoverCourtsQuery,
+  GetCourtAvailabilityQuery,
+  UpdateCourtAvailabilityInput,
   UpdateCourtInput,
 } from "application/schemas/court.schema";
+import { CancelCourtReservationUseCase } from "application/use-cases/courts/CancelCourtReservationUseCase";
+import { CreateCourtReservationUseCase } from "application/use-cases/courts/CreateCourtReservationUseCase";
+import { GetCourtAvailabilityUseCase } from "application/use-cases/courts/GetCourtAvailabilityUseCase";
 import { CreateCourtUseCase } from "application/use-cases/courts/CreateCourtUseCase";
 import { GetDiscoverCourtsUseCase } from "application/use-cases/courts/GetDiscoverCourtsUseCase";
 import { GetCourtByIdUseCase } from "application/use-cases/courts/GetCourtByIdUseCase";
 import { GetMyCourtsUseCase } from "application/use-cases/courts/GetMyCourtsUseCase";
 import { GetRecentCourtsUseCase } from "application/use-cases/courts/GetRecentCourtsUseCase";
+import { GetCourtUsageMetricsUseCase } from "application/use-cases/courts/GetCourtUsageMetricsUseCase";
+import { UpdateCourtAvailabilityUseCase } from "application/use-cases/courts/UpdateCourtAvailabilityUseCase";
 import { UpdateCourtUseCase } from "application/use-cases/courts/UpdateCourtUseCase";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
@@ -29,6 +38,16 @@ export class CourtController {
     private readonly getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase,
     @inject(UpdateCourtUseCase)
     private readonly updateCourtUseCase: UpdateCourtUseCase,
+    @inject(UpdateCourtAvailabilityUseCase)
+    private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
+    @inject(GetCourtAvailabilityUseCase)
+    private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
+    @inject(CreateCourtReservationUseCase)
+    private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
+    @inject(CancelCourtReservationUseCase)
+    private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
+    @inject(GetCourtUsageMetricsUseCase)
+    private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
   ) {}
 
   async create(
@@ -152,6 +171,123 @@ export class CourtController {
         images,
       );
       res.status(200).json({ success: true, data: court });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateAvailability(
+    req: AuthenticatedRequest & Request<{ id: string }, unknown, UpdateCourtAvailabilityInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.updateCourtAvailabilityUseCase.execute(
+        requesterUserId,
+        String(req.params.id),
+        req.body,
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAvailability(
+    req: AuthenticatedRequest &
+      Request<{ id: string }, unknown, unknown, GetCourtAvailabilityQuery>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.getCourtAvailabilityUseCase.execute(
+        requesterUserId,
+        String(req.params.id),
+        String(req.query.date),
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async createReservation(
+    req: AuthenticatedRequest &
+      Request<{ id: string }, unknown, CreateCourtReservationInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.createCourtReservationUseCase.execute(requesterUserId, {
+        courtId: String(req.params.id),
+        startAt: req.body.startAt,
+        endAt: req.body.endAt,
+      });
+      res.status(201).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async cancelReservation(
+    req: AuthenticatedRequest & Request<{ reservationId: string }>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.cancelCourtReservationUseCase.execute(
+        requesterUserId,
+        String(req.params.reservationId),
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getMetrics(
+    req: AuthenticatedRequest & Request<{ id: string }, unknown, unknown, CourtMetricsQuery>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.getCourtUsageMetricsUseCase.execute(requesterUserId, {
+        courtId: String(req.params.id),
+        from: String(req.query.from),
+        to: String(req.query.to),
+        groupBy: req.query.groupBy,
+      });
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);
     }
