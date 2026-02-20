@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { Observable, Subject, finalize, switchMap, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
@@ -20,6 +20,9 @@ import { CourtDiscoverState } from "../../state/court-discover.state";
   standalone: false,
 })
 export class PublicationsPage implements OnInit, OnDestroy {
+  @ViewChild("discoverCarousel")
+  private discoverCarousel?: ElementRef<HTMLElement>;
+
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
   readonly courts$: Observable<Court[]> = this.courtDiscoverState.courts$;
   readonly isLoading$ = this.courtDiscoverState.isLoading$;
@@ -45,7 +48,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly courtDiscoverState: CourtDiscoverState,
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const user = this.authState.snapshot.user;
@@ -146,11 +149,52 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   onCourtSelect(court: Court): void {
-    this.selectedCourtId = court.id;
-    if (!this.selectedDateByCourt[court.id]) {
-      this.selectedDateByCourt[court.id] = this.today();
+    console.log("Selected court:", court);
+    if (this.selectedCourtId === court.id) {
+      return;
     }
-    this.onDateChange(court.id, this.selectedDateByCourt[court.id]);
+    this.selectedCourtId = court.id;
+    this.ensureAvailabilityLoaded(court.id);
+  }
+
+  onCarouselScroll(event: Event, courts: Court[]): void {
+    if (!courts.length) return;
+
+    const carousel = event.target as HTMLElement;
+    const index = Math.round(
+      carousel.scrollLeft / carousel.offsetWidth
+    );
+
+    const boundedIndex = Math.min(
+      Math.max(index, 0),
+      courts.length - 1
+    );
+
+    const activeCourt = courts[boundedIndex];
+
+    if (activeCourt && this.selectedCourtId !== activeCourt.id) {
+      this.selectedCourtId = activeCourt.id;
+      this.ensureAvailabilityLoaded(activeCourt.id);
+    }
+  }
+
+  onDotSelect(index: number, courts: Court[]): void {
+    const activeCourt = courts[index];
+    if (!activeCourt) {
+      return;
+    }
+    const carousel = this.discoverCarousel?.nativeElement;
+    if (carousel) {
+      // const nextLeft = carousel.clientWidth * index;
+      // carousel.scrollTo({ left: nextLeft, behavior: "smooth" });
+      const width = carousel.offsetWidth;
+      carousel.scrollTo({
+        left: width * index,
+        behavior: "smooth",
+      });
+    }
+    this.selectedCourtId = activeCourt.id;
+    this.ensureAvailabilityLoaded(activeCourt.id);
   }
 
   isCourtSelected(courtId: string): boolean {
@@ -236,17 +280,21 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   availabilityChipLabel(courtId: string): string {
+    if (!this.isCourtSelected(courtId)) {
+      return "";
+    }
+
     const indicator = this.courtAvailabilityIndicator(courtId);
-    if (indicator === "available") {
-      return "Disponible";
-    }
-    if (indicator === "limited") {
-      return "Pocos horarios";
-    }
-    if (indicator === "unavailable") {
-      return "Sin disponibilidad";
-    }
+
+    if (indicator === "available") return "Disponible";
+    if (indicator === "limited") return "Pocos horarios";
+    if (indicator === "unavailable") return "Sin disponibilidad";
+
     return "Ver horarios";
+  }
+
+  shouldShowAvailabilityChip(courtId: string): boolean {
+    return this.isCourtSelected(courtId);
   }
 
   reserveSlot(court: Court, slot: CourtAvailabilitySlot): void {
@@ -308,10 +356,22 @@ export class PublicationsPage implements OnInit, OnDestroy {
         this.selectedCourtId = courts[0].id;
       }
 
-      if (this.isAthlete && this.selectedCourtId) {
-        const selectedDate = this.selectedDateByCourt[this.selectedCourtId] ?? this.today();
-        this.onDateChange(this.selectedCourtId, selectedDate);
+      if (this.selectedCourtId) {
+        this.ensureAvailabilityLoaded(this.selectedCourtId);
       }
     });
+  }
+
+  private ensureAvailabilityLoaded(courtId: string): void {
+    if (!this.isAthlete) {
+      return;
+    }
+    const selectedDate = this.selectedDateByCourt[courtId] ?? this.today();
+    this.selectedDateByCourt[courtId] = selectedDate;
+    const hasAvailability = Boolean(this.availabilityByCourt[courtId]);
+    if (hasAvailability) {
+      return;
+    }
+    this.onDateChange(courtId, selectedDate);
   }
 }
