@@ -33,6 +33,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
   reservationMessageByCourt: Record<string, string | undefined> = {};
   loadingAvailabilityByCourt: Record<string, boolean> = {};
   reservingByCourt: Record<string, boolean> = {};
+  selectedCourtId: string | null = null;
+  selectedSlotStartByCourt: Record<string, string | undefined> = {};
 
   private readonly destroy$ = new Subject<void>();
 
@@ -117,6 +119,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return;
     }
     this.selectedDateByCourt[courtId] = value;
+    this.selectedSlotStartByCourt[courtId] = undefined;
     this.loadingAvailabilityByCourt[courtId] = true;
     this.reservationMessageByCourt[courtId] = undefined;
     this.getCourtAvailabilityUseCase.execute(courtId, value)
@@ -129,6 +132,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       .subscribe({
         next: (availability) => {
           this.availabilityByCourt[courtId] = availability;
+          this.selectedSlotStartByCourt[courtId] = undefined;
         },
         error: (error: unknown) => {
           const message = error instanceof Error ? error.message : "No se pudo cargar disponibilidad";
@@ -139,6 +143,25 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
   getSlots(courtId: string): CourtAvailabilitySlot[] {
     return this.availabilityByCourt[courtId]?.slots ?? [];
+  }
+
+  onCourtSelect(court: Court): void {
+    this.selectedCourtId = court.id;
+    if (!this.selectedDateByCourt[court.id]) {
+      this.selectedDateByCourt[court.id] = this.today();
+    }
+    this.onDateChange(court.id, this.selectedDateByCourt[court.id]);
+  }
+
+  isCourtSelected(courtId: string): boolean {
+    return this.selectedCourtId === courtId;
+  }
+
+  selectedCourt(courts: Court[]): Court | null {
+    if (!this.selectedCourtId) {
+      return null;
+    }
+    return courts.find((court) => court.id === this.selectedCourtId) ?? null;
   }
 
   slotClass(slot: CourtAvailabilitySlot): string {
@@ -153,6 +176,77 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
   formatSlot(slot: CourtAvailabilitySlot): string {
     return `${slot.startAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${slot.endAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  }
+
+  onSlotSelect(courtId: string, slot: CourtAvailabilitySlot): void {
+    if (slot.status !== "AVAILABLE") {
+      return;
+    }
+    this.selectedSlotStartByCourt[courtId] = slot.startAt.toISOString();
+    this.reservationMessageByCourt[courtId] = undefined;
+  }
+
+  isSlotSelected(courtId: string, slot: CourtAvailabilitySlot): boolean {
+    return this.selectedSlotStartByCourt[courtId] === slot.startAt.toISOString();
+  }
+
+  reserveSelectedSlot(court: Court): void {
+    const selectedStartAt = this.selectedSlotStartByCourt[court.id];
+    if (!selectedStartAt) {
+      this.reservationMessageByCourt[court.id] = "Selecciona un horario disponible";
+      return;
+    }
+    const selectedSlot = this.getSlots(court.id).find(
+      (slot) => slot.startAt.toISOString() === selectedStartAt,
+    );
+    if (!selectedSlot || selectedSlot.status !== "AVAILABLE") {
+      this.reservationMessageByCourt[court.id] = "El horario ya no esta disponible";
+      return;
+    }
+    this.reserveSlot(court, selectedSlot);
+  }
+
+  courtAvailabilityIndicator(courtId: string): "available" | "limited" | "unavailable" | "unknown" {
+    const slots = this.getSlots(courtId);
+    if (slots.length === 0) {
+      return "unknown";
+    }
+    const available = slots.filter((slot) => slot.status === "AVAILABLE").length;
+    if (available === 0) {
+      return "unavailable";
+    }
+    if (available <= 3) {
+      return "limited";
+    }
+    return "available";
+  }
+
+  availabilityIndicatorLabel(courtId: string): string {
+    const indicator = this.courtAvailabilityIndicator(courtId);
+    if (indicator === "available") {
+      return "Alta disponibilidad";
+    }
+    if (indicator === "limited") {
+      return "Pocos horarios";
+    }
+    if (indicator === "unavailable") {
+      return "Sin horarios disponibles";
+    }
+    return "Ver disponibilidad";
+  }
+
+  availabilityChipLabel(courtId: string): string {
+    const indicator = this.courtAvailabilityIndicator(courtId);
+    if (indicator === "available") {
+      return "Disponible";
+    }
+    if (indicator === "limited") {
+      return "Pocos horarios";
+    }
+    if (indicator === "unavailable") {
+      return "Sin disponibilidad";
+    }
+    return "Ver horarios";
   }
 
   reserveSlot(court: Court, slot: CourtAvailabilitySlot): void {
@@ -175,6 +269,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       .subscribe({
         next: (availability) => {
           this.availabilityByCourt[court.id] = availability;
+          this.selectedSlotStartByCourt[court.id] = undefined;
           this.reservationMessageByCourt[court.id] = "Reserva confirmada";
         },
         error: (error: unknown) => {
@@ -185,7 +280,9 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   today(): string {
-    return new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const offsetMs = now.getTimezoneOffset() * 60 * 1000;
+    return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
@@ -198,14 +295,22 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
   private triggerDiscoverLoad(): void {
     this.loadDiscoverCourts().pipe(takeUntil(this.destroy$)).subscribe((courts) => {
-      if (!this.isAthlete) {
+      if (courts.length === 0) {
+        this.selectedCourtId = null;
         return;
       }
-      const defaultDate = this.today();
-      for (const court of courts) {
-        if (!this.selectedDateByCourt[court.id]) {
-          this.onDateChange(court.id, defaultDate);
-        }
+
+      const currentSelectionExists = this.selectedCourtId
+        ? courts.some((court) => court.id === this.selectedCourtId)
+        : false;
+
+      if (!currentSelectionExists) {
+        this.selectedCourtId = courts[0].id;
+      }
+
+      if (this.isAthlete && this.selectedCourtId) {
+        const selectedDate = this.selectedDateByCourt[this.selectedCourtId] ?? this.today();
+        this.onDateChange(this.selectedCourtId, selectedDate);
       }
     });
   }

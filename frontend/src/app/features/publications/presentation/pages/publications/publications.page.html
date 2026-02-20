@@ -27,46 +27,87 @@
       <ng-container *ngIf="(courts$ | async) as courts">
         <ng-container *ngIf="(sports$ | async) as sports">
           <div class="discover__carousel" *ngIf="courts.length > 0">
-            <article class="discover-card" *ngFor="let court of courts; trackBy: trackByCourtId">
+            <article
+              class="discover-card discover-card--enter"
+              [class.discover-card--selected]="isCourtSelected(court.id)"
+              *ngFor="let court of courts; let index = index; trackBy: trackByCourtId"
+              [style.animation-delay.ms]="40 + (index * 55)"
+              (click)="onCourtSelect(court)"
+            >
               <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
                 <img *ngIf="getPrimaryImage(court) as image" [src]="image" alt="Imagen de cancha" />
                 <ion-icon *ngIf="!getPrimaryImage(court)" name="image-outline"></ion-icon>
-              </div>
-              <div class="discover-card__content">
-                <strong>{{ court.name }}</strong>
-                <small>{{ resolveSportName(court, sports) }}</small>
-                <small>{{ resolveLocationLabel(court) }}</small>
-                <span class="discover-card__price">{{ court.rentalPrice }}</span>
-
-                <section class="discover-card__reservation" *ngIf="isAthlete">
-                  <label>Fecha</label>
-                  <ion-input
-                    type="date"
-                    [value]="selectedDateByCourt[court.id] || today()"
-                    (ionChange)="onDateChange(court.id, $any($event.detail.value))"
-                  ></ion-input>
-
-                  <div class="discover-card__slots" *ngIf="!loadingAvailabilityByCourt[court.id]">
-                    <button
-                      type="button"
-                      *ngFor="let slot of getSlots(court.id)"
-                      [class]="slotClass(slot)"
-                      [disabled]="slot.status !== 'AVAILABLE' || reservingByCourt[court.id]"
-                      (click)="reserveSlot(court, slot)"
+                <div class="discover-card__overlay">
+                  <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
+                  <h3>{{ court.name }}</h3>
+                  <p>{{ resolveLocationLabel(court) }}</p>
+                  <div class="discover-card__footer">
+                    <span class="discover-card__price">{{ court.rentalPrice }}</span>
+                    <span
+                      class="discover-card__availability"
+                      [class.discover-card__availability--available]="courtAvailabilityIndicator(court.id) === 'available'"
+                      [class.discover-card__availability--limited]="courtAvailabilityIndicator(court.id) === 'limited'"
+                      [class.discover-card__availability--unavailable]="courtAvailabilityIndicator(court.id) === 'unavailable'"
                     >
-                      {{ formatSlot(slot) }}
-                    </button>
+                      {{ availabilityChipLabel(court.id) }}
+                    </span>
                   </div>
-                  <div class="discover-card__slots-loading" *ngIf="loadingAvailabilityByCourt[court.id]">
-                    <ion-spinner name="crescent"></ion-spinner>
-                  </div>
-                  <small class="discover-card__reservation-message" *ngIf="reservationMessageByCourt[court.id]">
-                    {{ reservationMessageByCourt[court.id] }}
-                  </small>
-                </section>
+                </div>
               </div>
             </article>
           </div>
+
+          <section class="discover-detail app-card" *ngIf="selectedCourt(courts) as court">
+            <header class="discover-detail__header">
+              <h3>{{ court.name }}</h3>
+              <p>{{ resolveSportName(court, sports) }} · {{ resolveLocationLabel(court) }}</p>
+            </header>
+
+            <div class="discover-detail__controls">
+              <label>Fecha</label>
+              <ion-input
+                type="date"
+                [value]="selectedDateByCourt[court.id] || today()"
+                (ionChange)="onDateChange(court.id, $any($event.detail.value))"
+              ></ion-input>
+            </div>
+
+            <div class="discover-detail__legend">
+              <span><i class="legend legend--available"></i> Disponible</span>
+              <span><i class="legend legend--occupied"></i> Ocupado</span>
+              <span><i class="legend legend--disabled"></i> No habilitado</span>
+            </div>
+
+            <div class="discover-card__slots-loading" *ngIf="loadingAvailabilityByCourt[court.id]">
+              <ion-spinner name="crescent"></ion-spinner>
+            </div>
+            <div class="discover-card__slots" *ngIf="!loadingAvailabilityByCourt[court.id]">
+              <button
+                type="button"
+                *ngFor="let slot of getSlots(court.id)"
+                [class]="slotClass(slot) + (isSlotSelected(court.id, slot) ? ' slot--selected' : '')"
+                [disabled]="slot.status !== 'AVAILABLE' || reservingByCourt[court.id]"
+                (click)="onSlotSelect(court.id, slot)"
+              >
+                {{ formatSlot(slot) }}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="discover-detail__reserve-btn"
+              *ngIf="isAthlete"
+              [disabled]="!selectedSlotStartByCourt[court.id] || reservingByCourt[court.id]"
+              (click)="reserveSelectedSlot(court)"
+            >
+              {{ reservingByCourt[court.id] ? 'Reservando...' : 'Reservar horario seleccionado' }}
+            </button>
+
+            <small class="discover-card__reservation-message" *ngIf="reservationMessageByCourt[court.id]">
+              {{ reservationMessageByCourt[court.id] }}
+            </small>
+          </section>
+
           <p class="discover__empty" *ngIf="courts.length === 0">
             Aun no hay canchas publicadas.
           </p>
