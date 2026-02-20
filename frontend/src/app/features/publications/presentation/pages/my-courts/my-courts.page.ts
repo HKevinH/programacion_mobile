@@ -33,6 +33,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   ] as const;
   availabilityRulesByCourt: Record<string, CourtAvailabilityDayRule[]> = {};
   metricsByCourt: Record<string, CourtUsageMetrics | undefined> = {};
+  metricsRangeByCourt: Record<string, "week" | "month"> = {};
   loadingByCourt: Record<string, boolean> = {};
   messageByCourt: Record<string, string | undefined> = {};
   slotDurationMinutes = 60;
@@ -162,6 +163,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   }
 
   loadMetrics(court: Court, groupBy: "week" | "month"): void {
+    this.metricsRangeByCourt[court.id] = groupBy;
     this.loadingByCourt[court.id] = true;
     this.messageByCourt[court.id] = undefined;
     const to = new Date();
@@ -187,5 +189,24 @@ export class MyCourtsPage implements OnInit, OnDestroy {
         this.messageByCourt[court.id] = error instanceof Error ? error.message : "Error al cargar metricas";
       },
     });
+  }
+
+  isCourtActive(court: Court): boolean {
+    return court.isActive;
+  }
+
+  metricRange(courtId: string): "week" | "month" {
+    return this.metricsRangeByCourt[courtId] ?? "week";
+  }
+
+  selectMetricRange(court: Court, groupBy: "week" | "month"): void {
+    if (this.metricRange(court.id) === groupBy && this.metricsByCourt[court.id]) {
+      return;
+    }
+    this.loadMetrics(court, groupBy);
+  }
+
+  estimatedRevenue(court: Court, metrics: CourtUsageMetrics): number {
+    return court.rentalPrice * metrics.totalHoursBooked;
   }
 }

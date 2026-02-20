@@ -1,10 +1,11 @@
 <app-main-header></app-main-header>
 
-<ion-content [fullscreen]="true" class="app-page-content">
+<ion-content [fullscreen]="true" class="app-page-content my-courts-page">
   <div class="app-page-container">
-    <section class="app-card">
+    <section class="app-card my-courts-shell">
       <header class="my-courts__header">
         <h2>Mis Canchas</h2>
+        <p>Gestiona disponibilidad y trazabilidad en un panel deportivo moderno.</p>
       </header>
 
       <ion-note class="my-courts__message my-courts__message--error" *ngIf="error$ | async as error">
@@ -13,40 +14,70 @@
 
       <div class="my-courts__list" *ngIf="(courts$ | async) as courts">
         <ng-container *ngIf="(sports$ | async) as sports">
-          <article class="my-courts__item" *ngFor="let court of courts; trackBy: trackByCourtId">
-            <div class="my-courts__main">
-              <strong>{{ court.name }}</strong>
-              <small>{{ court.description }}</small>
-              <small>{{ resolveSportNames(court.sportIds, sports) }}</small>
-              <small>Base: {{ court.rentalPrice }}</small>
-            </div>
+          <article class="my-courts__item" *ngFor="let court of courts; trackBy: trackByCourtId" [class.is-loading]="loadingByCourt[court.id]">
+            <section class="court-hero">
+              <div class="court-hero__top">
+                <ion-badge class="court-hero__status" [class.court-hero__status--inactive]="!isCourtActive(court)">
+                  {{ isCourtActive(court) ? 'Activa' : 'Inactiva' }}
+                </ion-badge>
+              </div>
+              <h3>{{ court.name }}</h3>
+              <p class="court-hero__sports">{{ resolveSportNames(court.sportIds, sports) }}</p>
+              <p class="court-hero__price">Precio base: {{ court.rentalPrice | currency:'USD':'symbol':'1.0-0' }}</p>
+            </section>
 
-            <section class="my-courts__config">
-              <h4>Disponibilidad semanal</h4>
-              <div class="my-courts__config-meta">
-                <ion-item>
+            <section class="availability-block">
+              <div class="section-header">
+                <h4>Disponibilidad semanal</h4>
+                <small>Configura horarios y dias habilitados.</small>
+              </div>
+
+              <div class="availability-meta">
+                <article class="meta-tile">
+                  <span>Franja horaria</span>
+                  <strong>{{ slotDurationMinutes }} min</strong>
+                </article>
+                <article class="meta-tile">
+                  <span>Min reserva</span>
+                  <strong>{{ minReservationDurationMinutes }} min</strong>
+                </article>
+              </div>
+              <p class="availability-timezone">Timezone: {{ timezone }}</p>
+
+              <div class="availability-controls">
+                <ion-item lines="none">
                   <ion-label position="stacked">Franja (min)</ion-label>
                   <ion-input type="number" [(ngModel)]="slotDurationMinutes"></ion-input>
                 </ion-item>
-                <ion-item>
+                <ion-item lines="none">
                   <ion-label position="stacked">Min reserva (min)</ion-label>
                   <ion-input type="number" [(ngModel)]="minReservationDurationMinutes"></ion-input>
                 </ion-item>
-                <ion-item>
+                <ion-item lines="none">
                   <ion-label position="stacked">Timezone</ion-label>
                   <ion-input [(ngModel)]="timezone"></ion-input>
                 </ion-item>
               </div>
 
-              <div class="my-courts__days">
-                <div class="my-courts__day" *ngFor="let day of weekdays">
-                  <ion-checkbox
-                    [checked]="isDayEnabled(court.id, day.dayOfWeek)"
-                    (ionChange)="toggleDay(court.id, day.dayOfWeek, !!$event.detail.checked)"
-                  ></ion-checkbox>
-                  <span>{{ day.label }}</span>
+              <div class="days-chips">
+                <button
+                  type="button"
+                  class="day-chip"
+                  *ngFor="let day of weekdays"
+                  [class.day-chip--active]="isDayEnabled(court.id, day.dayOfWeek)"
+                  (click)="toggleDay(court.id, day.dayOfWeek, !isDayEnabled(court.id, day.dayOfWeek))"
+                >
+                  {{ day.label }}
+                </button>
+              </div>
 
-                  <ng-container *ngIf="isDayEnabled(court.id, day.dayOfWeek)">
+              <div class="day-windows">
+                <article class="day-window" *ngFor="let day of weekdays" [class.day-window--active]="isDayEnabled(court.id, day.dayOfWeek)">
+                  <div class="day-window__header">
+                    <strong>{{ day.label }}</strong>
+                    <small>{{ isDayEnabled(court.id, day.dayOfWeek) ? 'Activo' : 'Inactivo' }}</small>
+                  </div>
+                  <div class="day-window__inputs" *ngIf="isDayEnabled(court.id, day.dayOfWeek)">
                     <ion-input
                       type="time"
                       [value]="getDayWindowValue(court.id, day.dayOfWeek, 'startTime')"
@@ -57,33 +88,57 @@
                       [value]="getDayWindowValue(court.id, day.dayOfWeek, 'endTime')"
                       (ionChange)="updateWindow(court.id, day.dayOfWeek, 'endTime', $any($event.detail.value))"
                     ></ion-input>
-                  </ng-container>
-                </div>
+                  </div>
+                </article>
               </div>
 
-              <ion-button size="small" (click)="saveAvailability(court)" [disabled]="loadingByCourt[court.id]">
+              <ion-button class="save-btn" (click)="saveAvailability(court)" [disabled]="loadingByCourt[court.id]">
                 Guardar disponibilidad
               </ion-button>
             </section>
 
-            <section class="my-courts__metrics">
-              <h4>Trazabilidad</h4>
-              <div class="my-courts__metrics-actions">
-                <ion-button size="small" fill="outline" (click)="loadMetrics(court, 'week')">
-                  Ultima semana
-                </ion-button>
-                <ion-button size="small" fill="outline" (click)="loadMetrics(court, 'month')">
-                  Ultimo mes
-                </ion-button>
+            <section class="metrics-block">
+              <div class="section-header">
+                <h4>Trazabilidad</h4>
+                <small>Metricas de uso e ingresos.</small>
               </div>
 
-              <ng-container *ngIf="metricsByCourt[court.id] as metrics">
-                <small>Reservas: {{ metrics.reservationsCount }}</small>
-                <small>Horas alquiladas: {{ metrics.totalHoursBooked }}</small>
-                <small>Franja mas solicitada: {{ metrics.mostRequestedSlot || 'N/A' }}</small>
-                <small>Dia con mayor ocupacion: {{ metrics.busiestDay || 'N/A' }}</small>
-                <small>Ocupacion: {{ metrics.occupancyRate * 100 | number:'1.0-2' }}%</small>
+              <div class="metrics-segment">
+                <button
+                  type="button"
+                  [class.metrics-segment__btn--active]="metricRange(court.id) === 'week'"
+                  (click)="selectMetricRange(court, 'week')"
+                >
+                  Ultima semana
+                </button>
+                <button
+                  type="button"
+                  [class.metrics-segment__btn--active]="metricRange(court.id) === 'month'"
+                  (click)="selectMetricRange(court, 'month')"
+                >
+                  Ultimo mes
+                </button>
+              </div>
+
+              <ng-container *ngIf="metricsByCourt[court.id] as metrics; else metricsEmpty">
+                <div class="metrics-grid">
+                  <article class="metric-card">
+                    <span>Total reservas</span>
+                    <strong>{{ metrics.reservationsCount }}</strong>
+                  </article>
+                  <article class="metric-card">
+                    <span>Horas alquiladas</span>
+                    <strong>{{ metrics.totalHoursBooked | number:'1.0-1' }}</strong>
+                  </article>
+                  <article class="metric-card">
+                    <span>Ingresos generados</span>
+                    <strong>{{ estimatedRevenue(court, metrics) | currency:'USD':'symbol':'1.0-0' }}</strong>
+                  </article>
+                </div>
               </ng-container>
+              <ng-template #metricsEmpty>
+                <p class="metrics-empty">Selecciona un rango para cargar la trazabilidad.</p>
+              </ng-template>
             </section>
 
             <small class="my-courts__status" *ngIf="messageByCourt[court.id]">
