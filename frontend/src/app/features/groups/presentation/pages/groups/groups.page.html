@@ -1,13 +1,16 @@
-<app-main-header></app-main-header>
+﻿<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="groups-content app-page-content">
     <div class="app-page-container">
         <section class="groups-panel app-card">
             <header class="groups-panel__header">
-                <h2>Tus Grupos Deportivos</h2>
-                <ion-button size="small" (click)="openCreateModal()">
+                <div class="groups-panel__title">
+                    <h2>Tus Grupos Deportivos</h2>
+                    <p>Organiza tus partidos, asistencia y reservas en un solo lugar.</p>
+                </div>
+                <ion-button class="groups-panel__create-btn" size="small" (click)="openCreateModal()">
                     <ion-icon name="add-outline" slot="start"></ion-icon>
-                    Crear Grupo
+                    Crear grupo
                 </ion-button>
             </header>
 
@@ -40,7 +43,7 @@
                     </p>
                     <ion-button class="btn-gradient" shape="round" (click)="openCreateModal()">
                         <ion-icon name="add-outline" slot="start"></ion-icon>
-                        Crear Grupo
+                        Crear grupo
                     </ion-button>
                 </div>
             </ng-container>
@@ -86,11 +89,6 @@
                         presentation="date-time"
                         [preferWheel]="true"
                     ></ion-datetime>
-                </ion-item>
-
-                <ion-item lines="none">
-                    <ion-label position="stacked">Reserva/Cancha asociada (opcional)</ion-label>
-                    <ion-input formControlName="courtReservationId" placeholder="ID de reserva"></ion-input>
                 </ion-item>
 
                 <ion-button expand="block" type="submit" [disabled]="createForm.invalid">

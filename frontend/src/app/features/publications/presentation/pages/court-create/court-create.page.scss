@@ -1,15 +1,27 @@
+.court-create-page {
+  --background: linear-gradient(180deg, #f6f9ff 0%, #eef4ff 100%);
+}
+
+.court-create-shell {
+  padding: 20px;
+}
+
 .court-create__header h2 {
-  margin: 0 0 6px;
+  margin: 0;
+  font-size: clamp(22px, 3.8vw, 24px);
+  line-height: 1.1;
 }
 
 .court-create__header p {
-  margin: 0 0 12px;
-  color: var(--app-text-secondary);
+  margin: 8px 0 0;
+  color: #5a6578;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .court-create__message {
   display: block;
-  margin-bottom: 12px;
+  margin-top: 14px;
 }
 
 .court-create__message--error {
@@ -22,4 +34,10 @@
 
 .court-create__message--warning {
   color: var(--ion-color-warning);
+}
+
+@media (max-width: 768px) {
+  .court-create-shell {
+    padding: 16px;
+  }
 }

@@ -16,5 +16,9 @@ export interface CourtReservationRepository {
   ): Promise<CourtReservation[]>;
   findByCourtAndDate(courtId: string, date: Date): Promise<CourtReservation[]>;
   findByCourtAndPeriod(courtId: string, from: Date, to: Date): Promise<CourtReservation[]>;
+  findByAthleteId(
+    athleteId: string,
+    statuses?: CourtReservationStatus[],
+  ): Promise<CourtReservation[]>;
   saveEvent(event: CourtReservationEvent): Promise<void>;
 }

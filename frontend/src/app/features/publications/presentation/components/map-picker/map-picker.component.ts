@@ -1,4 +1,4 @@
-import {
+﻿import {
   AfterViewInit,
   Component,
   ElementRef,
@@ -13,6 +13,7 @@ import {
 import { Subject, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { CourtLocation } from "../../../domain/entities/court.entity";
+import { environment } from "src/environments/environment";
 
 interface LeafletMap {
   setView(coords: [number, number], zoom: number): LeafletMap;
@@ -62,7 +63,7 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   private marker?: LeafletMarker;
   private readonly destroy$ = new Subject<void>();
 
-  constructor(private readonly geolocationService: GeolocationService) {}
+  constructor(private readonly geolocationService: GeolocationService) { }
 
   async ngAfterViewInit(): Promise<void> {
     await this.ensureLeafletLoaded();
@@ -115,12 +116,30 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.map.fitWorld();
     }
 
-    leaflet
-      .tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors",
-      })
-      .addTo(this.map);
+    const mapboxToken = environment.mapboxToken?.trim();
+    const rawStyle = environment.mapboxStyleUrl ?? "mapbox://styles/mapbox/streets-v12";
+
+    if (mapboxToken) {
+      leaflet
+        .tileLayer(
+          `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=${mapboxToken}`,
+          {
+            tileSize: 512,
+            zoomOffset: -1,
+            maxZoom: 20,
+            attribution:
+              '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          } as Record<string, unknown>,
+        )
+        .addTo(this.map);
+    } else {
+      leaflet
+        .tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors",
+        })
+        .addTo(this.map);
+    }
 
     if (this.value) {
       this.marker = leaflet
@@ -137,6 +156,29 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.applyLocation(coords);
       this.locationChange.emit(coords);
     });
+  }
+
+  private normalizeMapboxStyleId(input: string): string {
+    const value = String(input || "").trim();
+    if (!value) {
+      return "mapbox/streets-v12";
+    }
+
+    if (value.startsWith("mapbox://styles/")) {
+      return value.replace(/^mapbox:\/\/styles\//, "");
+    }
+
+    const stylePathMatch = value.match(/\/styles\/v1\/([^/?#]+\/[^/?#.]+)/i);
+    if (stylePathMatch?.[1]) {
+      return stylePathMatch[1];
+    }
+
+    const iframeMatch = value.match(/\/styles\/v1\/([^/?#]+\/[^/?#]+)\.html/i);
+    if (iframeMatch?.[1]) {
+      return iframeMatch[1];
+    }
+
+    return value;
   }
 
   useDeviceLocation(): void {

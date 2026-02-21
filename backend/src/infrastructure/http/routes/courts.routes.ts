@@ -7,6 +7,7 @@ import {
   createCourtReservationSchema,
   createCourtSchema,
   discoverCourtsQuerySchema,
+  getMyCourtReservationsQuerySchema,
   getCourtAvailabilityQuerySchema,
   updateCourtAvailabilitySchema,
   updateCourtSchema,
@@ -187,6 +188,13 @@ export function createCourtRoutes(): Router {
     "/reservations/:reservationId/cancel",
     firebaseAuthMiddleware(),
     (req, res, next) => courtController.cancelReservation(req as never, res, next),
+  );
+
+  router.get(
+    "/reservations/me",
+    firebaseAuthMiddleware(),
+    validateQuery(getMyCourtReservationsQuerySchema),
+    (req, res, next) => courtController.getMyReservations(req as never, res, next),
   );
 
   router.get(

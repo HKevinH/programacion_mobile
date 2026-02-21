@@ -60,10 +60,12 @@ export interface CourtAvailabilityConfig {
 export interface CourtReservation {
   readonly id: string;
   readonly courtId: string;
+  readonly courtName?: string;
   readonly athleteId: string;
   readonly startAt: Date;
   readonly endAt: Date;
   readonly status: string;
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly cancelledAt: Date | null;

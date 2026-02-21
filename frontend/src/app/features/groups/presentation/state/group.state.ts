@@ -189,9 +189,9 @@ export class GroupState {
         );
     }
 
-    updateReservation(groupId: string, reservationId: string | null): Observable<Group> {
+    updateReservation(groupId: string, reservationId: string | null, courtId?: string | null): Observable<Group> {
         this.patchState({ isLoading: true, error: null, successMessage: null });
-        return this.updateGroupReservationUseCase.execute(groupId, reservationId).pipe(
+        return this.updateGroupReservationUseCase.execute(groupId, reservationId, courtId).pipe(
             tap((updatedGroup) => {
                 const groups = this.snapshot.groups.map((group) =>
                     group.id === groupId ? { ...group, ...updatedGroup } : group,

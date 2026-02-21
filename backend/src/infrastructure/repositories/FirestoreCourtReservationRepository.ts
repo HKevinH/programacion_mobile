@@ -39,14 +39,32 @@ export class FirestoreCourtReservationRepository implements CourtReservationRepo
     endAt: Date,
     statuses: CourtReservationStatus[] = [CourtReservationStatus.CONFIRMED],
   ): Promise<CourtReservation[]> {
+    const normalizedStatuses = Array.from(new Set(statuses)).slice(0, 10);
+    if (normalizedStatuses.length === 0) {
+      return [];
+    }
+
+    const rangeStartMs = startAt.getTime();
+    const queryStart = new Date(startAt);
+    queryStart.setHours(0, 0, 0, 0);
+    const queryStartTs = admin.firestore.Timestamp.fromDate(queryStart);
+    const endTs = admin.firestore.Timestamp.fromDate(endAt);
     let query: admin.firestore.Query = this.reservationsCollection
       .where("courtId", "==", courtId)
-      .where("status", "in", statuses.slice(0, 10))
-      .where("startAt", "<", admin.firestore.Timestamp.fromDate(endAt))
-      .where("endAt", ">", admin.firestore.Timestamp.fromDate(startAt));
+      .where("startAt", ">=", queryStartTs)
+      .where("startAt", "<", endTs);
+
+    if (normalizedStatuses.length === 1) {
+      query = query.where("status", "==", normalizedStatuses[0]);
+    } else {
+      query = query.where("status", "in", normalizedStatuses);
+    }
 
     const snapshot = await query.get();
-    return snapshot.docs.map((doc) => this.toDomain(doc.id, doc.data()));
+
+    return snapshot.docs
+      .map((doc) => this.toDomain(doc.id, doc.data()))
+      .filter((reservation) => reservation.endAt.getTime() > rangeStartMs);
   }
 
   async findByCourtAndDate(courtId: string, date: Date): Promise<CourtReservation[]> {
@@ -64,6 +82,35 @@ export class FirestoreCourtReservationRepository implements CourtReservationRepo
       to,
       [CourtReservationStatus.CONFIRMED, CourtReservationStatus.CANCELLED],
     );
+  }
+
+  async findByAthleteId(
+    athleteId: string,
+    statuses: CourtReservationStatus[] = [
+      CourtReservationStatus.PENDING,
+      CourtReservationStatus.CONFIRMED,
+      CourtReservationStatus.CANCELLED,
+      CourtReservationStatus.EXPIRED,
+    ],
+  ): Promise<CourtReservation[]> {
+    const normalizedStatuses = Array.from(new Set(statuses)).slice(0, 10);
+    if (normalizedStatuses.length === 0) {
+      return [];
+    }
+
+    let query: admin.firestore.Query = this.reservationsCollection.where("athleteId", "==", athleteId);
+
+    if (normalizedStatuses.length === 1) {
+      query = query.where("status", "==", normalizedStatuses[0]);
+    } else {
+      query = query.where("status", "in", normalizedStatuses);
+    }
+
+    const snapshot = await query.get();
+
+    return snapshot.docs
+      .map((doc) => this.toDomain(doc.id, doc.data()))
+      .sort((a, b) => b.startAt.getTime() - a.startAt.getTime());
   }
 
   async saveEvent(event: CourtReservationEvent): Promise<void> {

@@ -78,7 +78,7 @@
 .landlord-fab-wrap {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 24px);
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 30px);
   z-index: 90;
   display: block;
 }
@@ -128,6 +128,7 @@
   --box-shadow: var(--app-shadow-soft);
   width: 48px;
   height: 48px;
+  border-radius: 100%;
   min-width: 48px;
   min-height: 48px;
   background: var(--ion-color-primary);

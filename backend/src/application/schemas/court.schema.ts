@@ -118,6 +118,13 @@ export const courtMetricsQuerySchema = z
     path: ["to"],
   });
 
+export const getMyCourtReservationsQuerySchema = z.object({
+  courtId: z
+    .string()
+    .min(1, "El ID de la cancha no puede estar vacio")
+    .optional(),
+});
+
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;
 export type UpdateCourtInput = z.infer<typeof updateCourtSchema>;
 export type CourtIdParam = z.infer<typeof courtIdParamSchema>;
@@ -126,3 +133,4 @@ export type UpdateCourtAvailabilityInput = z.infer<typeof updateCourtAvailabilit
 export type GetCourtAvailabilityQuery = z.infer<typeof getCourtAvailabilityQuerySchema>;
 export type CreateCourtReservationInput = z.infer<typeof createCourtReservationSchema>;
 export type CourtMetricsQuery = z.infer<typeof courtMetricsQuerySchema>;
+export type GetMyCourtReservationsQuery = z.infer<typeof getMyCourtReservationsQuerySchema>;

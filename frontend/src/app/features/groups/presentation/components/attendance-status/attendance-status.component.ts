@@ -12,7 +12,7 @@ export class AttendanceStatusComponent {
     @Input() editable = false;
     @Output() statusChange = new EventEmitter<AttendanceStatus>();
 
-    readonly options: AttendanceStatus[] = ['PENDING', 'CONFIRMED', 'DECLINED'];
+    readonly options: AttendanceStatus[] = ['CONFIRMED', 'PENDING', 'DECLINED'];
 
     get color(): string {
         if (this.status === 'CONFIRMED') return 'success';
@@ -20,8 +20,18 @@ export class AttendanceStatusComponent {
         return 'warning';
     }
 
+    get statusLabel(): string {
+        return this.resolveStatusLabel(this.status);
+    }
+
     onSelectStatus(nextStatus: AttendanceStatus): void {
         if (!this.editable || this.status === nextStatus) return;
         this.statusChange.emit(nextStatus);
+    }
+
+    resolveStatusLabel(status: AttendanceStatus): string {
+        if (status === 'CONFIRMED') return 'Confirmado';
+        if (status === 'DECLINED') return 'No asistir';
+        return 'Pendiente';
     }
 }

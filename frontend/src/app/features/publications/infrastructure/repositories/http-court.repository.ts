@@ -102,6 +102,16 @@ export class HttpCourtRepository extends CourtRepository {
       .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
   }
 
+  getMyReservations(courtId?: string): Observable<CourtReservation[]> {
+    const endpoint = courtId
+      ? `/reservations/me?courtId=${encodeURIComponent(courtId)}`
+      : "/reservations/me";
+
+    return this.api
+      .get<ApiResponse<CourtReservationResponseDto[]>>(endpoint)
+      .pipe(map((res) => res.data.map((reservation) => CourtMapper.toDomainReservation(reservation))));
+  }
+
   cancelReservation(reservationId: string): Observable<CourtReservation> {
     return this.api
       .post<ApiResponse<CourtReservationResponseDto>>(

@@ -26,6 +26,7 @@ export class UpdateGroupReservationUseCase {
     requesterUserId: string,
     groupId: string,
     courtReservationId: string | null,
+    expectedCourtId?: string | null,
   ): Promise<GroupSummaryDTO> {
     const group = await this.groupRepository.findById(groupId);
     if (!group) {
@@ -47,6 +48,7 @@ export class UpdateGroupReservationUseCase {
       const canUse = await this.reservationRepository.canUseReservation(
         courtReservationId,
         requesterUserId,
+        expectedCourtId ?? undefined,
       );
       if (!canUse) {
         throw new InvalidUserDataError("Reservation is not available for this user");

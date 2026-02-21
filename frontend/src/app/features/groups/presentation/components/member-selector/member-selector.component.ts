@@ -13,16 +13,20 @@ export class MemberSelectorComponent {
     @Input() isLoading = false;
     @Output() addMember = new EventEmitter<string>();
 
-    selectedUserId = '';
+    isPanelOpen = false;
 
     get selectableFriends(): Friend[] {
         const excluded = new Set(this.excludedUserIds);
         return this.availableFriends.filter((friend) => !excluded.has(friend.friendId));
     }
 
-    onAddMember(): void {
-        if (!this.selectedUserId) return;
-        this.addMember.emit(this.selectedUserId);
-        this.selectedUserId = '';
+    togglePanel(): void {
+        this.isPanelOpen = !this.isPanelOpen;
+    }
+
+    onAddMember(userId: string): void {
+        if (!userId || this.isLoading) return;
+        this.addMember.emit(userId);
+        this.isPanelOpen = false;
     }
 }

@@ -56,10 +56,12 @@ export class CourtMapper {
     return {
       id: dto.id,
       courtId: dto.courtId,
+      courtName: dto.courtName,
       athleteId: dto.athleteId,
       startAt: new Date(dto.startAt),
       endAt: new Date(dto.endAt),
       status: dto.status,
+      displayStatus: dto.displayStatus,
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
       cancelledAt: dto.cancelledAt ? new Date(dto.cancelledAt) : null,
