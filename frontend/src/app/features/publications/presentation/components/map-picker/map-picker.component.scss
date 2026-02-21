@@ -1,20 +1,32 @@
 .map-picker__container {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
 .map-picker {
   width: 100%;
-  height: 260px;
-  border-radius: var(--app-radius);
-  border: 1px solid var(--app-border);
+  height: 330px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
   overflow: hidden;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
 .map-picker__hint {
-  color: var(--app-text-secondary);
+  color: #677286;
+  font-size: 14px;
 }
 
 .map-picker__error {
-  color: var(--ion-color-warning);
+  color: var(--ion-color-danger);
+  font-size: 14px;
+}
+
+.map-picker__location-btn {
+  --border-radius: 12px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  width: fit-content;
 }
