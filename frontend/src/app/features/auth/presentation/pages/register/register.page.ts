@@ -39,6 +39,7 @@ export class RegisterPage implements OnInit, OnDestroy {
             confirmPassword: ['', [Validators.required]],
             birthDate: ['', [Validators.required]],
             role: ['', [Validators.required]],
+            acceptTerms: [false, [Validators.requiredTrue]],
         }, { validators: this.passwordMatchValidator });
 
         this.registerForm.get('password')?.valueChanges
@@ -84,6 +85,7 @@ export class RegisterPage implements OnInit, OnDestroy {
     get confirmPasswordControl() { return this.registerForm.get('confirmPassword'); }
     get birthDateControl() { return this.registerForm.get('birthDate'); }
     get roleControl() { return this.registerForm.get('role'); }
+    get acceptTermsControl() { return this.registerForm.get('acceptTerms'); }
 
     get strengthLabel(): string {
         if (this.passwordStrength <= 25) return 'Débil';
