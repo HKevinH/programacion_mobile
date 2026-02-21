@@ -1,15 +1,128 @@
-.context-action {
-    --color: var(--app-text-secondary);
+// ═══ MAIN HEADER - Modern Airbnb-inspired Header ═══
+
+:host {
+  display: block;
 }
 
-.profile-action {
+// ─── Header Toolbar ───
+.app-header-toolbar {
+  --background: var(--app-background);
+  --border-width: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  
+  padding: 8px 0;
+  min-height: 56px;
+  border-bottom: 1px solid var(--app-border-light);
+  
+  // Smooth background transition
+  transition: background-color 0.3s ease;
+}
+
+// ─── Title ───
+.app-header-title {
+  --color: var(--app-text-primary);
+  
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding-left: 4px;
+}
+
+// ─── Header Buttons ───
+.app-header-button {
+  --color: var(--app-text-secondary);
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --border-radius: 12px;
+  --ripple-color: var(--ion-color-primary);
+  
+  transition: all 0.2s ease;
+  
+  &:active {
+    transform: scale(0.92);
+  }
+  
+  ion-icon {
+    font-size: 22px;
+  }
+  
+  &.context-action {
+    --color: var(--app-text-muted);
+  }
+  
+  &.profile-action {
     --padding-start: 4px;
     --padding-end: 4px;
     --border-radius: 999px;
-    margin-left: 2px;
+    margin-left: 4px;
+  }
 }
 
+// ─── Avatar in Header ───
 .profile-action app-avatar {
-    border: 2px solid var(--app-border);
-    border-radius: 999px;
+  border: 2.5px solid var(--app-border);
+  border-radius: 999px;
+  transition: all 0.2s ease;
+  box-shadow: var(--app-shadow-sm);
+  
+  &:active {
+    transform: scale(0.95);
+    box-shadow: none;
+  }
+}
+
+// ─── Search Bar Style (if used) ───
+.header-search {
+  --background: var(--app-surface-hover);
+  --border-radius: var(--app-radius-full);
+  --placeholder-color: var(--app-text-muted);
+  --color: var(--app-text-primary);
+  
+  margin: 8px 16px;
+  height: 44px;
+  font-size: 15px;
+}
+
+// ─── Notification Badge ───
+.notification-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  background: var(--ion-color-danger);
+  border-radius: 50%;
+  border: 2px solid var(--app-background);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-danger-rgb), 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(var(--ion-color-danger-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-danger-rgb), 0);
+  }
+}
+
+// ─── Sticky Header Effect ───
+.ion-page:not(.ion-page-hidden) .app-header-toolbar {
+  backdrop-filter: blur(12px);
+  background: rgba(var(--ion-background-color-rgb), 0.9);
+}
+
+// ─── Dark Mode ───
+body.dark {
+  .app-header-toolbar {
+    --background: var(--app-background);
+    border-bottom-color: var(--app-border);
+  }
+  
+  .profile-action app-avatar {
+    border-color: var(--app-border);
+  }
 }
