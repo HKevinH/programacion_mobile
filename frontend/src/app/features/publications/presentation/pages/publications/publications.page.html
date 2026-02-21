@@ -1,0 +1,165 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content">
+  <div class="app-page-container">
+    <section class="discover app-card">
+      <header class="discover__header">
+        <h2>Descubrir</h2>
+        <p>Explora canchas segun tus preferencias y ubicacion.</p>
+      </header>
+
+      <ion-note class="discover__hint" *ngIf="(profileHints$ | async)?.shouldSuggestProfileCompletion">
+        Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+      </ion-note>
+
+      <ion-note class="discover__hint discover__hint--success" *ngIf="(personalizationApplied$ | async)">
+        Recomendaciones personalizadas activas.
+      </ion-note>
+
+      <ion-note class="discover__error" *ngIf="error$ | async as error">
+        {{ error }}
+      </ion-note>
+
+      <div class="discover__loading" *ngIf="(isLoading$ | async)">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <ng-container *ngIf="(courts$ | async) as courts">
+        <ng-container *ngIf="(sports$ | async) as sports">
+          <div
+            #discoverCarousel
+            class="discover__carousel"
+            *ngIf="courts.length > 0"
+            (scroll)="onCarouselScroll($event, courts)"
+          >
+            <article
+              class="discover-card"
+              [class.discover-card--selected]="isCourtSelected(court.id)"
+              *ngFor="let court of courts; trackBy: trackByCourtId"
+              (click)="onCourtSelect(court)"
+            >
+              <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
+                <img *ngIf="getPrimaryImage(court) as image" [src]="image" alt="Imagen de cancha" />
+                <ion-icon *ngIf="!getPrimaryImage(court)" name="image-outline"></ion-icon>
+                <div class="discover-card__overlay">
+                  <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
+                  <h3>{{ court.name }}</h3>
+                  <p>{{ resolveLocationLabel(court) }}</p>
+                  <div class="discover-card__footer">
+                    <span class="discover-card__price">{{ court.rentalPrice }}</span>
+                    <button type="button" class="discover-card__cta" (click)="onViewSchedules(court, $event)">
+                      {{ isScheduleVisible(court.id) ? 'Ocultar horarios' : 'Ver horarios' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="discover__dots" *ngIf="courts.length > 1">
+            <button
+              type="button"
+              class="discover__dot"
+              *ngFor="let court of courts; let index = index; trackBy: trackByCourtId"
+              [class.discover__dot--active]="isCourtSelected(court.id)"
+              [attr.aria-label]="'Ir a cancha ' + (index + 1)"
+              (click)="onDotSelect(index, courts)"
+            ></button>
+          </div>
+
+          <section class="discover-detail app-card" *ngIf="selectedCourt(courts) as court">
+            <div class="discover-detail__panel" *ngIf="isScheduleVisible(court.id)">
+              <header class="discover-detail__header">
+                <h3>Disponibilidad</h3>
+                <p>Elige fecha y horario para reservar.</p>
+              </header>
+
+              <div class="discover-detail__date-pills">
+                <button
+                  type="button"
+                  *ngFor="let day of quickDateOptions(court.id)"
+                  class="discover-detail__date-pill"
+                  [class.discover-detail__date-pill--active]="(selectedDateByCourt[court.id] || today()) === day"
+                  (click)="onDatePillSelect(court.id, day)"
+                >
+                  {{ formatDatePill(day) }}
+                </button>
+              </div>
+
+              <ion-input
+                class="discover-detail__date-input"
+                type="date"
+                [value]="selectedDateByCourt[court.id] || today()"
+                (ionChange)="onDateChange(court.id, $any($event.detail.value))"
+              ></ion-input>
+
+              <div class="discover-card__slots-loading" *ngIf="loadingAvailabilityByCourt[court.id]">
+                <ion-spinner name="crescent"></ion-spinner>
+              </div>
+              <div class="discover-card__slots" *ngIf="!loadingAvailabilityByCourt[court.id]">
+                <button
+                  type="button"
+                  *ngFor="let slot of getSlots(court.id)"
+                  [class]="slotClass(slot) + (isSlotSelected(court.id, slot) ? ' slot--selected' : '')"
+                  [disabled]="slot.status !== 'AVAILABLE' || reservingByCourt[court.id]"
+                  (click)="onSlotSelect(court.id, slot)"
+                >
+                  {{ formatSlot(slot) }}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="discover-detail__reserve-btn"
+                *ngIf="isAthlete"
+                [disabled]="!selectedSlotStartByCourt[court.id] || reservingByCourt[court.id]"
+                (click)="reserveSelectedSlot(court)"
+              >
+                {{ reservingByCourt[court.id] ? 'Reservando...' : 'Reservar horario seleccionado' }}
+              </button>
+
+              <small class="discover-card__reservation-message" *ngIf="reservationMessageByCourt[court.id]">
+                {{ reservationMessageByCourt[court.id] }}
+              </small>
+            </div>
+          </section>
+
+          <p class="discover__empty" *ngIf="courts.length === 0">
+            Aun no hay canchas publicadas.
+          </p>
+        </ng-container>
+      </ng-container>
+    </section>
+
+    <section class="my-reservations app-card" *ngIf="isAthlete">
+      <header class="my-reservations__header">
+        <h2>Mis reservas</h2>
+        <p>Solo veras tus reservas activas e historicas.</p>
+      </header>
+
+      <ion-note class="my-reservations__error" *ngIf="myReservationsError">
+        {{ myReservationsError }}
+      </ion-note>
+
+      <div class="my-reservations__loading" *ngIf="loadingMyReservations">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <div class="my-reservations__list" *ngIf="!loadingMyReservations && myReservations.length > 0">
+        <article class="my-reservations__item" *ngFor="let reservation of myReservations">
+          <div>
+            <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
+            <p>{{ reservation.startAt | date:'mediumDate' }} · {{ reservation.startAt | date:'shortTime' }}</p>
+          </div>
+          <ion-badge [color]="reservationStatusColor(reservation)">
+            {{ reservationStatusLabel(reservation) }}
+          </ion-badge>
+        </article>
+      </div>
+
+      <p class="my-reservations__empty" *ngIf="!loadingMyReservations && myReservations.length === 0">
+        Aun no tienes reservas registradas.
+      </p>
+    </section>
+  </div>
+</ion-content>

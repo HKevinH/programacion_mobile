@@ -7,24 +7,32 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 32px 24px 24px;
+    padding: 24px;
+    margin-bottom: 14px;
+    border: 1px solid var(--app-border);
 }
 
-.avatar {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    background: var(--app-gradient-primary);
+.avatar-upload-btn {
+    margin-top: 12px;
+    --border-radius: 12px;
+    text-transform: none;
+    font-size: 13px;
+}
+
+.avatar-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
+    gap: 6px;
+    margin-top: 12px;
+}
 
-    ion-icon {
-        font-size: 42px;
-        color: #fff;
-    }
+.avatar-default-btn {
+    text-transform: none;
+    font-size: 13px;
+}
+
+.hidden-file-input {
+    display: none;
 }
 
 .user-name {
@@ -48,13 +56,14 @@
 
 .settings-item {
     --background: var(--app-surface);
-    --border-radius: var(--app-radius-sm);
+    --border-radius: var(--app-radius);
     --padding-start: 16px;
     --padding-end: 16px;
     --min-height: 64px;
     margin-bottom: 10px;
-    border-radius: var(--app-radius-sm);
-    box-shadow: var(--app-shadow);
+    border-radius: var(--app-radius);
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow-soft);
     transition: background-color 0.2s ease;
 
     h3 {
@@ -82,7 +91,7 @@
 
     ion-icon {
         font-size: 20px;
-        color: #fff;
+        color: var(--ion-color-primary-contrast);
     }
 
     &--theme {
@@ -90,11 +99,11 @@
     }
 
     &--notif {
-        background: linear-gradient(135deg, #f59e0b, #f97316);
+        background: var(--app-gradient-warning);
     }
 
     &--security {
-        background: linear-gradient(135deg, #10b981, #06b6d4);
+        background: var(--app-gradient-success);
     }
 }
 
@@ -109,4 +118,39 @@
     font-weight: 600;
     text-transform: none;
     font-size: 15px;
+}
+
+.athlete-preferences {
+    padding: 16px;
+    margin: 0 16px 10px;
+    border: 1px solid var(--app-border);
+}
+
+.athlete-preferences__header h3 {
+    margin: 0 0 4px;
+}
+
+.athlete-preferences__header p {
+    margin: 0 0 10px;
+    color: var(--app-text-secondary);
+    font-size: 13px;
+}
+
+.athlete-preferences__sports {
+    margin-bottom: 8px;
+}
+
+.athlete-preferences app-map-picker {
+    display: block;
+    margin: 8px 0;
+}
+
+.athlete-preferences ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}
+
+.athlete-preferences__save {
+    margin-top: 10px;
 }

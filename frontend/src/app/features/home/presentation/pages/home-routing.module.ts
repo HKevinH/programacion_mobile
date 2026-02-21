@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-import { MainTabsComponent } from '../../../../layouts/main-tabs/main-tabs.component';
+import { MainTabsComponent } from '../../../../shared/components/main-tabs/main-tabs.component';
 
 const routes: Routes = [
   {
@@ -10,27 +10,46 @@ const routes: Routes = [
     children: [
       {
         path: 'chats',
-        loadChildren: () => import('../../../chats/presentation/chats.module').then(m => m.ChatsModule)
+        loadChildren: () =>
+          import('../../../chats/presentation/chats.module').then(
+            (m) => m.ChatsModule,
+          ),
       },
       {
         path: 'friends',
-        loadChildren: () => import('../../../friends/friends.module').then(m => m.FriendsModule)
+        loadChildren: () =>
+          import('../../../friends/friends.module').then(
+            (m) => m.FriendsModule,
+          ),
       },
       {
         path: 'groups',
-        loadChildren: () => import('../../../groups/presentation/groups.module').then(m => m.GroupsModule)
+        loadChildren: () =>
+          import('../../../groups/presentation/groups.module').then(
+            (m) => m.GroupsModule,
+          ),
+      },
+      {
+        path: 'publications',
+        loadChildren: () =>
+          import('../../../publications/presentation/publications.module').then(
+            (m) => m.PublicationsModule,
+          ),
       },
       {
         path: 'profile',
-        loadChildren: () => import('../../../profile/presentation/profile.module').then(m => m.ProfileModule)
+        loadChildren: () =>
+          import('../../../profile/presentation/profile.module').then(
+            (m) => m.ProfileModule,
+          ),
       },
       {
         path: '',
         redirectTo: 'chats',
-        pathMatch: 'full'
-      }
-    ]
-  }
+        pathMatch: 'full',
+      },
+    ],
+  },
 ];
 
 @NgModule({

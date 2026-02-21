@@ -32,6 +32,15 @@ export abstract class AuthRepository {
      * Refresh the access token using the refresh token.
      */
     abstract refreshToken(refreshToken: string): Observable<AuthSession>;
+
+    /**
+     * Upload and update user profile image.
+     */
+    abstract updateProfileImage(file: File): Observable<{ profileImageUrl: string }>;
+
+    abstract updateAthletePreferences(
+        params: UpdateAthletePreferencesParams,
+    ): Observable<User>;
 }
 
 export interface RegisterParams {
@@ -40,9 +49,20 @@ export interface RegisterParams {
     readonly firstName: string;
     readonly lastName: string;
     readonly birthDate: string;
+    readonly role: 'athlete' | 'court_landlord';
 }
 
 export interface LoginParams {
     readonly email: string;
     readonly password: string;
+}
+
+export interface UpdateAthletePreferencesParams {
+    readonly favoriteSportIds: string[];
+    readonly baseLocation: {
+        latitude: number;
+        longitude: number;
+        city?: string;
+        address?: string;
+    } | null;
 }

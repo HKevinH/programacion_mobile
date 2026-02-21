@@ -1,0 +1,64 @@
+import { Observable } from "rxjs";
+import {
+  Court,
+  CourtAvailability,
+  CourtAvailabilityConfig,
+  CourtLocation,
+  CourtReservation,
+  CourtUsageMetrics,
+} from "../entities/court.entity";
+
+export interface CreateCourtParams {
+  readonly name: string;
+  readonly description: string;
+  readonly location: CourtLocation;
+  readonly sportIds: string[];
+  readonly rentalPrice: number;
+  readonly allowsOnlinePayment: boolean;
+  readonly images: File[];
+}
+
+export interface DiscoverCourtsResult {
+  readonly courts: Court[];
+  readonly personalizationApplied: boolean;
+  readonly profileHints: {
+    readonly missingSports: boolean;
+    readonly missingLocation: boolean;
+    readonly shouldSuggestProfileCompletion: boolean;
+  };
+}
+
+export abstract class CourtRepository {
+  abstract create(params: CreateCourtParams): Observable<Court>;
+  abstract getMyCourts(): Observable<Court[]>;
+  abstract getRecent(limit?: number): Observable<Court[]>;
+  abstract getDiscover(params?: {
+    limit?: number;
+    radiusKm?: number;
+    sort?: "relevance" | "date";
+  }): Observable<DiscoverCourtsResult>;
+  abstract getAvailability(courtId: string, date: string): Observable<CourtAvailability>;
+  abstract reserveCourt(
+    courtId: string,
+    input: { startAt: string; endAt: string },
+  ): Observable<CourtReservation>;
+  abstract getMyReservations(courtId?: string): Observable<CourtReservation[]>;
+  abstract cancelReservation(reservationId: string): Observable<CourtReservation>;
+  abstract updateAvailabilityConfig(
+    courtId: string,
+    input: {
+      slotDurationMinutes: number;
+      minReservationDurationMinutes: number;
+      timezone: string;
+      weeklyRules: {
+        dayOfWeek: number;
+        isEnabled: boolean;
+        windows: { startTime: string; endTime: string }[];
+      }[];
+    },
+  ): Observable<CourtAvailabilityConfig>;
+  abstract getUsageMetrics(
+    courtId: string,
+    input: { from: string; to: string; groupBy?: "week" | "month" },
+  ): Observable<CourtUsageMetrics>;
+}

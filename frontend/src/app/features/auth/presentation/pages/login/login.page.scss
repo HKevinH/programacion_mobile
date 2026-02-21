@@ -28,11 +28,11 @@
     align-items: center;
     justify-content: center;
     margin: 0 auto 20px;
-    box-shadow: 0 8px 32px rgba(79, 70, 229, 0.3);
+    box-shadow: var(--app-shadow-brand);
 
     ion-icon {
         font-size: 40px;
-        color: #fff;
+        color: var(--ion-color-primary-contrast);
     }
 }
 
@@ -78,27 +78,7 @@
 }
 
 .custom-input {
-    --background: var(--app-surface);
-    --border-radius: var(--app-radius-sm);
-    --padding-start: 16px;
-    --padding-end: 16px;
-    --min-height: 52px;
-    border: 1.5px solid var(--app-border);
-    border-radius: var(--app-radius-sm);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-    &:focus-within {
-        border-color: var(--ion-color-primary);
-        box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.12);
-    }
-
-    &.input-error {
-        border-color: var(--ion-color-danger);
-
-        &:focus-within {
-            box-shadow: 0 0 0 3px rgba(var(--ion-color-danger-rgb), 0.12);
-        }
-    }
+    background: transparent;
 }
 
 .field-icon {

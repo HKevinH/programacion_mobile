@@ -1,7 +1,8 @@
-<ion-header>
-    <ion-toolbar>
-        <ion-title>Amistades</ion-title>
-        <ion-segment [value]="activeTab" (ionChange)="setTab($event.detail.value)">
+<app-main-header></app-main-header>
+
+<ion-content class="app-page-content">
+    <div class="app-page-container">
+        <ion-segment class="friends-main-segment" [value]="activeTab" (ionChange)="setTab($event.detail.value)">
             <ion-segment-button value="friends">
                 <ion-label>Amigos</ion-label>
             </ion-segment-button>
@@ -12,80 +13,68 @@
                 <ion-label>Buscar</ion-label>
             </ion-segment-button>
         </ion-segment>
-    </ion-toolbar>
-</ion-header>
 
-<ion-content>
-    @if (activeTab ==='friends') {
-    <ng-container>
-        <ion-searchbar placeholder="Buscar amigos..." debounce="300"
-            (ionInput)="onFriendSearchChange($event)"></ion-searchbar>
+        @if (activeTab ==='friends') {
+        <ng-container>
+            <ion-searchbar class="friends-searchbar" placeholder="Buscar amigos..." debounce="300"
+                (ionInput)="onFriendSearchChange($event)"></ion-searchbar>
 
-        @if (filteredFriends.length > 0) {
-        <ion-list>
-            <app-friend-card *ngFor="let friend of filteredFriends" [friend]="friend"></app-friend-card>
-        </ion-list>
-        }
-        <app-empty-state *ngIf="filteredFriends.length === 0" icon="people-outline" title="No tienes amigos"
-            description="Busca personas y envía solicitudes de amistad para empezar a conectarte."></app-empty-state>
-    </ng-container>
-    }
-
-    @if (activeTab === 'requests') {
-    <ng-container>
-        <ion-segment [value]="'received'" disabled>
-            <ion-segment-button value="received">
-                <ion-label>Recibidas</ion-label>
-            </ion-segment-button>
-            <ion-segment-button value="sent">
-                <ion-label>Enviadas</ion-label>
-            </ion-segment-button>
-        </ion-segment>
-
-        <div>
-            <h3>Recibidas</h3>
-            <app-friend-request-card *ngFor="let req of (pendingRequests$ | async)" [request]="req" [showActions]="true"
-                (accept)="onAcceptRequest($event)" (reject)="onRejectRequest($event)"></app-friend-request-card>
-            <app-empty-state *ngIf="(pendingRequests$ | async)?.length === 0" icon="mail-outline"
-                title="No tienes solicitudes pendientes"
-                description="Cuando alguien te envíe una solicitud de amistad, aparecerá aquí."></app-empty-state>
-        </div>
-        <div>
-            <h3>Enviadas</h3>
-            <app-friend-request-card *ngFor="let req of (sentRequests$ | async)" [request]="req"
-                [showActions]="false"></app-friend-request-card>
-            <app-empty-state *ngIf="(sentRequests$ | async)?.length === 0" icon="paper-plane-outline"
-                title="No has enviado solicitudes"
-                description="Busca usuarios para enviarles una solicitud de amistad."></app-empty-state>
-        </div>
-    </ng-container>
-    }
-
-    @if (activeTab === 'search') {
-    <ng-container>
-        <ion-searchbar placeholder="Buscar usuario por nombre o email" debounce="300"
-            (ionInput)="onUserSearchChange($event)"></ion-searchbar>
-        @if (userSearching) {
-        <div class="loading-container">
-            <ion-spinner name="crescent"></ion-spinner>
-        </div>
-        }
-        @if (userSearchError) {
-        <div class="error-container">{{ userSearchError }}</div>
-        }
-        @if (userSearchResults.length === 0 && !userSearching && userSearchTerm.length >= 2) {
-        <app-empty-state icon="search-outline" title="Sin resultados"
-            description="No se encontraron usuarios."></app-empty-state>
+            @if (filteredFriends.length > 0) {
+            <ion-list class="friends-list">
+                <app-friend-card *ngFor="let friend of filteredFriends" [friend]="friend" (sendMessage)="onOpenChat(friend)" (removeFriend)="onRemoveFriend(friend)"></app-friend-card>
+            </ion-list>
+            }
+            <app-empty-state *ngIf="filteredFriends.length === 0" icon="people-outline" title="No tienes amigos"
+                description="Busca personas y envía solicitudes de amistad para empezar a conectarte."></app-empty-state>
+        </ng-container>
         }
 
-        @if (userSearchResults.length > 0) {
-        <ion-list>
-            <app-user-card *ngFor="let user of userSearchResults" [user]="user" [actions]="getUserCardActions(user)"
-                (actionClick)="onUserCardAction($event)"></app-user-card>
-        </ion-list>
+        @if (activeTab === 'requests') {
+        <ng-container>
+            <section class="requests-section">
+                <h3 class="app-section-title">Recibidas</h3>
+                <app-friend-request-card *ngFor="let req of (pendingRequests$ | async)" [request]="req" [showActions]="true"
+                    (accept)="onAcceptRequest($event)" (reject)="onRejectRequest($event)"></app-friend-request-card>
+                <app-empty-state *ngIf="(pendingRequests$ | async)?.length === 0" icon="mail-outline"
+                    title="No tienes solicitudes pendientes"
+                    description="Cuando alguien te envíe una solicitud de amistad, aparecerá aquí."></app-empty-state>
+            </section>
+            <section class="requests-section">
+                <h3 class="app-section-title">Enviadas</h3>
+                <app-friend-request-card *ngFor="let req of (sentRequests$ | async)" [request]="req"
+                    [showActions]="false"></app-friend-request-card>
+                <app-empty-state *ngIf="(sentRequests$ | async)?.length === 0" icon="paper-plane-outline"
+                    title="No has enviado solicitudes"
+                    description="Busca usuarios para enviarles una solicitud de amistad."></app-empty-state>
+            </section>
+        </ng-container>
         }
 
-    </ng-container>
-    }
+        @if (activeTab === 'search') {
+        <ng-container>
+            <ion-searchbar class="friends-searchbar" placeholder="Buscar usuario por nombre o email" debounce="300"
+                (ionInput)="onUserSearchChange($event)"></ion-searchbar>
+            @if (userSearching) {
+            <div class="loading-container">
+                <ion-spinner name="crescent"></ion-spinner>
+            </div>
+            }
+            @if (userSearchError) {
+            <div class="error-container">{{ userSearchError }}</div>
+            }
+            @if (userSearchResults.length === 0 && !userSearching && userSearchTerm.length >= 2) {
+            <app-empty-state icon="search-outline" title="Sin resultados"
+                description="No se encontraron usuarios."></app-empty-state>
+            }
 
+            @if (userSearchResults.length > 0) {
+            <ion-list class="friends-list">
+                <app-user-card *ngFor="let user of userSearchResults" [user]="user" [actions]="getUserCardActions(user)"
+                    (actionClick)="onUserCardAction($event)"></app-user-card>
+            </ion-list>
+            }
+
+        </ng-container>
+        }
+    </div>
 </ion-content>

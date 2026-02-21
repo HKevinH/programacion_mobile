@@ -3,6 +3,10 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { UserCardComponent } from './components/user-card/user-card.component';
+import { AvatarComponent } from './components/avatar/avatar.component';
+import { MainHeaderComponent } from './components/main-header/main-header.component';
+import { SportMultiSelectComponent } from '../features/publications/presentation/components/sport-multi-select/sport-multi-select.component';
+import { MapPickerComponent } from '../features/publications/presentation/components/map-picker/map-picker.component';
 
 /**
  * SharedModule — shared components, directives, and pipes.
@@ -22,10 +26,18 @@ import { UserCardComponent } from './components/user-card/user-card.component';
         ReactiveFormsModule,
         IonicModule,
         UserCardComponent,
+        AvatarComponent,
+        MainHeaderComponent,
+        SportMultiSelectComponent,
+        MapPickerComponent,
     ],
     declarations: [
         // Add shared components, pipes, and directives here
         UserCardComponent,
+        AvatarComponent,
+        MainHeaderComponent,
+        SportMultiSelectComponent,
+        MapPickerComponent,
     ],
 })
 export class SharedModule { }

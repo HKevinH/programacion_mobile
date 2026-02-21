@@ -12,8 +12,22 @@ import { AuthValidators } from '../validators/auth.validators';
 export class RegisterUserUseCase {
     constructor(private readonly authRepository: AuthRepository) { }
 
-    execute(email: string, password: string, displayName: string, lastName: string, birthDate: string): Observable<AuthSession> {
-        const errors = AuthValidators.validateRegister(email, password, displayName, lastName, birthDate);
+    execute(
+        email: string,
+        password: string,
+        displayName: string,
+        lastName: string,
+        birthDate: string,
+        role: 'athlete' | 'court_landlord',
+    ): Observable<AuthSession> {
+        const errors = AuthValidators.validateRegisterWithRole(
+            email,
+            password,
+            displayName,
+            lastName,
+            birthDate,
+            role,
+        );
         if (errors.length > 0) {
             return throwError(() => new Error(errors.join('\n')));
         }
@@ -24,6 +38,7 @@ export class RegisterUserUseCase {
             firstName: displayName.trim(),
             lastName: lastName.trim(),
             birthDate: birthDate.trim(),
+            role,
         };
 
         return this.authRepository.register(params);

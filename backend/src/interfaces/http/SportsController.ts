@@ -1,10 +1,12 @@
 import { CreateSportsUseCase } from "application/use-cases/sports/CreateSports.usecase";
+import { CreateSportInput } from "application/schemas/sports.schema";
 import { DeleteSportUseCase } from "application/use-cases/sports/DeleteSportUseCase";
 import { GetAllSportsUseCase } from "application/use-cases/sports/GetAllSportsUseCase";
 import { GetSportByIdUseCase } from "application/use-cases/sports/GetSportByIdUseCase";
 import { UpdateSportUseCase } from "application/use-cases/sports/UpdateSportUseCase";
 import { NextFunction, Response, Request } from "express";
 import { inject, injectable } from "tsyringe";
+import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
 
 @injectable()
 export class SportsController {
@@ -16,15 +18,24 @@ export class SportsController {
         @inject(DeleteSportUseCase) private readonly deleteSportUseCase: DeleteSportUseCase
     ) { }
 
-    async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+    async create(req: AuthenticatedRequest & Request<unknown, unknown, CreateSportInput>, res: Response, next: NextFunction): Promise<void> {
         try {
-            const body = req.body;
-            if (!body || typeof body !== 'object') {
-                res.status(400).json({ success: false, message: 'Invalid request body' });
+            const requesterUserId = req.user?.uid;
+            if (!requesterUserId) {
+                res.status(401).json({ success: false, message: "User not authenticated" });
                 return;
             }
-            const sport = await this.createSportsUseCase.execute(body);
+            const sport = await this.createSportsUseCase.execute(requesterUserId, req.body);
             res.status(201).json({ success: true, data: sport });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async getIconCatalog(_req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const icons = this.createSportsUseCase.getAvailableIcons();
+            res.status(200).json({ success: true, data: icons });
         } catch (error) {
             next(error);
         }

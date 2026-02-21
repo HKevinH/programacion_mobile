@@ -1,0 +1,52 @@
+.attendance-status {
+    display: flex;
+    width: 100%;
+}
+
+.attendance-status__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.attendance-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 999px;
+    min-height: 36px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--app-text-secondary);
+    background: rgba(15, 23, 42, 0.08);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.attendance-chip.is-active {
+    transform: translateY(-1px);
+    color: var(--app-surface);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+.attendance-chip.is-confirmed.is-active {
+    background: #22c55e;
+}
+
+.attendance-chip.is-pending.is-active {
+    background: #f6c453;
+}
+
+.attendance-chip.is-declined.is-active {
+    background: #f87171;
+}
+
+.attendance-status__badge {
+    border-radius: 999px;
+    padding: 9px 13px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}

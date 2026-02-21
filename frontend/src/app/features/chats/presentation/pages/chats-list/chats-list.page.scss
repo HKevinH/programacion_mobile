@@ -1,0 +1,48 @@
+.chats-searchbar {
+    margin-bottom: 12px;
+}
+
+.chats-list {
+    background: transparent;
+    padding: 0;
+}
+
+.chat-item {
+    --background: var(--app-surface);
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --inner-padding-end: 12px;
+    margin: 8px 0;
+    border: 1px solid var(--app-border);
+}
+
+.chat-name {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--app-text-primary);
+}
+
+.ion-badge {
+    font-size: 12px;
+    min-width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    margin-left: 8px;
+}
+
+.last-message-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--app-text-secondary);
+    font-size: 13px;
+}
+
+.chats-empty-state {
+    min-height: 62vh;
+}

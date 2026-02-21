@@ -1,0 +1,103 @@
+export interface CourtLocationDto {
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+export interface CourtResponseDto {
+  readonly id: string;
+  readonly landlordId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly location: CourtLocationDto;
+  readonly sportIds: string[];
+  readonly rentalPrice: number;
+  readonly allowsOnlinePayment: boolean;
+  readonly imageUrls: string[];
+  readonly isActive: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly distanceKm?: number | null;
+  readonly relevanceScore?: number;
+  readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
+}
+
+export interface DiscoverProfileHintsDto {
+  readonly missingSports: boolean;
+  readonly missingLocation: boolean;
+  readonly shouldSuggestProfileCompletion: boolean;
+}
+
+export interface DiscoverCourtsResponseDto {
+  readonly courts: CourtResponseDto[];
+  readonly personalizationApplied: boolean;
+  readonly profileHints: DiscoverProfileHintsDto;
+}
+
+export type AvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
+
+export interface CourtAvailabilitySlotDto {
+  readonly startAt: string;
+  readonly endAt: string;
+  readonly status: AvailabilitySlotStatus;
+}
+
+export interface CourtAvailabilityResponseDto {
+  readonly courtId: string;
+  readonly date: string;
+  readonly timezone: string;
+  readonly slotDurationMinutes: number;
+  readonly slots: CourtAvailabilitySlotDto[];
+}
+
+export interface CourtAvailabilityWindowDto {
+  readonly startTime: string;
+  readonly endTime: string;
+}
+
+export interface CourtAvailabilityDayRuleDto {
+  readonly dayOfWeek: number;
+  readonly isEnabled: boolean;
+  readonly windows: CourtAvailabilityWindowDto[];
+}
+
+export interface CourtAvailabilityConfigDto {
+  readonly courtId: string;
+  readonly slotDurationMinutes: number;
+  readonly minReservationDurationMinutes: number;
+  readonly timezone: string;
+  readonly weeklyRules: CourtAvailabilityDayRuleDto[];
+  readonly updatedAt: string;
+}
+
+export interface CourtReservationResponseDto {
+  readonly id: string;
+  readonly courtId: string;
+  readonly courtName?: string;
+  readonly athleteId: string;
+  readonly startAt: string;
+  readonly endAt: string;
+  readonly status: string;
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly cancelledAt: string | null;
+}
+
+export interface CourtMetricPeriodDto {
+  readonly key: string;
+  readonly reservationsCount: number;
+  readonly hoursBooked: number;
+}
+
+export interface CourtUsageMetricsDto {
+  readonly courtId: string;
+  readonly from: string;
+  readonly to: string;
+  readonly groupBy: "week" | "month";
+  readonly reservationsCount: number;
+  readonly totalHoursBooked: number;
+  readonly busiestDay: string | null;
+  readonly mostRequestedSlot: string | null;
+  readonly occupancyRate: number;
+  readonly periods: CourtMetricPeriodDto[];
+}

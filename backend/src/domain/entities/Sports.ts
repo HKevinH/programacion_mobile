@@ -9,7 +9,8 @@ import { v4 as uuidv4 } from 'uuid';
 export interface SportProps {
     id?: string;
     name: string;
-    icon: string;
+    iconKey?: string;
+    icon?: string;
     isActive?: boolean;
     updatedAt?: Date;
     createdAt?: Date;
@@ -18,7 +19,7 @@ export interface SportProps {
 export class Sports {
     private readonly _id: string;
     private readonly _name: string;
-    private readonly _icon: string;
+    private readonly _iconKey: string;
     private _isActive: boolean;
 
     private readonly _createdAt: Date
@@ -27,14 +28,14 @@ export class Sports {
     private constructor(props: {
         id: string;
         name: string;
-        icon: string;
+        iconKey: string;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
     }) {
         this._id = props.id;
         this._name = props.name;
-        this._icon = props.icon;
+        this._iconKey = props.iconKey;
         this._isActive = props.isActive;
         this._createdAt = props.createdAt;
         this._updatedAt = props.updatedAt;
@@ -42,11 +43,16 @@ export class Sports {
 
 
     static create(props: SportProps): Sports {
+        const iconKey = props.iconKey ?? props.icon;
+        if (!iconKey) {
+            throw new Error("Sport icon key is required");
+        }
+
         const now = new Date();
         return new Sports({
             id: props.id || uuidv4(),
             name: props.name,
-            icon: props.icon,
+            iconKey,
             isActive: props.isActive ?? true,
             createdAt: props.createdAt || now,
             updatedAt: props.updatedAt || now,
@@ -62,8 +68,13 @@ export class Sports {
         return this._name;
     }
 
+    get iconKey(): string {
+        return this._iconKey;
+    }
+
+    // Compatibilidad hacia atras con payloads que aun usan "icon".
     get icon(): string {
-        return this._icon;
+        return this._iconKey;
     }
 
     get isActive(): boolean {
@@ -95,7 +106,8 @@ export class Sports {
         return {
             id: this._id,
             name: this._name,
-            icon: this._icon,
+            iconKey: this._iconKey,
+            icon: this._iconKey,
             isActive: this._isActive,
             createdAt: this._createdAt,
             updatedAt: this._updatedAt,
@@ -106,7 +118,7 @@ export class Sports {
         return new Sports({
             id: this._id,
             name: this._name,
-            icon: this._icon,
+            iconKey: this._iconKey,
             isActive: this._isActive,
             createdAt: this._createdAt,
             updatedAt: this._updatedAt,

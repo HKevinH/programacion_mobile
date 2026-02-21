@@ -15,15 +15,26 @@ export class ExpressServer {
 
     private setupMiddleware(): void {
         const corsOptions: cors.CorsOptions = {
-            origin: envConfig.isDevelopment
-                ? true
-                : envConfig.wsCorsOrigin.split(',').map(o => o.trim()),
+            origin: (origin, callback) => {
+                if (!origin) {
+                    callback(null, true);
+                    return;
+                }
+
+                if (envConfig.httpCorsOrigins.includes(origin)) {
+                    callback(null, true);
+                    return;
+                }
+
+                callback(new Error(`Origin ${origin} not allowed by CORS`));
+            },
             credentials: true,
             methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
             allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
         };
 
         this.app.use(cors(corsOptions));
+        this.app.options('*', cors(corsOptions));
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
 

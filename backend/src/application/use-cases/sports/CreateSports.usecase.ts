@@ -1,7 +1,11 @@
 
-
-import { Sports, SportProps } from "../../../domain/entities/Sports";
+import { CreateSportsDTO, SportsResponseDTO } from "../../dto/SportsDTO";
+import { SPORT_ICON_CATALOG, isValidSportIconKey } from "../../constants/sport-icon-catalog";
+import { Sports } from "../../../domain/entities/Sports";
+import { UserRole } from "../../../domain/entities/User";
+import { UserNotAuthorized, UserNotFoundError } from "../../../domain/errors/DomainErrors";
 import { SportsRepository } from "../../../domain/repositories/SportsRepository";
+import { UserRepository } from "../../../domain/repositories/UserRepository";
 import { injectable, inject } from "tsyringe";
 import { Logger } from "../../../shared/logger/Logger";
 
@@ -18,11 +22,29 @@ import { Logger } from "../../../shared/logger/Logger";
 export class CreateSportsUseCase {
     constructor(
         @inject('SportsRepository') private readonly sportsRepository: SportsRepository,
+        @inject('UserRepository') private readonly userRepository: UserRepository,
         @inject('Logger') private readonly logger: Logger
     ) { }
 
-    async execute(dto: SportProps): Promise<SportProps> {
+    async execute(requesterUserId: string, dto: CreateSportsDTO): Promise<SportsResponseDTO> {
         this.logger.info(`[CreateSports] Attempting to create sport: ${dto.name}`);
+        const requester = await this.userRepository.findById(requesterUserId);
+
+        if (!requester) {
+            this.logger.error(`[CreateSports] Requester user not found: ${requesterUserId}`);
+            throw new UserNotFoundError(requesterUserId);
+        }
+
+        if (requester.role !== UserRole.ADMIN) {
+            this.logger.warn(`[CreateSports] User ${requesterUserId} tried to create sport without admin role`);
+            throw new UserNotAuthorized(requesterUserId);
+        }
+
+        if (!isValidSportIconKey(dto.iconKey)) {
+            this.logger.warn(`[CreateSports] Invalid icon key: ${dto.iconKey}`);
+            throw new Error(`Icon key "${dto.iconKey}" is not allowed`);
+        }
+
         const sport = Sports.create(dto);
         const existingSport = await this.sportsRepository.findByName(sport.name);
 
@@ -33,12 +55,10 @@ export class CreateSportsUseCase {
 
         await this.sportsRepository.save(sport);
         this.logger.info(`[CreateSports] Sport created successfully: ${sport.id}`);
-        const data = Sports.create({
-            id: sport.id,
-            name: sport.name,
-            icon: sport.icon,
-            isActive: sport.isActive,
-        });
-        return data;
+        return sport.toPrimitives();
+    }
+
+    getAvailableIcons() {
+        return SPORT_ICON_CATALOG;
     }
 }

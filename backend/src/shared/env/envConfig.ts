@@ -2,11 +2,35 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const parseOrigins = (origins: string | undefined, fallback: string[]): string[] => {
+    const parsed = (origins ?? '')
+        .split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean);
+
+    return parsed.length > 0 ? parsed : fallback;
+};
+
 export const envConfig = {
     // -- Server --
     port: parseInt(process.env.PORT ?? '3000', 10),
     nodeEnv: process.env.NODE_ENV ?? 'development',
-    wsCorsOrigin: process.env.WS_CORS_ORIGIN ?? 'http://localhost:8100',
+    httpCorsOrigins: parseOrigins(process.env.HTTP_CORS_ORIGIN, [
+        'http://localhost:4200',
+        'http://localhost:8100',
+        'capacitor://localhost',
+        'ionic://localhost',
+    ]),
+    wsCorsOrigins: parseOrigins(
+        process.env.WS_CORS_ORIGIN ?? process.env.HTTP_CORS_ORIGIN,
+        [
+            'http://localhost:4200',
+            'http://localhost:8100',
+            'https://localhost',
+            'capacitor://localhost',
+            'ionic://localhost',
+        ]
+    ),
 
     // -- Firebase --
     firebase: {

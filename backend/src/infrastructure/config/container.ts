@@ -1,51 +1,122 @@
-import 'reflect-metadata';
-import { container } from 'tsyringe';
-import { ConsoleLogger } from '../../shared/logger/Logger';
-import { envConfig } from '../../shared/env/envConfig';
-import { FirestoreUserRepository } from '../repositories/FirestoreUserRepository';
-import { FirebaseAuthService } from '../auth/FirebaseAuthService';
-import { FirebaseInitializer } from './firebase';
-import { FirestoreSportsRepository } from 'infrastructure/repositories/FirestoreSportsRepository';
-import { FirebaseFriendRepository } from 'infrastructure/repositories/FirebaseFriendRepository';
+import "reflect-metadata";
+import { container } from "tsyringe";
+import { ConsoleLogger } from "../../shared/logger/Logger";
+import { envConfig } from "../../shared/env/envConfig";
+import { FirestoreUserRepository } from "../repositories/FirestoreUserRepository";
+import { FirebaseAuthService } from "../auth/FirebaseAuthService";
+import { FirebaseInitializer } from "./firebase";
+import { FirestoreSportsRepository } from "@infrastructure/repositories/FirestoreSportsRepository";
+import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
+import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
+import { FirebaseProfileImageStorageService } from "../storage/FirebaseProfileImageStorageService";
+import { EventBusService } from "application/services/EventBusService";
+import { FirestorePushTokenRepository } from "../repositories/FirestorePushTokenRepository";
+import { FirebasePushNotificationService } from "../notifications/FirebasePushNotificationService";
+import { FirestoreCourtRepository } from "../repositories/FirestoreCourtRepository";
+import { FirestoreCourtAvailabilityRepository } from "../repositories/FirestoreCourtAvailabilityRepository";
+import { FirestoreCourtReservationRepository } from "../repositories/FirestoreCourtReservationRepository";
+import { FirebaseCourtImageStorageService } from "../storage/FirebaseCourtImageStorageService";
+import { FirestoreGroupRepository } from "../repositories/FirestoreGroupRepository";
+import { FirestoreGroupMemberRepository } from "../repositories/FirestoreGroupMemberRepository";
 
 /**
  * Inyeccion de dependencias
- * @description Registra todas las implementaciones para sus interfaces aquí.
+ * @description Registra todas las implementaciones para sus interfaces aqui.
  *
- * Este es el COMPOSITION ROOT — el único lugar donde las clases concretas
+ * Este es el COMPOSITION ROOT - el unico lugar donde las clases concretas
  * se enlazan con sus interfaces.
  */
 export function configureDependencies(): void {
-    const logger = new ConsoleLogger();
+  const logger = new ConsoleLogger();
 
-    container.registerSingleton('Logger', ConsoleLogger);
+  container.registerSingleton("Logger", ConsoleLogger);
+  container.registerSingleton(EventBusService, EventBusService);
 
-    // -- Repositories & Services --
-    if (envConfig.hasFirebaseServiceAccountFile || envConfig.hasFirebaseInlineCredentials) {
-        FirebaseInitializer.initialize(logger);
-        const firestore = FirebaseInitializer.getFirestore();
+  if (
+    envConfig.hasFirebaseServiceAccountFile ||
+    envConfig.hasFirebaseInlineCredentials
+  ) {
+    FirebaseInitializer.initialize(logger);
+    const firestore = FirebaseInitializer.getFirestore();
 
-        container.register('UserRepository', {
-            useValue: new FirestoreUserRepository(firestore),
-        });
-        logger.info('[DI] UserRepository → FirestoreUserRepository');
+    const userRepo = new FirestoreUserRepository(firestore);
+    container.register("UserRepository", { useValue: userRepo });
+    logger.info("[DI] UserRepository -> FirestoreUserRepository");
 
-        container.register('FirebaseAuthService', {
-            useValue: new FirebaseAuthService(logger),
-        });
-        logger.info('[DI] FirebaseAuthService → FirebaseAuthService');
+    container.register("FirebaseAuthService", {
+      useValue: new FirebaseAuthService(logger),
+    });
+    logger.info("[DI] FirebaseAuthService -> FirebaseAuthService");
 
-        container.register('SportsRepository', {
-            useValue: new FirestoreSportsRepository(firestore),
-        });
-        logger.info('[DI] SportsRepository → FirestoreSportsRepository');
+    container.register("ProfileImageStorageService", {
+      useValue: new FirebaseProfileImageStorageService(),
+    });
+    logger.info("[DI] ProfileImageStorageService -> FirebaseProfileImageStorageService");
 
-        container.register('FriendRepository', {
-            useValue: new FirebaseFriendRepository(firestore),
-        });
+    container.register("SportsRepository", {
+      useValue: new FirestoreSportsRepository(firestore),
+    });
+    container.register("CourtRepository", {
+      useValue: new FirestoreCourtRepository(firestore),
+    });
+    container.register("CourtAvailabilityRepository", {
+      useValue: new FirestoreCourtAvailabilityRepository(firestore),
+    });
 
-        logger.info('[DI] FriendRepository → FirebaseFriendRepository');
-    } else {
-        logger.warn('[DI] UserRepository  (no Firebase credentials found)');
-    }
+    const courtReservationRepo = new FirestoreCourtReservationRepository(firestore);
+    container.register("CourtReservationRepository", {
+      useValue: courtReservationRepo,
+    });
+
+    container.register("GroupRepository", {
+      useValue: new FirestoreGroupRepository(firestore),
+    });
+    container.register("GroupMemberRepository", {
+      useValue: new FirestoreGroupMemberRepository(firestore),
+    });
+    container.register("ReservationReadRepository", {
+      useValue: {
+        async canUseReservation(
+          courtReservationId: string,
+          requesterUserId: string,
+          expectedCourtId?: string,
+        ): Promise<boolean> {
+          const reservation = await courtReservationRepo.findById(courtReservationId);
+          if (!reservation || reservation.athleteId !== requesterUserId) {
+            return false;
+          }
+
+          if (expectedCourtId && reservation.courtId !== expectedCourtId) {
+            return false;
+          }
+
+          return true;
+        },
+      },
+    });
+
+    container.register("CourtImageStorageService", {
+      useValue: new FirebaseCourtImageStorageService(),
+    });
+
+    container.register("FriendRepository", {
+      useValue: new FirebaseFriendRepository(firestore),
+    });
+
+    const messageRepo = new FirebaseMessageRepository(userRepo);
+    container.register("MessageRepository", { useValue: messageRepo });
+
+    container.register("PushTokenRepository", {
+      useValue: new FirestorePushTokenRepository(firestore),
+    });
+
+    container.register("PushNotificationService", {
+      useClass: FirebasePushNotificationService,
+    });
+  } else {
+    logger.warn("[DI] UserRepository (no Firebase credentials found)");
+    throw new Error(
+      "Firebase credentials are required to start the backend. Set FIREBASE_SERVICE_ACCOUNT_PATH or inline Firebase env vars.",
+    );
+  }
 }

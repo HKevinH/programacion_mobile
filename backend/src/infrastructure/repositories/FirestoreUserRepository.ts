@@ -1,5 +1,5 @@
 import * as admin from 'firebase-admin';
-import { User } from '../../domain/entities/User';
+import { AthletePreferences, User, UserRole } from '../../domain/entities/User';
 import { UserRepository } from '../../domain/repositories/UserRepository';
 
 /**
@@ -15,11 +15,13 @@ export class FirestoreUserRepository implements UserRepository {
 
     async save(user: User): Promise<void> {
         const data = user.toPrimitives();
+        const athletePreferences = this.toFirestoreAthletePreferences(data.athletePreferences ?? null);
         await this.collection.doc(data.id).set({
             ...data,
             birthDate: admin.firestore.Timestamp.fromDate(data.birthDate),
             createdAt: admin.firestore.Timestamp.fromDate(data.createdAt),
             updatedAt: admin.firestore.Timestamp.fromDate(data.updatedAt),
+            athletePreferences,
         }, { merge: true });
     }
 
@@ -99,6 +101,7 @@ export class FirestoreUserRepository implements UserRepository {
             birthDate: data.birthDate instanceof admin.firestore.Timestamp
                 ? data.birthDate.toDate()
                 : new Date(data.birthDate),
+            profileImageUrl: data.profileImageUrl ?? data.photoUrl ?? data.photoURL ?? null,
             isOnline: data.isOnline ?? false,
             createdAt: data.createdAt instanceof admin.firestore.Timestamp
                 ? data.createdAt.toDate()
@@ -106,7 +109,75 @@ export class FirestoreUserRepository implements UserRepository {
             updatedAt: data.updatedAt instanceof admin.firestore.Timestamp
                 ? data.updatedAt.toDate()
                 : new Date(data.updatedAt),
-            role: data.role,
+            role: this.mapRole(data.role),
+            athletePreferences: this.toDomainAthletePreferences(data.athletePreferences),
         });
+    }
+
+    private toFirestoreAthletePreferences(preferences: AthletePreferences | null): Record<string, unknown> | null {
+        if (!preferences) {
+            return null;
+        }
+
+        return {
+            favoriteSportIds: preferences.favoriteSportIds,
+            baseLocation: preferences.baseLocation,
+            updatedAt: admin.firestore.Timestamp.fromDate(preferences.updatedAt),
+        };
+    }
+
+    private toDomainAthletePreferences(raw: unknown): AthletePreferences | null {
+        if (!raw || typeof raw !== 'object') {
+            return null;
+        }
+
+        const typed = raw as {
+            favoriteSportIds?: unknown;
+            baseLocation?: unknown;
+            updatedAt?: unknown;
+        };
+
+        const favoriteSportIds = Array.isArray(typed.favoriteSportIds)
+            ? typed.favoriteSportIds.map((value) => String(value)).filter((value) => value.trim().length > 0)
+            : [];
+
+        const rawLocation = typed.baseLocation as
+            | { latitude?: unknown; longitude?: unknown; city?: unknown; address?: unknown }
+            | null
+            | undefined;
+        const hasCoordinates =
+            rawLocation &&
+            rawLocation.latitude !== undefined &&
+            rawLocation.longitude !== undefined;
+
+        const baseLocation = hasCoordinates
+            ? {
+                latitude: Number(rawLocation.latitude),
+                longitude: Number(rawLocation.longitude),
+                city: typeof rawLocation.city === 'string' ? rawLocation.city : undefined,
+                address: typeof rawLocation.address === 'string' ? rawLocation.address : undefined,
+            }
+            : null;
+
+        const updatedAt = typed.updatedAt instanceof admin.firestore.Timestamp
+            ? typed.updatedAt.toDate()
+            : new Date(
+                typeof typed.updatedAt === 'string' || typeof typed.updatedAt === 'number'
+                    ? typed.updatedAt
+                    : Date.now(),
+            );
+
+        return {
+            favoriteSportIds,
+            baseLocation,
+            updatedAt,
+        };
+    }
+
+    private mapRole(role: unknown): UserRole {
+        if (role === UserRole.ADMIN) return UserRole.ADMIN;
+        if (role === UserRole.ATHLETE) return UserRole.ATHLETE;
+        if (role === UserRole.COURT_LANDLORD) return UserRole.COURT_LANDLORD;
+        return UserRole.USER;
     }
 }

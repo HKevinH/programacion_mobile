@@ -1,0 +1,166 @@
+﻿<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content group-detail-content">
+    <div class="app-page-container group-detail-page">
+        <ion-button class="group-detail__back" fill="clear" size="small" (click)="goBack()">
+            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+            Volver
+        </ion-button>
+
+        <ion-note class="group-detail__error" *ngIf="error$ | async as error">
+            {{ error }}
+        </ion-note>
+        <ion-note class="group-detail__success" *ngIf="successMessage$ | async as success">
+            {{ success }}
+        </ion-note>
+
+        <div class="group-detail__loading" *ngIf="isLoading$ | async">
+            <ion-spinner name="crescent"></ion-spinner>
+        </div>
+
+        <ng-container *ngIf="group as selected">
+            <section class="group-hero app-card">
+                <div class="group-hero__top-row">
+                    <ion-badge [color]="resolveGroupLifecycleColor()" class="group-hero__status">
+                        {{ resolveGroupLifecycleLabel() }}
+                    </ion-badge>
+                </div>
+
+                <h1>{{ selected.name }}</h1>
+                <p>{{ selected.description || 'Grupo deportivo sin descripción' }}</p>
+
+                <div class="group-hero__meta" *ngIf="sports$ | async as sports">
+                    <article class="group-hero__meta-item">
+                        <span class="meta-label">Deporte</span>
+                        <strong>{{ resolveSportName(sports) }}</strong>
+                    </article>
+                    <article class="group-hero__meta-item">
+                        <span class="meta-label">Fecha y hora</span>
+                        <strong>{{ selected.eventDateTime | date:'fullDate' }}</strong>
+                        <small>{{ selected.eventDateTime | date:'shortTime' }}</small>
+                    </article>
+                    <article class="group-hero__meta-item">
+                        <span class="meta-label">Creador</span>
+                        <strong>{{ resolveCreatorName() }}</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="group-section app-card">
+                <header class="group-section__header">
+                    <h3>Cancha asociada</h3>
+                    <ion-badge [color]="hasReservation() ? 'success' : 'medium'" class="group-section__state">
+                        {{ hasReservation() ? 'Reserva confirmada' : 'Sin reserva' }}
+                    </ion-badge>
+                </header>
+
+                <div class="court-card" *ngIf="selected.courtReservationId; else noReservation">
+                    <ng-container *ngIf="selected.reservationSummary; else reservationFallback">
+                        <h4>{{ selected.reservationSummary.name }}</h4>
+                        <p>{{ selected.reservationSummary.location }}</p>
+                        <div class="court-card__meta">
+                            <span>{{ selected.reservationSummary.date | date:'mediumDate' }}</span>
+                            <span>{{ selected.reservationSummary.date | date:'shortTime' }}</span>
+                            <span>
+                                {{ selected.reservationSummary.price | currency:'USD':'symbol':'1.0-0' }}
+                            </span>
+                        </div>
+                    </ng-container>
+                    <ng-template #reservationFallback>
+                        <h4>ID de reserva</h4>
+                        <p>{{ selected.courtReservationId }}</p>
+                    </ng-template>
+                </div>
+
+                <ng-template #noReservation>
+                    <div class="court-card court-card--empty">
+                        Aún no hay una cancha asociada a este grupo.
+                    </div>
+                </ng-template>
+
+                <div class="reservation-editor" *ngIf="isAdmin">
+                    <ion-button fill="clear" size="small" (click)="toggleReservationEditor()">
+                        <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
+                        Cambiar reserva
+                    </ion-button>
+
+                    <div class="reservation-editor__panel" *ngIf="isReservationEditorOpen">
+                        <ion-item lines="none">
+                            <ion-label position="stacked">Reserva asociada</ion-label>
+                            <ion-select
+                                [value]="selectedReservationId"
+                                interface="popover"
+                                placeholder="Selecciona una reserva valida"
+                                (ionChange)="onReservationSelected($any($event.detail.value))"
+                            >
+                                <ion-select-option value="">Sin reserva</ion-select-option>
+                                <ion-select-option *ngFor="let reservation of myReservations" [value]="reservation.id">
+                                    {{ reservationDisplayLabel(reservation) }}
+                                </ion-select-option>
+                            </ion-select>
+                        </ion-item>
+
+                        <small *ngIf="loadingReservations">Cargando tus reservas...</small>
+                        <small *ngIf="!loadingReservations && myReservations.length === 0">
+                            No tienes reservas activas para asociar.
+                        </small>
+
+                        <ion-button expand="block" fill="solid" color="primary" (click)="onUpdateReservation()">
+                            Guardar reserva
+                        </ion-button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="group-section app-card">
+                <header class="group-section__header">
+                    <h3>Tu asistencia</h3>
+                </header>
+                <app-attendance-status
+                    [status]="resolveCurrentUserAttendanceStatus()"
+                    [editable]="true"
+                    (statusChange)="onUpdateAttendance($event)"
+                ></app-attendance-status>
+            </section>
+
+            <section class="group-section app-card">
+                <header class="group-section__header">
+                    <h3>Miembros</h3>
+                </header>
+
+                <app-member-selector
+                    *ngIf="isAdmin"
+                    [availableFriends]="friends"
+                    [excludedUserIds]="memberIds"
+                    [isLoading]="(isLoading$ | async) || false"
+                    (addMember)="onAddMember($event)"
+                ></app-member-selector>
+
+                <div class="members-list">
+                    <article class="member-row" *ngFor="let member of selected.members">
+                        <div class="member-row__identity">
+                            <app-avatar [src]="resolveMemberPhoto(member)" size="sm"></app-avatar>
+                            <div>
+                                <strong>{{ resolveMemberName(member) }}</strong>
+                                <small>{{ resolveRoleLabel(member.role) }}</small>
+                            </div>
+                        </div>
+
+                        <div class="member-row__actions">
+                            <app-attendance-status [status]="member.attendanceStatus"></app-attendance-status>
+                            <ion-button
+                                *ngIf="isAdmin && member.role !== 'ADMIN'"
+                                fill="clear"
+                                size="small"
+                                color="danger"
+                                (click)="onRemoveMember(member.userId)"
+                            >
+                                <ion-icon name="trash-outline"></ion-icon>
+                            </ion-button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </ng-container>
+    </div>
+</ion-content>

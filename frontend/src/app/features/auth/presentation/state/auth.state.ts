@@ -1,12 +1,17 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of, EMPTY } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, from, Observable } from 'rxjs';
+import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
 import { User } from '../../domain/entities/user.entity';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
 import { LoginUserUseCase } from '../../application/use-cases/login-user.use-case';
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
+import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
+import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
+import { UpdateAthletePreferencesUseCase } from '../../application/use-cases/update-athlete-preferences.use-case';
 import { TokenService } from '../../infrastructure/services/token.service';
+import { PushNotificationsService } from 'src/app/core/services/push-notifications.service';
+import { ChatState } from 'src/app/features/chats/presentation/state/chat.state';
 
 /**
  * AuthState — Presentation layer.
@@ -53,7 +58,12 @@ export class AuthState {
         private readonly registerUseCase: RegisterUserUseCase,
         private readonly loginUseCase: LoginUserUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
+        private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
+        private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
+        private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
         private readonly tokenService: TokenService,
+        private readonly pushNotificationsService: PushNotificationsService,
+        private readonly chatState: ChatState,
     ) {
         // Checkear sesión existente
         this.checkExistingSession();
@@ -63,9 +73,16 @@ export class AuthState {
         return this.stateSubject.value;
     }
 
-    register(email: string, password: string, displayName: string, lastName: string, birthDate: string): Observable<AuthSession> {
+    register(
+        email: string,
+        password: string,
+        displayName: string,
+        lastName: string,
+        birthDate: string,
+        role: 'athlete' | 'court_landlord',
+    ): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate).pipe(
+        return this.registerUseCase.execute(email, password, displayName, lastName, birthDate, role).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
@@ -91,10 +108,10 @@ export class AuthState {
 
     logout(): Observable<void> {
         this.patchState({ isLoading: true, error: null });
-        return this.logoutUseCase.execute().pipe(
+        return from(this.pushNotificationsService.unregisterCurrentToken()).pipe(
+            switchMap(() => this.logoutUseCase.execute()),
             tap(() => this.onLogout()),
             catchError(() => {
-                // Even if API fails, clear local session
                 this.onLogout();
                 return EMPTY;
             }),
@@ -106,7 +123,59 @@ export class AuthState {
         this.patchState({ error: null });
     }
 
+    updateProfileImage(file: File): Observable<{ profileImageUrl: string }> {
+        this.patchState({ isLoading: true, error: null });
+        return this.updateProfileImageUseCase.execute(file).pipe(
+            tap(({ profileImageUrl }) => {
+                const currentUser = this.snapshot.user;
+                if (!currentUser) return;
+
+                this.patchState({
+                    user: {
+                        ...currentUser,
+                        profileImageUrl,
+                        photoUrl: profileImageUrl,
+                        updatedAt: new Date(),
+                    },
+                });
+            }),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    updateAthletePreferences(params: {
+        favoriteSportIds: string[];
+        baseLocation: {
+            latitude: number;
+            longitude: number;
+            city?: string;
+            address?: string;
+        } | null;
+    }): Observable<User> {
+        this.patchState({ isLoading: true, error: null });
+        return this.updateAthletePreferencesUseCase.execute(params).pipe(
+            tap((updatedUser) => {
+                this.patchState({
+                    user: {
+                        ...(this.snapshot.user ?? updatedUser),
+                        ...updatedUser,
+                    },
+                });
+            }),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
     private onAuthSuccess(session: AuthSession): void {
+        this.chatState.startSession(session.accessToken);
         this.patchState({
             user: session.user,
             isAuthenticated: true,
@@ -115,19 +184,44 @@ export class AuthState {
     }
 
     private onLogout(): void {
+        this.chatState.resetSession();
         this.tokenService.clearTokens();
         this.patchState({ ...initialState });
     }
 
     private checkExistingSession(): void {
-        if (this.tokenService.hasTokens()) {
-            const token = this.tokenService.getAccessToken();
-            if (token && !this.tokenService.isTokenExpired(token)) {
-                this.patchState({ isAuthenticated: true });
-            } else {
-                this.tokenService.clearTokens();
-            }
+        const token = this.tokenService.getAccessToken();
+        if (!token) {
+            return;
         }
+
+        if (this.tokenService.isTokenExpired(token)) {
+            this.onLogout();
+            return;
+        }
+
+        this.patchState({
+            isAuthenticated: true,
+            isLoading: true,
+            error: null,
+        });
+        this.chatState.startSession(token);
+
+        this.getCurrentUserUseCase.execute().pipe(
+            tap(user => {
+                this.patchState({
+                    user,
+                    isAuthenticated: true,
+                    error: null,
+                });
+            }),
+            catchError(err => {
+                this.onLogout();
+                this.patchState({ error: this.extractError(err) });
+                return EMPTY;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        ).subscribe();
     }
 
     private patchState(patch: Partial<AuthStateModel>): void {

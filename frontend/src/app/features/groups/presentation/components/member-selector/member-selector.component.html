@@ -1,0 +1,42 @@
+<section class="member-selector">
+    <ion-button
+        class="member-selector__toggle"
+        fill="solid"
+        color="primary"
+        [disabled]="isLoading || selectableFriends.length === 0"
+        (click)="togglePanel()"
+    >
+        <ion-icon slot="start" name="person-add-outline"></ion-icon>
+        Agregar miembro
+    </ion-button>
+
+    <div class="member-selector__panel" *ngIf="isPanelOpen">
+        <header class="member-selector__header">
+            <h4>Selecciona un amigo</h4>
+            <ion-button fill="clear" size="small" (click)="togglePanel()">
+                Cerrar
+            </ion-button>
+        </header>
+
+        <div class="member-selector__empty" *ngIf="selectableFriends.length === 0">
+            No hay amigos disponibles para agregar.
+        </div>
+
+        <div class="member-selector__list" *ngIf="selectableFriends.length > 0">
+            <article class="member-selector__friend" *ngFor="let friend of selectableFriends">
+                <div class="member-selector__friend-info">
+                    <app-avatar [src]="friend.friendPhotoUrl" size="sm"></app-avatar>
+                    <span>{{ friend.friendName }}</span>
+                </div>
+                <ion-button
+                    fill="solid"
+                    size="small"
+                    [disabled]="isLoading"
+                    (click)="onAddMember(friend.friendId)"
+                >
+                    Agregar
+                </ion-button>
+            </article>
+        </div>
+    </div>
+</section>
