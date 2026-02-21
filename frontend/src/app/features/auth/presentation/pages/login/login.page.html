@@ -1,13 +1,20 @@
 <ion-content class="auth-content" [fullscreen]="true">
+  <div class="auth-background">
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+  </div>
+
   <div class="auth-container">
 
     <!-- Logo / Header -->
     <div class="auth-header">
       <div class="auth-logo">
-        <ion-icon name="shield-checkmark-outline" color="primary"></ion-icon>
+        <div class="logo-inner">
+          <ion-icon name="tennisball-outline" color="primary-contrast"></ion-icon>
+        </div>
       </div>
-      <h1 class="auth-title">Bienvenido</h1>
-      <p class="auth-subtitle">Inicia sesión para continuar</p>
+      <h1 class="auth-title">¡Bienvenido de vuelta!</h1>
+      <p class="auth-subtitle">Ingresa a tu cuenta para continuar</p>
     </div>
 
     <ion-card *ngIf="error$ | async as error" class="error-card" color="danger">
@@ -20,13 +27,14 @@
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
 
       <div class="form-field">
-        <ion-item lines="none" class="custom-input app-input-item"
-          [class.input-error]="emailControl?.touched && emailControl?.invalid">
-          <ion-icon name="mail-outline" slot="start" class="field-icon"></ion-icon>
-          <ion-input formControlName="email" type="email" placeholder="Correo electrónico" autocomplete="email"
-            inputmode="email">
+        <label class="field-label">Correo electrónico</label>
+        <div class="input-wrapper" [class.input-error]="emailControl?.touched && emailControl?.invalid"
+             [class.input-focused]="emailFocused">
+          <ion-icon name="mail-outline" class="input-icon"></ion-icon>
+          <ion-input formControlName="email" type="email" placeholder="tu@email.com" autocomplete="email"
+            inputmode="email" (ionFocus)="emailFocused = true" (ionBlur)="emailFocused = false">
           </ion-input>
-        </ion-item>
+        </div>
         <div class="field-errors" *ngIf="emailControl?.touched && emailControl?.invalid">
           <span *ngIf="emailControl?.errors?.['required']">El correo es requerido</span>
           <span *ngIf="emailControl?.errors?.['email']">Formato de correo inválido</span>
@@ -34,19 +42,28 @@
       </div>
 
       <div class="form-field">
-        <ion-item lines="none" class="custom-input app-input-item"
-          [class.input-error]="passwordControl?.touched && passwordControl?.invalid">
-          <ion-icon name="lock-closed-outline" slot="start" class="field-icon"></ion-icon>
-          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="Contraseña"
-            autocomplete="current-password">
+        <label class="field-label">Contraseña</label>
+        <div class="input-wrapper" [class.input-error]="passwordControl?.touched && passwordControl?.invalid"
+             [class.input-focused]="passwordFocused">
+          <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
+          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" 
+            placeholder="••••••••" autocomplete="current-password"
+            (ionFocus)="passwordFocused = true" (ionBlur)="passwordFocused = false">
           </ion-input>
-          <ion-button fill="clear" slot="end" (click)="togglePassword()" class="toggle-pwd-btn" type="button">
+          <ion-button fill="clear" (click)="togglePassword()" class="toggle-pwd-btn" type="button">
             <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" slot="icon-only"></ion-icon>
           </ion-button>
-        </ion-item>
+        </div>
         <div class="field-errors" *ngIf="passwordControl?.touched && passwordControl?.invalid">
           <span *ngIf="passwordControl?.errors?.['required']">La contraseña es requerida</span>
         </div>
+      </div>
+
+      <div class="form-options">
+        <ion-checkbox formControlName="rememberMe" class="remember-checkbox">
+          <ion-label>Recordarme</ion-label>
+        </ion-checkbox>
+        <a class="forgot-link">¿Olvidaste tu contraseña?</a>
       </div>
 
       <ion-button expand="block" type="submit" class="btn-gradient submit-btn" [disabled]="(isLoading$ | async)">
@@ -57,9 +74,22 @@
     </form>
 
     <div class="auth-footer">
-      <p>¿No tienes cuenta?
-        <a routerLink="/auth/register" class="auth-link">Regístrate aquí</a>
-      </p>
+      <p>¿No tienes cuenta? <a routerLink="/auth/register" class="auth-link">Regístrate gratis</a></p>
+    </div>
+
+    <div class="auth-divider">
+      <span>o continúa con</span>
+    </div>
+
+    <div class="social-buttons">
+      <ion-button fill="outline" class="social-btn google-btn">
+        <ion-icon name="logo-google" slot="start"></ion-icon>
+        Google
+      </ion-button>
+      <ion-button fill="outline" class="social-btn apple-btn">
+        <ion-icon name="logo-apple" slot="start"></ion-icon>
+        Apple
+      </ion-button>
     </div>
 
   </div>
