@@ -1,42 +1,43 @@
-// ──────────────────────────────────────────────
-// Ionic Theme Variables
-// ──────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// AIRBNB-INSPIRED THEME - JustoApp
+// Inspired by Airbnb's design language: warm, inviting, clean
+// ═══════════════════════════════════════════════════════════════
 
 // ─── LIGHT THEME (default) ───
 :root {
-  // Primary
-  --ion-color-primary: #576a8f;
-  --ion-color-primary-rgb: 87, 106, 143;
+  // ═══ Primary (Airbnb Coral - "Rausch") ═══
+  --ion-color-primary: #ff5a5f;
+  --ion-color-primary-rgb: 255, 90, 95;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #4d5f7f;
-  --ion-color-primary-tint: #6c7ea0;
+  --ion-color-primary-shade: #e04e54;
+  --ion-color-primary-tint: #ff6b70;
 
-  // Secondary
-  --ion-color-secondary: #b7bdf7;
-  --ion-color-secondary-rgb: 183, 189, 247;
-  --ion-color-secondary-contrast: #1e293b;
-  --ion-color-secondary-contrast-rgb: 30, 41, 59;
-  --ion-color-secondary-shade: #a2a8db;
-  --ion-color-secondary-tint: #c4c9f8;
+  // ═══ Secondary (Airbnb Gray - "Hof") ═══
+  --ion-color-secondary: #484848;
+  --ion-color-secondary-rgb: 72, 72, 72;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #3f3f3f;
+  --ion-color-secondary-tint: #5a5a5a;
 
-  // Tertiary
-  --ion-color-tertiary: #8b5cf6;
-  --ion-color-tertiary-rgb: 139, 92, 246;
+  // ═══ Tertiary (Airbnb Teal) ═══
+  --ion-color-tertiary: #00a699;
+  --ion-color-tertiary-rgb: 0, 166, 153;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #7a51d8;
-  --ion-color-tertiary-tint: #976df7;
+  --ion-color-tertiary-shade: #009287;
+  --ion-color-tertiary-tint: #1ab3a8;
 
-  // Success
-  --ion-color-success: #10b981;
-  --ion-color-success-rgb: 16, 185, 129;
+  // ═══ Success (Green) ═══
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #0ea372;
-  --ion-color-success-tint: #28c08e;
+  --ion-color-success-shade: #1ead52;
+  --ion-color-success-tint: #38cc6f;
 
-  // Warning
+  // ═══ Warning (Amber) ═══
   --ion-color-warning: #f59e0b;
   --ion-color-warning-rgb: 245, 158, 11;
   --ion-color-warning-contrast: #000000;
@@ -44,7 +45,7 @@
   --ion-color-warning-shade: #d88b0a;
   --ion-color-warning-tint: #f6a823;
 
-  // Danger
+  // ═══ Danger (Red) ═══
   --ion-color-danger: #ef4444;
   --ion-color-danger-rgb: 239, 68, 68;
   --ion-color-danger-contrast: #ffffff;
@@ -52,170 +53,385 @@
   --ion-color-danger-shade: #d23c3c;
   --ion-color-danger-tint: #f15757;
 
-  // Light
-  --ion-color-light: #f8fafc;
-  --ion-color-light-rgb: 248, 250, 252;
-  --ion-color-light-contrast: #0f172a;
-  --ion-color-light-contrast-rgb: 15, 23, 42;
-  --ion-color-light-shade: #dae0e5;
-  --ion-color-light-tint: #f9fbfc;
+  // ═══ Light (Background) ═══
+  --ion-color-light: #f7f7f7;
+  --ion-color-light-rgb: 247, 247, 247;
+  --ion-color-light-contrast: #222222;
+  --ion-color-light-contrast-rgb: 34, 34, 34;
+  --ion-color-light-shade: #d9d9d9;
+  --ion-color-light-tint: #f8f8f8;
 
-  // Medium
-  --ion-color-medium: #64748b;
-  --ion-color-medium-rgb: 100, 116, 139;
+  // ═══ Medium (Gray) ═══
+  --ion-color-medium: #767676;
+  --ion-color-medium-rgb: 118, 118, 118;
   --ion-color-medium-contrast: #ffffff;
   --ion-color-medium-contrast-rgb: 255, 255, 255;
-  --ion-color-medium-shade: #58667a;
-  --ion-color-medium-tint: #748297;
+  --ion-color-medium-shade: #686868;
+  --ion-color-medium-tint: #848484;
 
-  // Dark
-  --ion-color-dark: #1e293b;
-  --ion-color-dark-rgb: 30, 41, 59;
+  // ═══ Dark (Text) ═══
+  --ion-color-dark: #222222;
+  --ion-color-dark-rgb: 34, 34, 34;
   --ion-color-dark-contrast: #ffffff;
   --ion-color-dark-contrast-rgb: 255, 255, 255;
-  --ion-color-dark-shade: #1a2434;
-  --ion-color-dark-tint: #353e4f;
+  --ion-color-dark-shade: #1e1e1e;
+  --ion-color-dark-tint: #383838;
 
-  // App-level custom properties (light)
-  --app-background: #f8fafc;
+  // ═══ Ionic Background ═══
+  --ion-background-color: #ffffff;
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: #222222;
+  --ion-text-color-rgb: 34, 34, 34;
+
+  // ═══ Ionic Steps (Surface scale) ═══
+  --ion-color-step-50: #fafafa;
+  --ion-color-step-100: #f5f5f5;
+  --ion-color-step-150: #eeeeee;
+  --ion-color-step-200: #e8e8e8;
+  --ion-color-step-250: #e0e0e0;
+  --ion-color-step-300: #d8d8d8;
+  --ion-color-step-350: #cfcfcf;
+  --ion-color-step-400: #c7c7c7;
+  --ion-color-step-450: #bdbdbd;
+  --ion-color-step-500: #b3b3b3;
+  --ion-color-step-550: #a8a8a8;
+  --ion-color-step-600: #9c9c9c;
+  --ion-color-step-650: #909090;
+  --ion-color-step-700: #838383;
+  --ion-color-step-750: #767676;
+  --ion-color-step-800: #696969;
+  --ion-color-step-850: #5c5c5c;
+  --ion-color-step-900: #484848;
+  --ion-color-step-950: #222222;
+
+  // ═══ Ionic Toolbar & Cards ═══
+  --ion-toolbar-background: #ffffff;
+  --ion-tab-bar-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-item-background: #ffffff;
+
+  // ═══ App Custom Properties (Airbnb Style) ═══
+  --app-background: #ffffff;
   --app-surface: #ffffff;
-  --app-surface-hover: #f1f5f9;
-  --app-text-primary: #0f172a;
-  --app-text-secondary: #475569;
-  --app-text-muted: #94a3b8;
-  --app-border: #e2e8f0;
-  --app-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --app-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
-  --app-shadow-soft: 0 2px 8px rgba(15, 23, 42, 0.08);
-  --app-shadow-brand: 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.22);
+  --app-surface-hover: #f7f7f7;
+  --app-text-primary: #222222;
+  --app-text-secondary: #717171;
+  --app-text-muted: #bebebe;
+  --app-border: #ebebeb;
+  --app-border-light: #f2f2f2;
+  
+  // Shadows (Airbnb soft shadows)
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --app-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --app-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --app-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --app-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --app-shadow-brand: 0 4px 12px rgba(255, 90, 95, 0.25);
+  
+  // Border Radius (Airbnb rounded corners)
   --app-radius: 12px;
   --app-radius-sm: 8px;
-  --app-radius-lg: 16px;
-  --app-gradient-primary: linear-gradient(135deg, #4f46e5, #7c3aed);
-  --app-gradient-accent: linear-gradient(135deg, #06b6d4, #4f46e5);
+  --app-radius-md: 16px;
+  --app-radius-lg: 24px;
+  --app-radius-xl: 32px;
+  --app-radius-full: 9999px;
+  
+  // Gradients
+  --app-gradient-primary: linear-gradient(135deg, #ff5a5f, #ff385c);
+  --app-gradient-accent: linear-gradient(135deg, #00a699, #00d4aa);
+  --app-gradient-warm: linear-gradient(135deg, #ff5a5f, #ff9a85);
+  --app-gradient-success: linear-gradient(135deg, #22c55e, #00a699);
   --app-gradient-warning: linear-gradient(135deg, #f59e0b, #f97316);
-  --app-gradient-success: linear-gradient(135deg, #10b981, #06b6d4);
+  
+  // Spacing
+  --app-spacing-xs: 4px;
+  --app-spacing-sm: 8px;
+  --app-spacing-md: 16px;
+  --app-spacing-lg: 24px;
+  --app-spacing-xl: 32px;
+  --app-spacing-2xl: 48px;
+  
+  // Typography
+  --app-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-size-xs: 12px;
+  --app-font-size-sm: 14px;
+  --app-font-size-md: 16px;
+  --app-font-size-lg: 18px;
+  --app-font-size-xl: 24px;
+  --app-font-size-2xl: 32px;
+  --app-font-size-3xl: 40px;
+  
+  // Z-index layers
+  --app-z-dropdown: 100;
+  --app-z-sticky: 200;
+  --app-z-fixed: 300;
+  --app-z-modal-backdrop: 400;
+  --app-z-modal: 500;
+  --app-z-popover: 600;
+  --app-z-tooltip: 700;
 }
 
-// ─── DARK THEME (prefers-color-scheme) ───
+// ═══ DARK THEME ═══
 body.dark {
+  // ═══ Primary (Lighter coral for dark mode) ═══
+  --ion-color-primary: #ff6b70;
+  --ion-color-primary-rgb: 255, 107, 112;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #e05e63;
+  --ion-color-primary-tint: #ff7a7f;
 
-  // ─────────────────────────────
-  // Primary (Brand)
-  // ─────────────────────────────
-  --ion-color-primary: #b7bdf7;
-  --ion-color-primary-rgb: 183, 189, 247;
-  --ion-color-primary-contrast: #0f172a;
-  --ion-color-primary-contrast-rgb: 15, 23, 42;
-  --ion-color-primary-shade: #a2a8db;
-  --ion-color-primary-tint: #c4c9f8;
-
-  // ─────────────────────────────
-  // Secondary
-  // ─────────────────────────────
-  --ion-color-secondary: #576a8f;
-  --ion-color-secondary-rgb: 87, 106, 143;
+  // ═══ Secondary ═══
+  --ion-color-secondary: #767676;
+  --ion-color-secondary-rgb: 118, 118, 118;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #4d5f7f;
-  --ion-color-secondary-tint: #6c7ea0;
+  --ion-color-secondary-shade: #686868;
+  --ion-color-secondary-tint: #848484;
 
-  // ─────────────────────────────
-  // Tertiary (Accent / CTA)
-  // ─────────────────────────────
-  --ion-color-tertiary: #ff7444;
-  --ion-color-tertiary-rgb: 255, 116, 68;
+  // ═══ Tertiary (Teal) ═══
+  --ion-color-tertiary: #00d4aa;
+  --ion-color-tertiary-rgb: 0, 212, 170;
   --ion-color-tertiary-contrast: #000000;
   --ion-color-tertiary-contrast-rgb: 0, 0, 0;
-  --ion-color-tertiary-shade: #e6653c;
-  --ion-color-tertiary-tint: #ff8459;
+  --ion-color-tertiary-shade: #00bb96;
+  --ion-color-tertiary-tint: #1ad9b3;
 
-  // ─────────────────────────────
-  // Success
-  // ─────────────────────────────
-  --ion-color-success: #22c55e;
-  --ion-color-success-rgb: 34, 197, 94;
-  --ion-color-success-contrast: #000000;
-  --ion-color-success-contrast-rgb: 0, 0, 0;
-  --ion-color-success-shade: #1ead52;
-  --ion-color-success-tint: #38cc6f;
+  // ═══ Background & Text ═══
+  --ion-background-color: #121212;
+  --ion-background-color-rgb: 18, 18, 18;
+  --ion-text-color: #ffffff;
+  --ion-text-color-rgb: 255, 255, 255;
 
-  // ─────────────────────────────
-  // Warning
-  // ─────────────────────────────
-  --ion-color-warning: #f59e0b;
-  --ion-color-warning-rgb: 245, 158, 11;
-  --ion-color-warning-contrast: #000000;
-  --ion-color-warning-contrast-rgb: 0, 0, 0;
-  --ion-color-warning-shade: #d88b0a;
-  --ion-color-warning-tint: #f6a823;
+  // ═══ Ionic Steps (Dark surface scale) ═══
+  --ion-color-step-50: #1a1a1a;
+  --ion-color-step-100: #242424;
+  --ion-color-step-150: #2e2e2e;
+  --ion-color-step-200: #383838;
+  --ion-color-step-250: #424242;
+  --ion-color-step-300: #4c4c4c;
+  --ion-color-step-350: #565656;
+  --ion-color-step-400: #606060;
+  --ion-color-step-450: #6a6a6a;
+  --ion-color-step-500: #767676;
+  --ion-color-step-550: #808080;
+  --ion-color-step-600: #8a8a8a;
+  --ion-color-step-650: #949494;
+  --ion-color-step-700: #9e9e9e;
+  --ion-color-step-750: #a8a8a8;
+  --ion-color-step-800: #b3b3b3;
+  --ion-color-step-850: #bebebe;
+  --ion-color-step-900: #c9c9c9;
+  --ion-color-step-950: #ffffff;
 
-  // ─────────────────────────────
-  // Danger
-  // ─────────────────────────────
-  --ion-color-danger: #ef4444;
-  --ion-color-danger-rgb: 239, 68, 68;
-  --ion-color-danger-contrast: #000000;
-  --ion-color-danger-contrast-rgb: 0, 0, 0;
-  --ion-color-danger-shade: #d23c3c;
-  --ion-color-danger-tint: #f15757;
+  // ═══ Component Surfaces ═══
+  --ion-toolbar-background: #1a1a1a;
+  --ion-tab-bar-background: #1a1a1a;
+  --ion-card-background: #1e1e1e;
+  --ion-item-background: #1e1e1e;
 
-  // ─────────────────────────────
-  // Background & Text
-  // ─────────────────────────────
-  --ion-background-color: #1e293b;
-  --ion-background-color-rgb: 30, 41, 59;
-  --ion-text-color: #f8fafc;
-  --ion-text-color-rgb: 248, 250, 252;
-
-  // ─────────────────────────────
-  // Ionic Steps (Escala de superficie)
-  // ─────────────────────────────
-  --ion-color-step-50: #24324a;
-  --ion-color-step-100: #2a3852;
-  --ion-color-step-150: #303f5a;
-  --ion-color-step-200: #364662;
-  --ion-color-step-250: #3c4d6a;
-  --ion-color-step-300: #425472;
-  --ion-color-step-350: #485b7a;
-  --ion-color-step-400: #4e6282;
-  --ion-color-step-450: #54698a;
-  --ion-color-step-500: #5a7092;
-  --ion-color-step-550: #60779a;
-  --ion-color-step-600: #667ea2;
-  --ion-color-step-650: #6c85aa;
-  --ion-color-step-700: #728cb2;
-  --ion-color-step-750: #7893ba;
-  --ion-color-step-800: #7e9ac2;
-  --ion-color-step-850: #84a1ca;
-  --ion-color-step-900: #8aa8d2;
-  --ion-color-step-950: #90afda;
-
-  // ─────────────────────────────
-  // Component Surfaces
-  // ─────────────────────────────
-  --ion-toolbar-background: #24324a;
-  --ion-tab-bar-background: #24324a;
-  --ion-card-background: #24324a;
-  --ion-item-background: #24324a;
-
-  // ─────────────────────────────
-  // App-level Custom
-  // ─────────────────────────────
-  --app-background: #1e293b;
-  --app-surface: #24324a;
-  --app-surface-hover: #2f3f5c;
-  --app-text-primary: #f8fafc;
-  --app-text-secondary: #cbd5e1;
-  --app-text-muted: #94a3b8;
-  --app-border: #334155;
-  --app-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --app-shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.5);
-  --app-shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --app-shadow-brand: 0 10px 28px rgba(var(--ion-color-primary-rgb), 0.25);
-
-  --app-gradient-primary: linear-gradient(135deg, #576a8f, #b7bdf7);
-  --app-gradient-accent: linear-gradient(135deg, #82746f, #dd7652f7);
+  // ═══ App Custom Properties (Dark) ═══
+  --app-background: #121212;
+  --app-surface: #1e1e1e;
+  --app-surface-hover: #2a2a2a;
+  --app-text-primary: #ffffff;
+  --app-text-secondary: #a3a3a3;
+  --app-text-muted: #737373;
+  --app-border: #2e2e2e;
+  --app-border-light: #404040;
+  
+  // Dark shadows
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --app-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --app-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --app-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --app-shadow-brand: 0 4px 12px rgba(255, 107, 112, 0.3);
+  
+  // Dark gradients
+  --app-gradient-primary: linear-gradient(135deg, #ff6b70, #ff385c);
+  --app-gradient-accent: linear-gradient(135deg, #00d4aa, #00a699);
+  --app-gradient-warm: linear-gradient(135deg, #ff6b70, #ff9a85);
+  --app-gradient-success: linear-gradient(135deg, #22c55e, #00d4aa);
   --app-gradient-warning: linear-gradient(135deg, #f59e0b, #f97316);
-  --app-gradient-success: linear-gradient(135deg, #10b981, #06b6d4);
 }
+
+// ═══ CSS UTILITY CLASSES (Airbnb Style) ═══
+
+// Primary button (Airbnb style)
+.btn-airbnb {
+  background: var(--app-gradient-primary);
+  color: white;
+  border: none;
+  border-radius: var(--app-radius-full);
+  padding: 14px 28px;
+  font-weight: 600;
+  font-size: var(--app-font-size-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-airbnb:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--app-shadow-lg);
+}
+
+.btn-airbnb:active {
+  transform: translateY(0);
+}
+
+// Secondary button
+.btn-airbnb-secondary {
+  background: transparent;
+  color: var(--ion-color-primary);
+  border: 2px solid var(--ion-color-primary);
+  border-radius: var(--app-radius-full);
+  padding: 12px 26px;
+  font-weight: 600;
+  font-size: var(--app-font-size-md);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-airbnb-secondary:hover {
+  background: var(--ion-color-primary);
+  color: white;
+}
+
+// Card styles
+.card-airbnb {
+  background: var(--app-surface);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.card-airbnb:hover {
+  box-shadow: var(--app-shadow-lg);
+}
+
+// Input styles
+.input-airbnb {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 14px 16px;
+  font-size: var(--app-font-size-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-airbnb:focus {
+  outline: none;
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.15);
+}
+
+// Badge styles
+.badge-airbnb {
+  background: var(--ion-color-primary);
+  color: white;
+  border-radius: var(--app-radius-full);
+  padding: 4px 12px;
+  font-size: var(--app-font-size-xs);
+  font-weight: 600;
+}
+
+// Tab bar styling (Airbnb style)
+.tab-bar-airbnb {
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border-light);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-bar-airbnb ion-tab-button {
+  color: var(--app-text-muted);
+  transition: color 0.2s ease;
+}
+
+.tab-bar-airbnb ion-tab-button.tab-selected {
+  color: var(--ion-color-primary);
+}
+
+.tab-bar-airbnb ion-tab-button ion-icon {
+  font-size: 24px;
+}
+
+// Skeleton loader (Airbnb style)
+.skeleton-airbnb {
+  background: linear-gradient(90deg, var(--app-surface-hover) 25%, var(--app-border-light) 50%, var(--app-surface-hover) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: var(--app-radius-sm);
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// Court card (for sports场地)
+.court-card {
+  background: var(--app-surface);
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
+  box-shadow: var(--app-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.court-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--app-shadow-lg);
+}
+
+.court-card-image {
+  height: 160px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.court-card-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: white;
+  padding: 6px 12px;
+  border-radius: var(--app-radius-full);
+  font-size: var(--app-font-size-xs);
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+.court-card-content {
+  padding: var(--app-spacing-md);
+}
+
+.court-card-title {
+  font-size: var(--app-font-size-lg);
+  font-weight: 600;
+  color: var(--app-text-primary);
+  margin-bottom: 4px;
+}
+
+.court-card-subtitle {
+  font-size: var(--app-font-size-sm);
+  color: var(--app-text-secondary);
+  margin-bottom: 8px;
+}
+
+.court-card-price {
+  font-size: var(--app-font-size-md);
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+
+// ═══ COLOR PALETTE SUMMARY ═══
+// Primary: #ff5a5f (Coral - Airbnb "Rausch")
+// Secondary: #484848 (Dark Gray - Airbnb "Hof")
+// Tertiary: #00a699 (Teal)
+// Background: #ffffff / #f7f7f7
+// Text: #222222 / #717171
+// Border: #ebebeb
+// 
+// Reference: https://airbnb.design/the-language-of-airbnb/
