@@ -37,6 +37,7 @@
   box-shadow: var(--app-shadow-lg);
   backdrop-filter: blur(20px);
   z-index: 30;
+  animation: slideUp 0.4s ease forwards;
   
   // Glassmorphism effect
   background: rgba(var(--ion-background-color-rgb), 0.85);
