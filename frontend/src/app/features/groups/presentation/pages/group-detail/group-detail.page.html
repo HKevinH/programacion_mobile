@@ -20,35 +20,77 @@
 
         <ng-container *ngIf="group as selected">
             <section class="group-hero app-card">
-                <div class="group-hero__top-row">
-                    <ion-badge [color]="resolveGroupLifecycleColor()" class="group-hero__status">
-                        {{ resolveGroupLifecycleLabel() }}
-                    </ion-badge>
+                <div class="group-hero__header">
+                    <div class="group-hero__eyebrow">
+                        <span class="group-hero__eyebrow-label">Grupo deportivo</span>
+                        <ion-badge
+                            [color]="resolveGroupLifecycleColor()"
+                            [ngClass]="resolveGroupLifecycleClass()"
+                            class="group-hero__status"
+                        >
+                            {{ resolveGroupLifecycleLabel() }}
+                        </ion-badge>
+                    </div>
+
+                    <h1>{{ selected.name }}</h1>
+
+                    <p class="group-hero__description">
+                        {{ selected.description || 'Grupo deportivo sin descripción' }}
+                    </p>
                 </div>
 
-                <h1>{{ selected.name }}</h1>
-                <p>{{ selected.description || 'Grupo deportivo sin descripción' }}</p>
+                <div class="group-hero__meta-grid" *ngIf="sports$ | async as sports">
+                    <article class="group-info-card group-info-card--sport">
+                        <span class="group-info-card__label">Deporte</span>
+                        <div class="group-info-card__content">
+                            <span class="sport-display" [attr.aria-label]="resolveSportName(sports)">
+                                <span class="sport-display__emoji" aria-hidden="true">
+                                    {{ resolveSportEmoji(sports) }}
+                                </span>
+                                <span class="sport-display__name">{{ resolveSportName(sports) }}</span>
+                            </span>
+                        </div>
+                    </article>
 
-                <div class="group-hero__meta" *ngIf="sports$ | async as sports">
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Deporte</span>
-                        <strong>{{ resolveSportName(sports) }}</strong>
+                    <article class="group-info-card">
+                        <span class="group-info-card__label">Fecha y hora</span>
+                        <div class="group-info-card__stack">
+                            <div class="meta-line">
+                                <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                                <div class="meta-line__text">
+                                    <strong>{{ selected.eventDateTime | date:'fullDate' }}</strong>
+                                    <small>Fecha del encuentro</small>
+                                </div>
+                            </div>
+                            <div class="meta-line">
+                                <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                                <div class="meta-line__text">
+                                    <strong>{{ selected.eventDateTime | date:'shortTime' }}</strong>
+                                    <small>Hora de inicio</small>
+                                </div>
+                            </div>
+                        </div>
                     </article>
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Fecha y hora</span>
-                        <strong>{{ selected.eventDateTime | date:'fullDate' }}</strong>
-                        <small>{{ selected.eventDateTime | date:'shortTime' }}</small>
-                    </article>
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Creador</span>
-                        <strong>{{ resolveCreatorName() }}</strong>
+
+                    <article class="group-info-card">
+                        <span class="group-info-card__label">Creador</span>
+                        <div class="creator-chip">
+                            <app-avatar [src]="resolveCreatorPhoto()" size="sm"></app-avatar>
+                            <div class="creator-chip__text">
+                                <strong>{{ resolveCreatorName() }}</strong>
+                                <small>Administrador del grupo</small>
+                            </div>
+                        </div>
                     </article>
                 </div>
             </section>
 
             <section class="group-section app-card">
                 <header class="group-section__header">
-                    <h3>Cancha asociada</h3>
+                    <div class="group-section__title-block">
+                        <h3>Cancha asociada</h3>
+                        <p>Resumen de la reserva vinculada al grupo</p>
+                    </div>
                     <ion-badge [color]="hasReservation() ? 'success' : 'medium'" class="group-section__state">
                         {{ hasReservation() ? 'Reserva confirmada' : 'Sin reserva' }}
                     </ion-badge>
@@ -56,12 +98,25 @@
 
                 <div class="court-card" *ngIf="selected.courtReservationId; else noReservation">
                     <ng-container *ngIf="selected.reservationSummary; else reservationFallback">
-                        <h4>{{ selected.reservationSummary.name }}</h4>
-                        <p>{{ selected.reservationSummary.location }}</p>
+                        <div class="court-card__header">
+                            <div class="court-card__title-wrap">
+                                <h4>{{ selected.reservationSummary.name }}</h4>
+                                <p>{{ selected.reservationSummary.location }}</p>
+                            </div>
+                            <span class="court-card__badge">Confirmada</span>
+                        </div>
+
                         <div class="court-card__meta">
-                            <span>{{ selected.reservationSummary.date | date:'mediumDate' }}</span>
-                            <span>{{ selected.reservationSummary.date | date:'shortTime' }}</span>
-                            <span>
+                            <span class="court-card__meta-chip">
+                                <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                                {{ selected.reservationSummary.date | date:'mediumDate' }}
+                            </span>
+                            <span class="court-card__meta-chip">
+                                <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                                {{ selected.reservationSummary.date | date:'shortTime' }}
+                            </span>
+                            <span class="court-card__meta-chip court-card__meta-chip--price">
+                                <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
                                 {{ selected.reservationSummary.price | currency:'USD':'symbol':'1.0-0' }}
                             </span>
                         </div>
@@ -74,7 +129,8 @@
 
                 <ng-template #noReservation>
                     <div class="court-card court-card--empty">
-                        Aún no hay una cancha asociada a este grupo.
+                        <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+                        <span>Aún no hay una cancha asociada a este grupo.</span>
                     </div>
                 </ng-template>
 
