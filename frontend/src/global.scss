@@ -70,25 +70,6 @@ ion-item {
 ion-input,
 ion-textarea {
     --border-radius: var(--app-radius-sm) !important;
-    --highlight-height: 0;
-}
-
-// iOS Safari: avoid double focus border (native input + wrapper border/ring)
-ion-input::part(native),
-ion-textarea::part(native) {
-    -webkit-appearance: none;
-    appearance: none;
-    border: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent;
-    border-radius: 0;
-}
-
-ion-input.ion-focused::part(native),
-ion-textarea.ion-focused::part(native) {
-    outline: none !important;
-    box-shadow: none !important;
 }
 
 // ─── Cards ───
