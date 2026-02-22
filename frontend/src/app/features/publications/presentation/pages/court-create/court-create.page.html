@@ -4,25 +4,35 @@
   <div class="app-page-container">
     <section class="app-card court-create-shell">
       <header class="court-create__header">
+        <div class="court-create__eyebrow-row">
+          <span class="court-create__eyebrow">Panel de arrendador</span>
+          <span class="court-create__route-chip">Ruta dedicada</span>
+        </div>
+
         <h2>Registrar Nueva Cancha</h2>
-        <p>Crea tu cancha con un flujo guiado: datos basicos, ubicacion, deportes y configuracion.</p>
+        <p>Crea tu cancha con un flujo guiado: datos basicos, ubicacion, deportes, precio y fotos.</p>
       </header>
 
-      @if (error$ | async; as error) {
-        <ion-note class="court-create__message court-create__message--error">
-          {{ error }}
-        </ion-note>
-      }
-      @if (successMessage$ | async; as success) {
-        <ion-note class="court-create__message court-create__message--success">
-          {{ success }}
-        </ion-note>
-      }
-      <app-court-form
-        [sports]="(sports$ | async) ?? []"
-        [isLoading]="(isLoading$ | async) ?? false"
-        (submitted)="createCourt($event)"
-      ></app-court-form>
+      <div class="court-create__status-stack">
+        @if (error$ | async; as error) {
+          <ion-note class="court-create__message court-create__message--error">
+            {{ error }}
+          </ion-note>
+        }
+        @if (successMessage$ | async; as success) {
+          <ion-note class="court-create__message court-create__message--success">
+            {{ success }}
+          </ion-note>
+        }
+      </div>
+
+      <div class="court-create__form-wrap">
+        <app-court-form
+          [sports]="(sports$ | async) ?? []"
+          [isLoading]="(isLoading$ | async) ?? false"
+          (submitted)="createCourt($event)"
+        ></app-court-form>
+      </div>
     </section>
   </div>
 </ion-content>

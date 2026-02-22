@@ -1,5 +1,24 @@
-﻿<div class="map-picker__container">
-  <div class="map-picker" #mapRoot></div>
+<div class="map-picker__container">
+  <div class="map-picker__toolbar">
+    <div class="map-picker__toolbar-copy">
+      <span class="map-picker__label">Mapa</span>
+      <small>Ajusta el pin con toque o zoom.</small>
+    </div>
+
+    @if (allowExpand && !fullscreenMode) {
+      <button
+        type="button"
+        class="map-picker__expand-btn"
+        (click)="openExpandedMap()"
+        aria-label="Expandir mapa"
+      >
+        <ion-icon name="expand-outline"></ion-icon>
+        <span>Expandir</span>
+      </button>
+    }
+  </div>
+
+  <div class="map-picker" [class.map-picker--fullscreen]="fullscreenMode" #mapRoot></div>
 
   @if (isDetectingLocation) {
     <ion-note class="map-picker__hint">
@@ -23,7 +42,34 @@
     fill="outline"
     [disabled]="isDetectingLocation"
     (click)="useDeviceLocation()"
-    >
+  >
     USAR UBICACION ACTUAL
   </ion-button>
 </div>
+
+@if (allowExpand && !fullscreenMode) {
+  <app-shell-modal
+    [isOpen]="isExpandedMapOpen"
+    [fullscreen]="true"
+    title="Ubicacion de la cancha"
+    subtitle="Explora el mapa con mayor detalle y ajusta el pin con precision."
+    (isOpenChange)="onExpandedMapOpenChange($event)"
+    (dismissed)="onExpandedModalDismissed()"
+  >
+    <div class="map-picker__fullscreen-body">
+      <app-map-picker
+        [value]="value"
+        [autoDetectLocation]="false"
+        [allowExpand]="false"
+        [fullscreenMode]="true"
+        (locationChange)="onExpandedLocationChange($event)"
+      ></app-map-picker>
+    </div>
+
+    <div modal-footer class="map-picker__fullscreen-footer">
+      <ion-button expand="block" type="button" (click)="closeExpandedMap()">
+        Listo
+      </ion-button>
+    </div>
+  </app-shell-modal>
+}

@@ -13,13 +13,15 @@ export class RolePermissionService {
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
     { tab: "groups", icon: "people-outline", label: "Grupos" },
     { tab: "publications", icon: "compass-outline", label: "Descubrir" },
-    { tab: "profile", icon: "person-outline", label: "Perfil" },
+    { tab: "friends", icon: "heart-outline", label: "Amigos" },
+    // { tab: "profile", icon: "person-outline", label: "Perfil" },
   ];
 
   private readonly landlordTabs: AppTabConfig[] = [
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
     { tab: "publications", icon: "business-outline", label: "Canchas" },
-    { tab: "profile", icon: "person-outline", label: "Perfil" },
+    { tab: "friends", icon: "people-outline", label: "Amigos" },
+    // { tab: "profile", icon: "person-outline", label: "Perfil" },
   ];
 
   getTabsForRole(role: UserRole | null | undefined): AppTabConfig[] {

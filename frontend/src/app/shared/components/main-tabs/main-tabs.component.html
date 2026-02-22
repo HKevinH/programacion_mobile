@@ -11,7 +11,7 @@
   </ion-tab-bar>
 
   @if (showLandlordFab$ | async) {
-    <div class="landlord-fab-wrap" role="navigation" aria-label="Opciones de arrendador">
+    <div class="landlord-fab-wrap" role="navigation" aria-label="Opciones de arrendador" [style.display]="showTabs() ? 'block' : 'none'">
 
       @if (isLandlordMenuOpen) {
         <div class="landlord-fab__backdrop" (click)="closeLandlordMenu()" aria-hidden="true">
@@ -41,7 +41,7 @@
   }
 
   @if (showAthleteReservationsFab$ | async) {
-    <div class="athlete-fab-wrap" role="navigation" aria-label="Acceso a mis reservas">
+    <div class="athlete-fab-wrap" role="navigation" aria-label="Acceso a mis reservas" [style.display]="showTabs() ? 'block' : 'none'">
       <ion-fab class="athlete-fab__fab">
         <ion-fab-button class="athlete-fab__trigger" routerLink="/home/publications/reservations/mine"
           aria-label="Ir a Mis Reservas">

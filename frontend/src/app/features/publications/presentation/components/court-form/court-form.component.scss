@@ -1,14 +1,43 @@
-// ═══ COURT FORM - Modern Airbnb-inspired Design ═══
-
 .court-form {
     display: grid;
-    gap: 20px;
+    gap: 18px;
+}
+
+.court-form__intro {
+    display: grid;
+    gap: 8px;
+    padding: 6px 2px 2px;
+}
+
+.court-form__eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-text-muted);
+}
+
+.court-form__title {
+    margin: 0;
+    font-size: clamp(22px, 4vw, 28px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--app-text-primary);
+}
+
+.court-form__subtitle {
+    margin: 0;
+    color: var(--app-text-secondary);
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 52ch;
 }
 
 .court-form__card {
     display: grid;
     gap: 16px;
-    padding: 24px;
+    padding: 22px;
     border-radius: var(--app-radius-xl);
     border: 1px solid var(--app-border);
     background: var(--app-surface);
@@ -22,6 +51,11 @@
 
 .court-form__card--map {
     background: linear-gradient(180deg, var(--app-surface) 0%, rgba(var(--ion-color-primary-rgb), 0.05) 100%);
+}
+
+.court-form__card--soft {
+    background: linear-gradient(180deg, var(--app-surface) 0%, rgba(var(--ion-color-medium-rgb), 0.03) 100%);
+    box-shadow: none;
 }
 
 .court-form__section-header {
@@ -75,6 +109,37 @@
     gap: 12px;
 }
 
+.court-form__price-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.court-form__payment-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--app-radius-lg);
+    border: 1px solid var(--app-border);
+    background: var(--app-surface-hover);
+    align-content: start;
+}
+
+.court-form__payment-label {
+    margin: 0;
+    color: var(--app-text-primary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.court-form__payment-hint {
+    color: var(--app-text-secondary);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
 .court-form__label {
     margin: 0;
     font-size: 14px;
@@ -99,6 +164,37 @@
     }
 }
 
+.court-form__availability-note {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px;
+    border-radius: var(--app-radius-lg);
+    border: 1px solid var(--app-border);
+    background: rgba(var(--ion-color-primary-rgb), 0.04);
+
+    ion-icon {
+        font-size: 20px;
+        color: var(--ion-color-primary);
+        margin-top: 2px;
+    }
+
+    strong {
+        display: block;
+        margin: 0;
+        color: var(--app-text-primary);
+        font-size: 14px;
+    }
+
+    p {
+        margin: 6px 0 0;
+        color: var(--app-text-secondary);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+}
+
 // ─── Hints & Errors ───
 .court-form__hint {
     color: var(--app-text-muted);
@@ -119,6 +215,8 @@
 
 .court-form__photo-button {
     flex: 1;
+    position: relative;
+    overflow: hidden;
     border: 2px dashed var(--app-border);
     border-radius: var(--app-radius-lg);
     min-height: 60px;
@@ -154,6 +252,7 @@
         inset: 0;
         opacity: 0;
         pointer-events: auto;
+        cursor: pointer;
     }
 }
 
@@ -205,16 +304,34 @@
 
 // ─── Toggle ───
 .court-form__toggle {
-    --padding-start: 16px;
-    --padding-end: 14px;
-    --background: var(--app-surface-hover);
+    --padding-start: 14px;
+    --padding-end: 10px;
+    --inner-padding-end: 2px;
+    --background: var(--app-surface);
+    --min-height: 58px;
+    --highlight-color-focused: transparent;
+    --highlight-color-valid: transparent;
+    --highlight-color-invalid: transparent;
+    --border-width: 0;
+    --inner-border-width: 0;
     border-radius: var(--app-radius-lg);
-    border: 1.5px solid var(--app-border);
+    border: 1px solid var(--app-border);
+    display: flex;
+    align-items: center;
+    box-shadow: none;
     
     ion-label {
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
         color: var(--app-text-primary);
+        margin: 0;
+        line-height: 1.35;
+    }
+
+    ion-toggle {
+        margin: 0;
+        align-self: center;
+        --handle-spacing: 2px;
     }
 }
 
@@ -250,6 +367,10 @@
     .court-form__card {
         padding: 18px;
         border-radius: var(--app-radius-lg);
+    }
+
+    .court-form__price-grid {
+        grid-template-columns: 1fr;
     }
     
     .court-form__photo-actions {

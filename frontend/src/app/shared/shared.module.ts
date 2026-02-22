@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular';
 import { UserCardComponent } from './components/user-card/user-card.component';
 import { AvatarComponent } from './components/avatar/avatar.component';
 import { MainHeaderComponent } from './components/main-header/main-header.component';
+import { AppShellModalComponent } from './components/app-shell-modal/app-shell-modal.component';
 import { SportMultiSelectComponent } from '../features/publications/presentation/components/sport-multi-select/sport-multi-select.component';
 import { MapPickerComponent } from '../features/publications/presentation/components/map-picker/map-picker.component';
 
@@ -28,6 +29,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         UserCardComponent,
         AvatarComponent,
         MainHeaderComponent,
+        AppShellModalComponent,
         SportMultiSelectComponent,
         MapPickerComponent,
     ],
@@ -36,6 +38,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         UserCardComponent,
         AvatarComponent,
         MainHeaderComponent,
+        AppShellModalComponent,
         SportMultiSelectComponent,
         MapPickerComponent,
     ],

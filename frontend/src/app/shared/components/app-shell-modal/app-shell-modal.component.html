@@ -1,0 +1,42 @@
+<ion-modal
+  [isOpen]="isOpen"
+  [canDismiss]="canDismiss"
+  [cssClass]="modalCssClass"
+  (didDismiss)="onDidDismiss()"
+>
+  <ng-template>
+    <ion-content class="app-shell-modal__content" [fullscreen]="true">
+      <div class="app-shell-modal__sheet" [class.app-shell-modal__sheet--fullscreen]="fullscreen">
+        <div class="app-shell-modal__handle" aria-hidden="true"></div>
+
+        <header class="app-shell-modal__header">
+          <div class="app-shell-modal__heading">
+            @if (title) {
+              <h2>{{ title }}</h2>
+            }
+            @if (subtitle) {
+              <p>{{ subtitle }}</p>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="app-shell-modal__close"
+            (click)="close()"
+            aria-label="Cerrar modal"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </header>
+
+        <div class="app-shell-modal__body">
+          <ng-content></ng-content>
+        </div>
+
+        <div class="app-shell-modal__footer">
+          <ng-content select="[modal-footer]"></ng-content>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

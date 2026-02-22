@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, from, Observable, of } from 'rxjs';
+import { BehaviorSubject, from, of, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Message } from '../../domain/entities/message.entity';
 import { SocketService } from 'src/app/core/services/socket.service';
@@ -46,12 +46,19 @@ export class ChatState {
 
     private currentFriendId: string | null = null;
     private currentUserId: string | null = null;
+    private socketEventsSubscription = new Subscription();
 
     constructor(
         private readonly messageRepo: MessageRepository,
         private readonly socketService: SocketService,
         private readonly tokenService: TokenService
-    ) {
+    ) {}
+
+    private bindSocketEvents(): void {
+        this.socketEventsSubscription.unsubscribe();
+        this.socketEventsSubscription = new Subscription();
+
+        this.socketEventsSubscription.add(
         this.socketService
             .on<{ data: Message }>(CHAT_SOCKET_EVENTS.MESSAGE_CREATED)
             .subscribe(({ data }) => {
@@ -73,21 +80,28 @@ export class ChatState {
                         this.emitMarkRead(activeFriendId);
                     }
                 }
-            });
+            })
+        );
 
+        this.socketEventsSubscription.add(
         this.socketService
             .on<MessageReadEvent>(CHAT_SOCKET_EVENTS.MESSAGE_READ)
             .subscribe((payload) => {
                 this.applyReadReceipt(payload);
-            });
+            })
+        );
 
+        this.socketEventsSubscription.add(
         this.socketService
             .on<TypingEvent>(CHAT_SOCKET_EVENTS.TYPING_START)
-            .subscribe((payload) => this.applyTypingEvent(payload, true));
+            .subscribe((payload) => this.applyTypingEvent(payload, true))
+        );
 
+        this.socketEventsSubscription.add(
         this.socketService
             .on<TypingEvent>(CHAT_SOCKET_EVENTS.TYPING_STOP)
-            .subscribe((payload) => this.applyTypingEvent(payload, false));
+            .subscribe((payload) => this.applyTypingEvent(payload, false))
+        );
     }
 
     private extractCurrentUserId(token?: string): string | null {
@@ -326,11 +340,14 @@ export class ChatState {
     startSession(token: string): void {
         this.currentUserId = this.extractCurrentUserId(token);
         this.socketService.connect(token);
+        this.bindSocketEvents();
         this.clearConversationState();
         this.loadConversations();
     }
 
     resetSession(): void {
+        this.socketEventsSubscription.unsubscribe();
+        this.socketEventsSubscription = new Subscription();
         this.clearConversationState();
         this.currentUserId = null;
         this.socketService.disconnect();
