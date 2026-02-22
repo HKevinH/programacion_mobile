@@ -190,64 +190,68 @@
               (dismissed)="onCourtModalDismissed()"
             >
               @if (selectedCourtForModal; as selectedCourt) {
-                <div class="my-court-modal">
-                  <div class="my-court-modal__summary">
-                    <article>
-                      <span>Estado</span>
-                      <strong>{{ isCourtActive(selectedCourt) ? 'Activa' : 'Inactiva' }}</strong>
-                    </article>
-                    <article>
-                      <span>Precio base</span>
-                      <strong>{{ selectedCourt.rentalPrice | currency:'USD':'symbol':'1.0-0' }}</strong>
-                    </article>
-                    <article>
-                      <span>Pago online</span>
-                      <strong>{{ selectedCourt.allowsOnlinePayment ? 'Habilitado' : 'No habilitado' }}</strong>
-                    </article>
-                    <article>
-                      <span>Dias activos</span>
-                      <strong>{{ activeDaysCount(selectedCourt.id) }}/7</strong>
-                    </article>
-                  </div>
-
-                  <div class="my-court-modal__block">
-                    <h4>Descripcion</h4>
-                    <p>{{ selectedCourt.description || 'Sin descripcion registrada.' }}</p>
-                  </div>
-
-                  <div class="my-court-modal__block">
-                    <h4>Ubicacion</h4>
-                    <p>{{ selectedCourt.location.latitude | number:'1.6-6' }}, {{ selectedCourt.location.longitude | number:'1.6-6' }}</p>
-                  </div>
-
-                  @if (selectedCourt.imageUrls.length > 0) {
-                    <div class="my-court-modal__gallery">
-                      @for (image of selectedCourt.imageUrls; track image) {
-                        <img [src]="image" alt="Foto de cancha" />
-                      }
+                <ng-container>
+                  <div class="my-court-modal">
+                    <div class="my-court-modal__summary">
+                      <article>
+                        <span>Estado</span>
+                        <strong>{{ isCourtActive(selectedCourt) ? 'Activa' : 'Inactiva' }}</strong>
+                      </article>
+                      <article>
+                        <span>Precio base</span>
+                        <strong>{{ selectedCourt.rentalPrice | currency:'USD':'symbol':'1.0-0' }}</strong>
+                      </article>
+                      <article>
+                        <span>Pago online</span>
+                        <strong>{{ selectedCourt.allowsOnlinePayment ? 'Habilitado' : 'No habilitado' }}</strong>
+                      </article>
+                      <article>
+                        <span>Dias activos</span>
+                        <strong>{{ activeDaysCount(selectedCourt.id) }}/7</strong>
+                      </article>
                     </div>
-                  }
 
-                  @if (courtModalMode === 'config') {
-                    <div class="my-court-modal__block my-court-modal__block--accent">
-                      <h4>Acceso rapido a configuracion</h4>
-                      <p>Usa la tarjeta expandida para editar disponibilidad semanal y consultar trazabilidad sin recargar la pagina.</p>
+                    <div class="my-court-modal__block">
+                      <h4>Descripcion</h4>
+                      <p>{{ selectedCourt.description || 'Sin descripcion registrada.' }}</p>
                     </div>
-                  }
-                </div>
 
-                <div modal-footer class="my-court-modal__actions">
-                  <ion-button
-                    fill="outline"
-                    type="button"
-                    (click)="ensureCourtDetailsVisible(selectedCourt.id); closeCourtModal()"
-                  >
-                    Mostrar configuracion en tarjeta
-                  </ion-button>
-                  <ion-button type="button" (click)="closeCourtModal()">
-                    Cerrar
-                  </ion-button>
-                </div>
+                    <div class="my-court-modal__block">
+                      <h4>Ubicacion</h4>
+                      <p>{{ selectedCourt.location.latitude | number:'1.6-6' }}, {{ selectedCourt.location.longitude | number:'1.6-6' }}</p>
+                    </div>
+
+                    @if (selectedCourt.imageUrls.length > 0) {
+                      <div class="my-court-modal__gallery">
+                        @for (image of selectedCourt.imageUrls; track image) {
+                          <img [src]="image" alt="Foto de cancha" />
+                        }
+                      </div>
+                    }
+
+                    @if (courtModalMode === 'config') {
+                      <div class="my-court-modal__block my-court-modal__block--accent">
+                        <h4>Acceso rapido a configuracion</h4>
+                        <p>Usa la tarjeta expandida para editar disponibilidad semanal y consultar trazabilidad sin recargar la pagina.</p>
+                      </div>
+                    }
+                  </div>
+
+                  <ng-container modal-footer>
+                    <div class="my-court-modal__actions">
+                      <ion-button
+                        fill="outline"
+                        type="button"
+                        (click)="ensureCourtDetailsVisible(selectedCourt.id); closeCourtModal()"
+                      >
+                        Mostrar configuracion en tarjeta
+                      </ion-button>
+                      <ion-button type="button" (click)="closeCourtModal()">
+                        Cerrar
+                      </ion-button>
+                    </div>
+                  </ng-container>
+                </ng-container>
               }
             </app-shell-modal>
           }
