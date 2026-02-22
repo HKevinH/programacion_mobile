@@ -13,10 +13,32 @@
         ></app-avatar>
         <h2 class="user-name">{{ user.displayName }}</h2>
         <p class="user-email">{{ user.email }}</p>
+        <ion-item class="settings-item profile-theme-toggle" detail="false">
+          <div class="setting-icon setting-icon--theme" slot="start">
+            <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Tema</h3>
+            <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
+          </ion-toggle>
+        </ion-item>
       } @else {
         <app-avatar [src]="null" alt="Usuario" size="xl"></app-avatar>
         <h2 class="user-name">Usuario</h2>
         <p class="user-email">Conectado</p>
+        <ion-item class="settings-item profile-theme-toggle" detail="false">
+          <div class="setting-icon setting-icon--theme" slot="start">
+            <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Tema</h3>
+            <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
+          </ion-toggle>
+        </ion-item>
       }
       <div class="avatar-actions">
         <ion-button
@@ -52,19 +74,6 @@
       <!-- Settings List -->
       <ion-list lines="none" class="settings-list">
 
-        <!-- Theme Toggle -->
-        <ion-item class="settings-item" detail="false">
-          <div class="setting-icon setting-icon--theme" slot="start">
-            <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
-          </div>
-          <ion-label>
-            <h3>Tema</h3>
-            <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
-          </ion-label>
-          <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
-          </ion-toggle>
-        </ion-item>
-
         <!-- Notifications (placeholder) -->
         <ion-item class="settings-item" detail>
           <div class="setting-icon setting-icon--notif" slot="start">
@@ -92,45 +101,86 @@
       @if (isAthlete) {
         <section class="app-card athlete-preferences">
           <header class="athlete-preferences__header">
-            <h3>Preferencias de deportista</h3>
-            <p>Selecciona tus deportes y ubicacion base para personalizar Descubrir.</p>
-          </header>
-          @if (sports$ | async; as sports) {
-            <div class="athlete-preferences__sports">
-              <app-sport-multi-select
-                [sports]="sports"
-                [selectedSportIds]="favoriteSportIds"
-                (selectedSportIdsChange)="favoriteSportIds = $event"
-              ></app-sport-multi-select>
+            <div class="athlete-preferences__header-main">
+              <div>
+                <h3>Preferencias de deportista</h3>
+                <p>Selecciona tus deportes y ubicacion base para personalizar Descubrir.</p>
+              </div>
+              @if (hasAthletePreferencesData()) {
+                <ion-button
+                  fill="outline"
+                  size="small"
+                  class="athlete-preferences__edit-btn"
+                  (click)="shouldShowAthletePreferencesEditMode() ? cancelEditingAthletePreferences() : startEditingAthletePreferences()"
+                >
+                  <ion-icon [name]="shouldShowAthletePreferencesEditMode() ? 'close-outline' : 'create-outline'" slot="start"></ion-icon>
+                  {{ shouldShowAthletePreferencesEditMode() ? 'Cancelar' : 'Editar' }}
+                </ion-button>
+              }
             </div>
+          </header>
+
+          @if (sports$ | async; as sports) {
+            @if (!shouldShowAthletePreferencesEditMode() && hasAthletePreferencesData()) {
+              <div class="athlete-preferences__summary">
+                <div class="athlete-preferences__summary-block">
+                  <span>Deportes</span>
+                  @if (selectedSportNames(sports).length > 0) {
+                    <div class="athlete-preferences__chips">
+                      @for (sportName of selectedSportNames(sports); track sportName) {
+                        <small>{{ sportName }}</small>
+                      }
+                    </div>
+                  } @else {
+                    <p>Sin deportes seleccionados</p>
+                  }
+                </div>
+
+                <div class="athlete-preferences__summary-block">
+                  <span>Ubicacion base</span>
+                  <p>{{ athleteLocationSummary() }}</p>
+                </div>
+              </div>
+            } @else {
+              <div class="athlete-preferences__sports">
+                <app-sport-multi-select
+                  [sports]="sports"
+                  [selectedSportIds]="favoriteSportIds"
+                  (selectedSportIdsChange)="favoriteSportIds = $event"
+                ></app-sport-multi-select>
+              </div>
+            }
           }
-          <app-map-picker
-            [value]="baseLocation"
-            (locationChange)="onBaseLocationChange($event)"
-          ></app-map-picker>
-          <ion-item lines="none">
-            <ion-label position="stacked">Ciudad (opcional)</ion-label>
-            <ion-input
-              [(ngModel)]="baseCity"
-              placeholder="Quito"
-            ></ion-input>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-label position="stacked">Direccion (opcional)</ion-label>
-            <ion-textarea
-              autoGrow="true"
-              [(ngModel)]="baseAddress"
-              placeholder="Av. Principal y calle secundaria"
-            ></ion-textarea>
-          </ion-item>
-          <ion-button
-            expand="block"
-            class="athlete-preferences__save"
-            [disabled]="isSavingPreferences"
-            (click)="onSaveAthletePreferences()"
-            >
-            Guardar preferencias
-          </ion-button>
+
+          @if (shouldShowAthletePreferencesEditMode()) {
+            <app-map-picker
+              [value]="baseLocation"
+              (locationChange)="onBaseLocationChange($event)"
+            ></app-map-picker>
+            <ion-item lines="none">
+              <ion-label position="stacked">Ciudad (opcional)</ion-label>
+              <ion-input
+                [(ngModel)]="baseCity"
+                placeholder="Quito"
+              ></ion-input>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-label position="stacked">Direccion (opcional)</ion-label>
+              <ion-textarea
+                autoGrow="true"
+                [(ngModel)]="baseAddress"
+                placeholder="Av. Principal y calle secundaria"
+              ></ion-textarea>
+            </ion-item>
+            <ion-button
+              expand="block"
+              class="athlete-preferences__save"
+              [disabled]="isSavingPreferences"
+              (click)="onSaveAthletePreferences()"
+              >
+              Guardar preferencias
+            </ion-button>
+          }
         </section>
       }
 
