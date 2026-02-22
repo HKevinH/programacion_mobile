@@ -7,6 +7,7 @@ import { UpdateSportUseCase } from "application/use-cases/sports/UpdateSportUseC
 import { NextFunction, Response, Request } from "express";
 import { inject, injectable } from "tsyringe";
 import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
+import { UserNotAuthorized } from "domain/errors/DomainErrors";
 
 @injectable()
 export class SportsController {
@@ -20,7 +21,10 @@ export class SportsController {
 
     async create(req: AuthenticatedRequest & Request<unknown, unknown, CreateSportInput>, res: Response, next: NextFunction): Promise<void> {
         try {
-            const requesterUserId = req.user.uid;
+            const requesterUserId = req?.user?.uid;
+            if (!requesterUserId) {
+                throw new UserNotAuthorized("User not authenticated");
+            }
             const sport = await this.createSportsUseCase.execute(requesterUserId, req.body);
             res.status(201).json({ success: true, data: sport });
         } catch (error) {

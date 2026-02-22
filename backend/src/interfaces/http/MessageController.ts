@@ -3,6 +3,7 @@ import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddlew
 import { injectable, inject } from "tsyringe";
 import { GetActiveChatsUseCase } from "application/use-cases/message/GetActiveChatsUseCase";
 import {
+  UserNotAuthorized,
   UserNotFoundError,
   ValidationError,
 } from "domain/errors/DomainErrors";
@@ -28,7 +29,10 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const senderId = req.user.uid;
+      const senderId = req?.user?.uid;
+      if (!senderId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const parsed = createMessageSchema.safeParse(req.body);
       if (!parsed.success) {
         throw new ValidationError(
@@ -59,7 +63,11 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const userId = req.user.uid;
+      const userId = req?.user?.uid;
+      if (!userId) {
+        throw new UserNotFoundError("Authenticated user not found");
+      }
+
       const rawFriendId = req.params.userId;
       const friendId = Array.isArray(rawFriendId)
         ? rawFriendId[0]
@@ -95,7 +103,10 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const userId = req.user.uid;
+      const userId = req?.user?.uid;
+      if (!userId) {
+        throw new UserNotFoundError("Authenticated user not found");
+      }
       const chats = await this.getActiveChatsUseCase.execute(userId);
       res.status(200).json({ success: true, data: { chats } });
     } catch (error) {
