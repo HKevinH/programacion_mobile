@@ -32,4 +32,8 @@ export class RolePermissionService {
   canSeeLandlordFab(role: UserRole | null | undefined): boolean {
     return role === "court_landlord";
   }
+
+  canSeeAthleteReservationsFab(role: UserRole | null | undefined): boolean {
+    return role === "athlete";
+  }
 }

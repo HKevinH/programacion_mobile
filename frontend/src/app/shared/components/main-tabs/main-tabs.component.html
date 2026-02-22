@@ -1,49 +1,51 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom" class="app-tab-bar" role="navigation" aria-label="Navegación principal"
     [style.display]="showTabs() ? 'flex' : 'none'">
-    <ion-tab-button
-      class="app-tab-button"
-      *ngFor="let tab of (tabs$ | async); trackBy: trackByTab"
-      [tab]="tab.tab"
-      [attr.aria-label]="tab.label"
-    >
+    <ion-tab-button class="app-tab-button" *ngFor="let tab of (tabs$ | async); trackBy: trackByTab" [tab]="tab.tab"
+      [attr.aria-label]="tab.label">
       <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
       <ion-label>{{ tab.label }}</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 
-  <div class="landlord-fab-wrap" *ngIf="showLandlordFab$ | async" role="navigation" aria-label="Opciones de arrendador">
-    <div class="landlord-fab__backdrop" *ngIf="isLandlordMenuOpen" (click)="closeLandlordMenu()" aria-hidden="true"></div>
+  @if (showLandlordFab$ | async) {
+  <div class="landlord-fab-wrap" role="navigation" aria-label="Opciones de arrendador">
 
-    <div class="landlord-fab__menu" *ngIf="isLandlordMenuOpen" role="menu">
-      <button
-        type="button"
-        class="landlord-fab__menu-item"
-        routerLink="/home/publications/courts/new"
-        (click)="closeLandlordMenu()"
-        role="menuitem"
-      >
+    @if (isLandlordMenuOpen) {
+    <div class="landlord-fab__backdrop" (click)="closeLandlordMenu()" aria-hidden="true">
+    </div>
+
+    <div class="landlord-fab__menu" role="menu">
+      <button type="button" class="landlord-fab__menu-item" routerLink="/home/publications/courts/new"
+        (click)="closeLandlordMenu()" role="menuitem">
         <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
         <span>Registrar nueva cancha</span>
       </button>
-      <button
-        type="button"
-        class="landlord-fab__menu-item"
-        routerLink="/home/publications/courts/mine"
-        (click)="closeLandlordMenu()"
-        role="menuitem"
-      >
+      <button type="button" class="landlord-fab__menu-item" routerLink="/home/publications/courts/mine"
+        (click)="closeLandlordMenu()" role="menuitem">
         <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
         <span>Mis canchas</span>
       </button>
     </div>
+    }
 
     <ion-fab class="landlord-fab__fab" aria-label="Menú de arrendador">
       <ion-fab-button class="landlord-fab__trigger" (click)="toggleLandlordMenu()"
-        [attr.aria-expanded]="isLandlordMenuOpen"
-        [attr.aria-label]="isLandlordMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+        [attr.aria-expanded]="isLandlordMenuOpen" [attr.aria-label]="isLandlordMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
         <ion-icon [name]="isLandlordMenuOpen ? 'close' : 'add'" aria-hidden="true"></ion-icon>
       </ion-fab-button>
     </ion-fab>
   </div>
+  }
+
+  @if (showAthleteReservationsFab$ | async) {
+  <div class="athlete-fab-wrap" role="navigation" aria-label="Acceso a mis reservas">
+    <ion-fab class="athlete-fab__fab">
+      <ion-fab-button class="athlete-fab__trigger" routerLink="/home/publications/reservations/mine"
+        aria-label="Ir a Mis Reservas">
+        <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  </div>
+  }
 </ion-tabs>
