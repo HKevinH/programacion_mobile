@@ -252,6 +252,12 @@ export class FirebaseFriendRepository implements FriendRepository {
       photoUrl:
         userData.profileImageUrl || userData.photoUrl || userData.photoURL || null,
       isOnline: userData.isOnline || false,
+      lastSeen:
+        userData.lastSeen instanceof admin.firestore.Timestamp
+          ? userData.lastSeen.toDate()
+          : userData.lastSeen
+            ? new Date(userData.lastSeen)
+            : null,
     };
   }
 }

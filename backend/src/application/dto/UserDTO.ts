@@ -35,4 +35,5 @@ export interface UserResponseDTO {
     athletePreferences: AthletePreferencesDTO | null;
     createdAt: Date;
     updatedAt: Date;
+    lastSeen: Date | null;
 }
