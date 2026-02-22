@@ -6,7 +6,7 @@ import { FirebaseInitializer } from '../../config/firebase';
  * @description Verifica el token de Firebase y lo almacena en el request
  */
 export interface AuthenticatedRequest extends Request {
-    user?: {
+    user: {
         uid: string;
         email?: string;
         name?: string;

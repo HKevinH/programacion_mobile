@@ -20,7 +20,7 @@ export class MessageController {
     private readonly getMessagesBetweenUsersUseCase: GetMessagesBetweenUsersUseCase,
     @inject(GetActiveChatsUseCase)
     private readonly getActiveChatsUseCase: GetActiveChatsUseCase,
-  ) {}
+  ) { }
 
   async sendMessage(
     req: AuthenticatedRequest,
@@ -28,11 +28,7 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const senderId = req.user?.uid;
-      if (!senderId) {
-        throw new UserNotFoundError("missing sender");
-      }
-
+      const senderId = req.user.uid;
       const parsed = createMessageSchema.safeParse(req.body);
       if (!parsed.success) {
         throw new ValidationError(
@@ -63,11 +59,7 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const userId = req.user?.uid;
-      if (!userId) {
-        throw new UserNotFoundError("missing user");
-      }
-
+      const userId = req.user.uid;
       const rawFriendId = req.params.userId;
       const friendId = Array.isArray(rawFriendId)
         ? rawFriendId[0]
@@ -103,10 +95,7 @@ export class MessageController {
     next: NextFunction,
   ) {
     try {
-      const userId = req.user?.uid;
-      if (!userId) {
-        throw new UserNotFoundError("missing user");
-      }
+      const userId = req.user.uid;
       const chats = await this.getActiveChatsUseCase.execute(userId);
       res.status(200).json({ success: true, data: { chats } });
     } catch (error) {

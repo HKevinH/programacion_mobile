@@ -37,7 +37,7 @@ export class GroupController {
     private readonly updateGroupReservationUseCase: UpdateGroupReservationUseCase,
     @inject(UpdateAttendanceStatusUseCase)
     private readonly updateAttendanceStatusUseCase: UpdateAttendanceStatusUseCase,
-  ) {}
+  ) { }
 
   async create(
     req: AuthenticatedRequest & Request<unknown, unknown, CreateGroupInput>,
@@ -45,7 +45,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req.user.uid;
       if (!requesterUserId) {
         res.status(401).json({ success: false, message: "User not authenticated" });
         return;
@@ -68,12 +68,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const result = await this.getMyGroupsUseCase.execute(
         requesterUserId,
         req.query.limit,
@@ -88,12 +83,7 @@ export class GroupController {
 
   async getById(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const groupId = String(req.params.id);
       const result = await this.getGroupByIdUseCase.execute(requesterUserId, groupId);
       res.status(200).json({ success: true, data: result });
@@ -108,12 +98,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const result = await this.updateGroupUseCase.execute(requesterUserId, {
         ...(typeof (req.body as UpdateGroupInput).eventDateTime === "string"
           ? { eventDateTime: new Date((req.body as UpdateGroupInput).eventDateTime as string) }
@@ -135,12 +120,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const result = await this.addGroupMemberUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -158,12 +138,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       await this.removeGroupMemberUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -181,12 +156,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const result = await this.updateGroupReservationUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -205,12 +175,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
-
+      const requesterUserId = req.user.uid;
       const result = await this.updateAttendanceStatusUseCase.execute(
         requesterUserId,
         String(req.params.id),

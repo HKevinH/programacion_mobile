@@ -13,7 +13,7 @@ export class PushTokenController {
     private readonly registerPushTokenUseCase: RegisterPushTokenUseCase,
     @inject(UnregisterPushTokenUseCase)
     private readonly unregisterPushTokenUseCase: UnregisterPushTokenUseCase,
-  ) {}
+  ) { }
 
   async registerToken(
     req: AuthenticatedRequest,
@@ -21,12 +21,7 @@ export class PushTokenController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
-      if (!userId) {
-        throw new UserNotAuthorized("User not authenticated");
-        return;
-      }
-
+      const userId = req.user.uid;
       const body = req.body as RegisterPushTokenInput;
       await this.registerPushTokenUseCase.execute({
         userId,
@@ -47,13 +42,7 @@ export class PushTokenController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
-      if (!userId) {
-        res
-          .status(401)
-          .json({ success: false, message: "User not authenticated" });
-        return;
-      }
+      const userId = req.user.uid;
 
       const rawToken = req.params.token;
       const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;

@@ -20,11 +20,7 @@ export class SportsController {
 
     async create(req: AuthenticatedRequest & Request<unknown, unknown, CreateSportInput>, res: Response, next: NextFunction): Promise<void> {
         try {
-            const requesterUserId = req.user?.uid;
-            if (!requesterUserId) {
-                res.status(401).json({ success: false, message: "User not authenticated" });
-                return;
-            }
+            const requesterUserId = req.user.uid;
             const sport = await this.createSportsUseCase.execute(requesterUserId, req.body);
             res.status(201).json({ success: true, data: sport });
         } catch (error) {
