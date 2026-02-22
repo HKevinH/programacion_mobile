@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Friend } from '../../../domain/entities/friend.entity';
+import { formatLastSeenLabel } from 'src/app/shared/presence/presence-label.util';
 
 /**
  * FriendCardComponent — Reusable presentation component.
@@ -17,6 +18,14 @@ export class FriendCardComponent {
 
     @Output() sendMessage = new EventEmitter<Friend>();
     @Output() removeFriend = new EventEmitter<Friend>();
+
+    get offlinePresenceLabel(): string | null {
+        if (this.friend?.isOnline !== false) {
+            return null;
+        }
+
+        return formatLastSeenLabel(this.friend.lastSeen);
+    }
 
     onOptionsClick(event: Event): void {
         event.stopPropagation();

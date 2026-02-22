@@ -15,6 +15,9 @@
         <p class="friend-status" [class.online]="friend.isOnline">
             {{ friend.isOnline ? 'En línea' : 'Desconectado' }}
         </p>
+        @if (!friend.isOnline && offlinePresenceLabel) {
+            <p class="friend-email">{{ offlinePresenceLabel }}</p>
+        }
     </ion-label>
 
     <ion-button

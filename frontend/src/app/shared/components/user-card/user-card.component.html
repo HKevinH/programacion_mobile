@@ -17,6 +17,9 @@
       <p class="user-status" [class.online]="user.isOnline">
         {{ user.isOnline ? 'En línea' : 'Desconectado' }}
       </p>
+      @if (!user.isOnline && offlinePresenceLabel) {
+        <p class="user-subtitle">{{ offlinePresenceLabel }}</p>
+      }
     }
   </ion-label>
 
