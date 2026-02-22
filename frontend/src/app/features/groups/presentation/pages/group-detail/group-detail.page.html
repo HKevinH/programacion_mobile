@@ -43,12 +43,17 @@
                     <article class="group-info-card group-info-card--sport">
                         <span class="group-info-card__label">Deporte</span>
                         <div class="group-info-card__content">
-                            <span class="sport-display" [attr.aria-label]="resolveSportName(sports)">
-                                <span class="sport-display__emoji" aria-hidden="true">
-                                    {{ resolveSportEmoji(sports) }}
+                            <ng-container *ngIf="resolveSport(sports) as sport; else sportNameOnly">
+                                <span class="sport-display" [attr.aria-label]="sport.name">
+                                    <ion-icon class="sport-display__emoji" [name]="sport.iconKey" aria-hidden="true"></ion-icon>
+                                    <span class="sport-display__name">{{ sport.name }}</span>
                                 </span>
-                                <span class="sport-display__name">{{ resolveSportName(sports) }}</span>
-                            </span>
+                            </ng-container>
+                            <ng-template #sportNameOnly>
+                                <span class="sport-display" [attr.aria-label]="resolveSportName(sports)">
+                                    <span class="sport-display__name">{{ resolveSportName(sports) }}</span>
+                                </span>
+                            </ng-template>
                         </div>
                     </article>
 

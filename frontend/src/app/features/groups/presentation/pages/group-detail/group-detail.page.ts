@@ -102,19 +102,9 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         return sports.find((sport) => sport.id === this.group?.sportId)?.name ?? 'Deporte';
     }
 
-    resolveSportEmoji(sports: Sport[]): string {
-        if (!this.group) return '🏅';
-
-        const sport = sports.find((item) => item.id === this.group?.sportId);
-        if (!sport) return '🏅';
-
-        const byIconKey = this.resolveSportEmojiFromIconKey(sport.iconKey);
-        if (byIconKey) return byIconKey;
-
-        const byName = this.resolveSportEmojiFromName(sport.name);
-        if (byName) return byName;
-
-        return '🏅';
+    resolveSport(sports: Sport[]): Sport | null {
+        if (!this.group) return null;
+        return sports.find((sport) => sport.id === this.group?.sportId) ?? null;
     }
 
     resolveMemberName(member: GroupMember): string {
@@ -275,50 +265,4 @@ export class GroupDetailPage implements OnInit, OnDestroy {
             });
     }
 
-    private resolveSportEmojiFromIconKey(iconKey: string | null | undefined): string | null {
-        const key = (iconKey ?? '').trim().toLowerCase();
-        if (!key) return null;
-
-        const iconMap: Record<string, string> = {
-            'football-outline': '⚽',
-            'basketball-outline': '🏀',
-            'tennisball-outline': '🎾',
-            'baseball-outline': '⚾',
-            'american-football-outline': '🏈',
-            'barbell-outline': '🏋️',
-            'bicycle-outline': '🚴',
-            'walk-outline': '🏃',
-            'water-outline': '🏊',
-            'boat-outline': '🚣',
-            'golf-outline': '⛳',
-            'medal-outline': '🏅',
-        };
-
-        return iconMap[key] ?? null;
-    }
-
-    private resolveSportEmojiFromName(name: string | null | undefined): string | null {
-        const normalized = (name ?? '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .trim();
-
-        if (!normalized) return null;
-
-        if (normalized.includes('padel') || normalized.includes('paddle') || normalized.includes('tenis')) return '🎾';
-        if (normalized.includes('futbol') || normalized.includes('soccer')) return '⚽';
-        if (normalized.includes('basket')) return '🏀';
-        if (normalized.includes('volei') || normalized.includes('voley') || normalized.includes('volley')) return '🏐';
-        if (normalized.includes('ping pong') || normalized.includes('tenis de mesa') || normalized.includes('table tennis')) return '🏓';
-        if (normalized.includes('baseball') || normalized.includes('beisbol')) return '⚾';
-        if (normalized.includes('football americano') || normalized.includes('americano')) return '🏈';
-        if (normalized.includes('natacion')) return '🏊';
-        if (normalized.includes('ciclismo')) return '🚴';
-        if (normalized.includes('running') || normalized.includes('correr')) return '🏃';
-        if (normalized.includes('golf')) return '⛳';
-        if (normalized.includes('box')) return '🥊';
-
-        return null;
-    }
 }
