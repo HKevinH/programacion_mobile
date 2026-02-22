@@ -3,28 +3,32 @@
 <ion-content [fullscreen]="true" class="app-page-content">
   <div class="app-page-container">
     <section class="discover app-card">
-      <header class="discover__header">
-        <h2>Descubrir</h2>
-        <p>Explora canchas segun tus preferencias y ubicacion.</p>
-      </header>
+      <div class="discover__intro">
+        <header class="discover__header">
+          <h2>Descubrir</h2>
+          <p>Explora canchas segun tus preferencias y ubicacion.</p>
+        </header>
 
-      @if ((profileHints$ | async)?.shouldSuggestProfileCompletion) {
-        <ion-note class="discover__hint">
-          Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
-        </ion-note>
-      }
+        <div class="discover__status-stack">
+          @if ((profileHints$ | async)?.shouldSuggestProfileCompletion) {
+            <ion-note class="discover__hint">
+              Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+            </ion-note>
+          }
 
-      @if (personalizationApplied$ | async) {
-        <ion-note class="discover__hint discover__hint--success">
-          Recomendaciones personalizadas activas.
-        </ion-note>
-      }
+          @if (personalizationApplied$ | async) {
+            <ion-note class="discover__hint discover__hint--success">
+              Recomendaciones personalizadas activas.
+            </ion-note>
+          }
 
-      @if (error$ | async; as error) {
-        <ion-note class="discover__error">
-          {{ error }}
-        </ion-note>
-      }
+          @if (error$ | async; as error) {
+            <ion-note class="discover__error">
+              {{ error }}
+            </ion-note>
+          }
+        </div>
+      </div>
 
       @if (isLoading$ | async) {
         <div class="discover__loading">
@@ -35,50 +39,61 @@
       @if (courts$ | async; as courts) {
         @if (sports$ | async; as sports) {
           @if (courts.length > 0) {
-            <div
-              #discoverCarousel
-              class="discover__carousel"
-              (scroll)="onCarouselScroll($event, courts)"
-              >
-              @for (court of courts; track trackByCourtId($index, court)) {
-                <article
-                  class="discover-card"
-                  [class.discover-card--selected]="isCourtSelected(court.id)"
-                  (click)="onCourtSelect(court)"
-                  >
-                  <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
-                    @if (getPrimaryImage(court); as image) {
-                      <img [src]="image" alt="Imagen de cancha" />
-                    } @else {
-                      <ion-icon name="image-outline"></ion-icon>
-                    }
-                    <div class="discover-card__overlay">
-                      <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
-                      <h3>{{ court.name }}</h3>
-                      <p>{{ resolveLocationLabel(court) }}</p>
-                      <div class="discover-card__footer">
-                        <span class="discover-card__price">{{ court.rentalPrice }}</span>
-                        <button type="button" class="discover-card__cta" (click)="onViewSchedules(court, $event)">
-                          {{ isScheduleVisible(court.id) ? 'Ocultar horarios' : 'Ver horarios' }}
-                        </button>
+            <div class="discover__featured">
+              <div
+                #discoverCarousel
+                class="discover__carousel"
+                (scroll)="onCarouselScroll($event, courts)"
+                >
+                @for (court of courts; track trackByCourtId($index, court)) {
+                  <article
+                    class="discover-card"
+                    [class.discover-card--selected]="isCourtSelected(court.id)"
+                    (click)="onCourtSelect(court)"
+                    >
+                    <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
+                      @if (getPrimaryImage(court); as image) {
+                        <img [src]="image" alt="Imagen de cancha" />
+                      } @else {
+                        <ion-icon name="image-outline"></ion-icon>
+                      }
+                      <div class="discover-card__overlay">
+                        <div class="discover-card__header">
+                          <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
+                        </div>
+
+                        <h3>{{ court.name }}</h3>
+
+                        <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+
+                        <div class="discover-card__footer">
+                          <div class="discover-card__pricing">
+                            <span class="discover-card__price-label">Desde</span>
+                            <span class="discover-card__price">{{ court.rentalPrice }}</span>
+                          </div>
+
+                          <button type="button" class="discover-card__cta" (click)="onViewSchedules(court, $event)">
+                            {{ isScheduleVisible(court.id) ? 'Ocultar horarios' : 'Ver horarios' }}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </article>
-              }
-            </div>
-          }
+                  </article>
+                }
+              </div>
 
-          @if (courts.length > 1) {
-            <div class="discover__dots">
-              @for (court of courts; track trackByCourtId(index, court); let index = $index) {
-                <button
-                  type="button"
-                  class="discover__dot"
-                  [class.discover__dot--active]="isCourtSelected(court.id)"
-                  [attr.aria-label]="'Ir a cancha ' + (index + 1)"
-                  (click)="onDotSelect(index, courts)"
-                ></button>
+              @if (courts.length > 1) {
+                <div class="discover__dots">
+                  @for (court of courts; track trackByCourtId(index, court); let index = $index) {
+                    <button
+                      type="button"
+                      class="discover__dot"
+                      [class.discover__dot--active]="isCourtSelected(court.id)"
+                      [attr.aria-label]="'Ir a cancha ' + (index + 1)"
+                      (click)="onDotSelect(index, courts)"
+                    ></button>
+                  }
+                </div>
               }
             </div>
           }

@@ -131,15 +131,16 @@ export class RegisterPage implements OnInit, OnDestroy {
         return null;
     }
 
-    openDateModal() {
-        this.dateModal.present();
+    openDateModal(): void {
+        console.log('Opening date modal');
+        this.dateModal?.present();
     }
 
-    closeDateModal() {
-        this.dateModal.dismiss();
+    closeDateModal(): void {
+        this.dateModal?.dismiss();
     }
 
-    onDateChange(event: any) {
+    onDateChange(event: any): void {
         const value = event.detail.value;
         this.registerForm.get('birthDate')?.setValue(value);
     }

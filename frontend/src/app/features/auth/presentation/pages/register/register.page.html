@@ -208,4 +208,35 @@
     </div>
 
   </div>
+<ion-modal
+  #dateModal
+  class="airbnb-modal"
+  [initialBreakpoint]="0.6"
+  [breakpoints]="[0, 0.6, 0.9]"
+  [backdropDismiss]="true"
+  handleBehavior="cycle">
+
+  <ng-template>
+
+    <div class="modal-container">
+
+      <div class="modal-handle"></div>
+
+      <div class="modal-header">
+        <h2>Selecciona tu fecha</h2>
+        <ion-button fill="clear" (click)="closeDateModal()">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <ion-datetime
+        presentation="date"
+        locale="es-ES"
+        (ionChange)="onDateChange($event)">
+      </ion-datetime>
+
+    </div>
+
+  </ng-template>
+</ion-modal>
 </ion-content>
