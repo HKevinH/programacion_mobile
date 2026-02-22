@@ -26,6 +26,7 @@ export class ProfilePage implements OnInit, OnDestroy {
     baseLocation: CourtLocation | null = null;
     baseCity = '';
     baseAddress = '';
+    isEditingAthletePreferences = false;
 
     private readonly destroy$ = new Subject<void>();
 
@@ -101,6 +102,9 @@ export class ProfilePage implements OnInit, OnDestroy {
             .subscribe({
                 next: () => {
                     this.isSavingPreferences = false;
+                    if (this.hasAthletePreferencesData()) {
+                        this.isEditingAthletePreferences = false;
+                    }
                     this.presentToast('Preferencias actualizadas', 'success');
                 },
                 error: () => {
@@ -138,6 +142,47 @@ export class ProfilePage implements OnInit, OnDestroy {
                     this.presentToast('No se pudo actualizar la foto', 'danger');
                 },
             });
+    }
+
+    startEditingAthletePreferences(): void {
+        this.isEditingAthletePreferences = true;
+    }
+
+    cancelEditingAthletePreferences(): void {
+        this.syncPreferencesForm(this.authState.snapshot.user ?? null);
+        this.isEditingAthletePreferences = !this.hasAthletePreferencesData();
+    }
+
+    hasAthletePreferencesData(): boolean {
+        const hasSports = this.favoriteSportIds.length > 0;
+        const hasLocation = Boolean(this.baseLocation);
+        const hasCity = this.baseCity.trim().length > 0;
+        const hasAddress = this.baseAddress.trim().length > 0;
+        return hasSports || hasLocation || hasCity || hasAddress;
+    }
+
+    shouldShowAthletePreferencesEditMode(): boolean {
+        return this.isEditingAthletePreferences || !this.hasAthletePreferencesData();
+    }
+
+    selectedSportNames(sports: Sport[]): string[] {
+        const selectedIds = new Set(this.favoriteSportIds);
+        return sports
+            .filter((sport) => selectedIds.has(sport.id))
+            .map((sport) => sport.name);
+    }
+
+    athleteLocationSummary(): string {
+        if (this.baseCity.trim()) {
+            return this.baseCity.trim();
+        }
+        if (this.baseAddress.trim()) {
+            return this.baseAddress.trim();
+        }
+        if (this.baseLocation) {
+            return `${this.baseLocation.latitude.toFixed(3)}, ${this.baseLocation.longitude.toFixed(3)}`;
+        }
+        return 'Sin ubicacion configurada';
     }
 
     async onUseDefaultAvatar(): Promise<void> {
@@ -192,6 +237,7 @@ export class ProfilePage implements OnInit, OnDestroy {
             this.baseLocation = null;
             this.baseCity = '';
             this.baseAddress = '';
+            this.isEditingAthletePreferences = true;
             return;
         }
 
@@ -205,5 +251,8 @@ export class ProfilePage implements OnInit, OnDestroy {
             : null;
         this.baseCity = location?.city ?? '';
         this.baseAddress = location?.address ?? '';
+        if (!this.isSavingPreferences) {
+            this.isEditingAthletePreferences = false;
+        }
     }
 }
