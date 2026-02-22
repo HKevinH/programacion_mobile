@@ -14,6 +14,7 @@
 .discover__header,
 .my-reservations__header {
     margin-bottom: 20px;
+    animation: fadeInUp 0.5s ease forwards;
     
     h2 {
         font-size: 24px;
@@ -71,6 +72,48 @@
     padding: 40px 0;
 }
 
+// ─── Skeleton Loading ───
+.skeleton-loader {
+    padding: 16px 0;
+}
+
+.skeleton-card {
+    height: 280px;
+    border-radius: 24px;
+    background: linear-gradient(
+        90deg,
+        var(--app-surface-hover) 25%,
+        var(--app-border-light) 50%,
+        var(--app-surface-hover) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    margin-bottom: 16px;
+}
+
+.skeleton-text {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        var(--app-surface-hover) 25%,
+        var(--app-border-light) 50%,
+        var(--app-surface-hover) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    margin-bottom: 8px;
+    
+    &.skeleton-text--title {
+        height: 24px;
+        width: 60%;
+    }
+    
+    &.skeleton-text--short {
+        width: 40%;
+    }
+}
+
 // ─── Court Carousel ───
 .discover__carousel {
     display: flex;
@@ -101,10 +144,21 @@
     border: none;
     background: var(--app-surface);
     box-shadow: var(--app-shadow-lg);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+    cursor: pointer;
+    animation: scaleIn 0.4s ease forwards;
+    animation-delay: 0.1s;
+    opacity: 0;
     
     &:active {
         transform: scale(0.98);
+    }
+    
+    @media (hover: hover) {
+        &:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--app-shadow-xl);
+        }
     }
     
     &--selected {
@@ -240,7 +294,7 @@
     border-radius: 999px;
     padding: 0;
     background: var(--app-border);
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     
     &--active {
@@ -250,6 +304,7 @@
     
     &:hover:not(&--active) {
         background: var(--app-text-muted);
+        transform: scale(1.2);
     }
 }
 
@@ -310,17 +365,26 @@
     background: var(--app-surface);
     color: var(--app-text-primary);
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     flex-shrink: 0;
+    cursor: pointer;
     
     &:active {
-        transform: scale(0.96);
+        transform: scale(0.95);
     }
     
     &--active {
         border-color: var(--ion-color-primary);
         background: rgba(var(--ion-color-primary-rgb), 0.12);
         color: var(--ion-color-primary);
+        box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.15);
+    }
+    
+    @media (hover: hover) {
+        &:hover:not(&--active) {
+            border-color: var(--ion-color-primary);
+            background: rgba(var(--ion-color-primary-rgb), 0.05);
+        }
     }
 }
 
@@ -362,10 +426,11 @@
     text-align: center;
     background: var(--app-surface);
     color: var(--app-text-primary);
-    transition: all 0.2s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
     
     &:active:not(:disabled) {
-        transform: scale(0.96);
+        transform: scale(0.95);
     }
     
     &--available {
@@ -410,15 +475,25 @@
     font-size: 15px;
     font-weight: 700;
     box-shadow: var(--app-shadow-brand);
-    transition: all 0.25s ease;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.4s ease forwards;
+    animation-delay: 0.2s;
+    opacity: 0;
     
     &:active:not([disabled]) {
-        transform: translateY(2px);
+        transform: translateY(2px) scale(0.98);
         box-shadow: var(--app-shadow-sm);
     }
     
+    @media (hover: hover) {
+        &:hover:not([disabled]) {
+            transform: translateY(-2px);
+            box-shadow: var(--app-shadow-xl);
+        }
+    }
+    
     &[disabled] {
-        opacity: 0.5;
+        opacity: 0.6;
     }
 }
 
@@ -476,10 +551,26 @@
     border: 1px solid var(--app-border);
     border-radius: var(--app-radius-lg);
     background: var(--app-surface);
-    transition: all 0.2s ease;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    animation: fadeInUp 0.4s ease forwards;
+    opacity: 0;
+    
+    @for $i from 1 through 10 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{$i * 0.1}s;
+        }
+    }
     
     &:active {
-        transform: scale(0.99);
+        transform: scale(0.98);
+    }
+    
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--ion-color-primary);
+            box-shadow: var(--app-shadow);
+        }
     }
     
     h3 {

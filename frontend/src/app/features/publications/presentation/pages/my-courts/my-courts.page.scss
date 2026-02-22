@@ -18,6 +18,7 @@
 
 .my-courts__header {
     margin-bottom: 24px;
+    animation: fadeInUp 0.5s ease forwards;
     
     h2 {
         margin: 0;
@@ -69,10 +70,22 @@
     background: var(--app-surface);
     border: 1px solid var(--app-border);
     overflow: hidden;
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+    
+    @for $i from 1 through 10 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{$i * 0.15}s;
+        }
+    }
     
     &.is-loading {
         opacity: 0.7;
+    }
+    
+    &:hover {
+        box-shadow: var(--app-shadow-xl);
     }
 }
 
