@@ -14,6 +14,7 @@ import { RemoveGroupMemberUseCase } from "application/use-cases/groups/RemoveGro
 import { UpdateAttendanceStatusUseCase } from "application/use-cases/groups/UpdateAttendanceStatusUseCase";
 import { UpdateGroupReservationUseCase } from "application/use-cases/groups/UpdateGroupReservationUseCase";
 import { UpdateGroupUseCase } from "application/use-cases/groups/UpdateGroupUseCase";
+import { UserNotAuthorized } from "domain/errors/DomainErrors";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
 import { inject, injectable } from "tsyringe";
@@ -45,7 +46,7 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
         res.status(401).json({ success: false, message: "User not authenticated" });
         return;
@@ -68,7 +69,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const result = await this.getMyGroupsUseCase.execute(
         requesterUserId,
         req.query.limit,
@@ -83,7 +87,10 @@ export class GroupController {
 
   async getById(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const groupId = String(req.params.id);
       const result = await this.getGroupByIdUseCase.execute(requesterUserId, groupId);
       res.status(200).json({ success: true, data: result });
@@ -98,7 +105,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const result = await this.updateGroupUseCase.execute(requesterUserId, {
         ...(typeof (req.body as UpdateGroupInput).eventDateTime === "string"
           ? { eventDateTime: new Date((req.body as UpdateGroupInput).eventDateTime as string) }
@@ -120,7 +130,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const result = await this.addGroupMemberUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -138,7 +151,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       await this.removeGroupMemberUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -156,7 +172,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const result = await this.updateGroupReservationUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -175,7 +194,10 @@ export class GroupController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user.uid;
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const result = await this.updateAttendanceStatusUseCase.execute(
         requesterUserId,
         String(req.params.id),

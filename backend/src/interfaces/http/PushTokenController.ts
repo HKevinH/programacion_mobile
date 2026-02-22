@@ -21,7 +21,10 @@ export class PushTokenController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user.uid;
+      const userId = req?.user?.uid;
+      if (!userId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const body = req.body as RegisterPushTokenInput;
       await this.registerPushTokenUseCase.execute({
         userId,
@@ -42,8 +45,10 @@ export class PushTokenController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user.uid;
-
+      const userId = req?.user?.uid;
+      if (!userId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const rawToken = req.params.token;
       const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
       if (!token) {
