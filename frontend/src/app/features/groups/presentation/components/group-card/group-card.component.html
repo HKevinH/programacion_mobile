@@ -1,25 +1,28 @@
-<article class="group-card" (click)="onOpen()">
-    <header class="group-card__header">
-        <h3>{{ group.name }}</h3>
-        <ion-chip class="group-card__role" [class.group-card__role--admin]="group.myRole === 'ADMIN'">
-            <ion-label>{{ resolveRoleLabel() }}</ion-label>
-        </ion-chip>
-    </header>
+ï»¿<article class="group-card" (click)="onOpen()">
+  <header class="group-card__header">
+    <h3>{{ group.name }}</h3>
+    <ion-chip class="group-card__role" [class.group-card__role--admin]="group.myRole === 'ADMIN'">
+      <ion-label>{{ resolveRoleLabel() }}</ion-label>
+    </ion-chip>
+  </header>
 
-    <p class="group-card__description" *ngIf="group.description">{{ group.description }}</p>
+  @if (group.description) {
+    <p class="group-card__description">{{ group.description }}</p>
+  }
 
-    <div class="group-card__meta">
-        <p>{{ resolveSportName() }} • {{ group.eventDateTime | date:'mediumDate' }} • {{ group.eventDateTime | date:'shortTime' }}</p>
-        <p>Miembros: {{ group.membersCount }}</p>
-    </div>
+  <div class="group-card__meta">
+    <p>{{ resolveSportName() }} â€¢ {{ group.eventDateTime | date:'mediumDate' }} â€¢ {{ group.eventDateTime | date:'shortTime' }}</p>
+    <p>Miembros: {{ group.membersCount }}</p>
+  </div>
 
-    <footer class="group-card__footer">
-        <span class="group-card__status-chip" [ngClass]="resolveAttendanceClass()">
-            {{ resolveAttendanceLabel() }}
-        </span>
+  <footer class="group-card__footer">
+    <span class="group-card__status-chip" [ngClass]="resolveAttendanceClass()">
+      {{ resolveAttendanceLabel() }}
+    </span>
 
-        <small class="group-card__reservation">
-            {{ group.courtReservationId ? ('Reserva asociada: ' + group.courtReservationId) : 'Sin reserva asociada' }}
-        </small>
-    </footer>
+    <small class="group-card__reservation">
+      {{ group.courtReservationId ? ('Reserva asociada: ' + group.courtReservationId) : 'Sin reserva asociada' }}
+    </small>
+  </footer>
 </article>
+

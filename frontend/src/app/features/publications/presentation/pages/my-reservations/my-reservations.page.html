@@ -13,35 +13,42 @@
         </div>
       </header>
 
-      <ion-note class="my-reservations-page__error" *ngIf="myReservationsError">
-        {{ myReservationsError }}
-      </ion-note>
+      @if (myReservationsError) {
+        <ion-note class="my-reservations-page__error">
+          {{ myReservationsError }}
+        </ion-note>
+      }
 
-      <div class="my-reservations-page__loading" *ngIf="loadingMyReservations">
-        <ion-spinner name="crescent"></ion-spinner>
-      </div>
+      @if (loadingMyReservations) {
+        <div class="my-reservations-page__loading">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      }
 
-      <div class="my-reservations-page__list" *ngIf="!loadingMyReservations && myReservations.length > 0">
-        <article
-          class="my-reservations-page__item"
-          *ngFor="let reservation of myReservations; trackBy: trackByReservationId"
-        >
-          <div class="my-reservations-page__item-content">
-            <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
-            <p>{{ reservation.startAt | date:'mediumDate' }} - {{ reservation.startAt | date:'shortTime' }}</p>
-          </div>
+      @if (!loadingMyReservations && myReservations.length > 0) {
+        <div class="my-reservations-page__list">
+          @for (reservation of myReservations; track trackByReservationId($index, reservation)) {
+            <article
+              class="my-reservations-page__item"
+              >
+              <div class="my-reservations-page__item-content">
+                <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
+                <p>{{ reservation.startAt | date:'mediumDate' }} - {{ reservation.startAt | date:'shortTime' }}</p>
+              </div>
+              <ion-badge [color]="reservationStatusColor(reservation)">
+                {{ reservationStatusLabel(reservation) }}
+              </ion-badge>
+            </article>
+          }
+        </div>
+      }
 
-          <ion-badge [color]="reservationStatusColor(reservation)">
-            {{ reservationStatusLabel(reservation) }}
-          </ion-badge>
-        </article>
-      </div>
-
-      <div class="my-reservations-page__empty" *ngIf="!loadingMyReservations && myReservations.length === 0">
-        <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
-        <p>Aun no tienes reservas registradas.</p>
-      </div>
+      @if (!loadingMyReservations && myReservations.length === 0) {
+        <div class="my-reservations-page__empty">
+          <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+          <p>Aun no tienes reservas registradas.</p>
+        </div>
+      }
     </section>
   </div>
 </ion-content>
-

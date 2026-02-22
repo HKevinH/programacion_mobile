@@ -8,12 +8,16 @@
         <p>Crea tu cancha con un flujo guiado: datos basicos, ubicacion, deportes y configuracion.</p>
       </header>
 
-      <ion-note class="court-create__message court-create__message--error" *ngIf="error$ | async as error">
-        {{ error }}
-      </ion-note>
-      <ion-note class="court-create__message court-create__message--success" *ngIf="successMessage$ | async as success">
-        {{ success }}
-      </ion-note>
+      @if (error$ | async; as error) {
+        <ion-note class="court-create__message court-create__message--error">
+          {{ error }}
+        </ion-note>
+      }
+      @if (successMessage$ | async; as success) {
+        <ion-note class="court-create__message court-create__message--success">
+          {{ success }}
+        </ion-note>
+      }
       <app-court-form
         [sports]="(sports$ | async) ?? []"
         [isLoading]="(isLoading$ | async) ?? false"
