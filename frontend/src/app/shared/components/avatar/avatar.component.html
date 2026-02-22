@@ -1,4 +1,6 @@
 <div class="avatar" [ngClass]="size">
     <img [src]="src || defaultAvatar" [alt]="alt" (error)="onImageError($event)" />
-    <span *ngIf="showOnlineStatus" class="online-indicator" [class.online]="isOnline"></span>
+    @if (showOnlineStatus) {
+    <span class="online-indicator" [class.online]="isOnline"></span>
+    }
 </div>

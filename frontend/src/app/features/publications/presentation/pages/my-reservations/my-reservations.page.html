@@ -1,0 +1,54 @@
+<ion-content [fullscreen]="true" class="app-page-content my-reservations-page">
+  <div class="app-page-container my-reservations-page__container">
+    <section class="my-reservations-page__shell app-card">
+      <header class="my-reservations-page__header">
+        <ion-button fill="clear" size="small" (click)="goToDiscover()" class="">
+          <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+          Volver a Descubrir
+        </ion-button>
+
+        <div>
+          <h1>Mis Reservas</h1>
+          <p>Gestiona tus reservas activas e historicas en una vista dedicada.</p>
+        </div>
+      </header>
+
+      @if (myReservationsError) {
+        <ion-note class="my-reservations-page__error">
+          {{ myReservationsError }}
+        </ion-note>
+      }
+
+      @if (loadingMyReservations) {
+        <div class="my-reservations-page__loading">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      }
+
+      @if (!loadingMyReservations && myReservations.length > 0) {
+        <div class="my-reservations-page__list">
+          @for (reservation of myReservations; track trackByReservationId($index, reservation)) {
+            <article
+              class="my-reservations-page__item"
+              >
+              <div class="my-reservations-page__item-content">
+                <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
+                <p>{{ reservation.startAt | date:'mediumDate' }} - {{ reservation.startAt | date:'shortTime' }}</p>
+              </div>
+              <ion-badge [color]="reservationStatusColor(reservation)">
+                {{ reservationStatusLabel(reservation) }}
+              </ion-badge>
+            </article>
+          }
+        </div>
+      }
+
+      @if (!loadingMyReservations && myReservations.length === 0) {
+        <div class="my-reservations-page__empty">
+          <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+          <p>Aun no tienes reservas registradas.</p>
+        </div>
+      }
+    </section>
+  </div>
+</ion-content>

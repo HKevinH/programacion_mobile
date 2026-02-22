@@ -1,166 +1,230 @@
 ﻿<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="app-page-content group-detail-content">
-    <div class="app-page-container group-detail-page">
-        <ion-button class="group-detail__back" fill="clear" size="small" (click)="goBack()">
-            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
-            Volver
-        </ion-button>
+  <div class="app-page-container group-detail-page">
+    <ion-button class="group-detail__back" fill="clear" size="small" (click)="goBack()">
+      <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+      Volver
+    </ion-button>
 
-        <ion-note class="group-detail__error" *ngIf="error$ | async as error">
-            {{ error }}
-        </ion-note>
-        <ion-note class="group-detail__success" *ngIf="successMessage$ | async as success">
-            {{ success }}
-        </ion-note>
+    @if (error$ | async; as error) {
+      <ion-note class="group-detail__error">
+        {{ error }}
+      </ion-note>
+    }
+    @if (successMessage$ | async; as success) {
+      <ion-note class="group-detail__success">
+        {{ success }}
+      </ion-note>
+    }
 
-        <div class="group-detail__loading" *ngIf="isLoading$ | async">
-            <ion-spinner name="crescent"></ion-spinner>
+    @if (isLoading$ | async) {
+      <div class="group-detail__loading">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    }
+
+    @if (group; as selected) {
+      <section class="group-hero app-card">
+        <div class="group-hero__header">
+          <div class="group-hero__eyebrow">
+            <span class="group-hero__eyebrow-label">Grupo deportivo</span>
+            <ion-badge
+              [color]="resolveGroupLifecycleColor()"
+              [ngClass]="resolveGroupLifecycleClass()"
+              class="group-hero__status"
+              >
+              {{ resolveGroupLifecycleLabel() }}
+            </ion-badge>
+          </div>
+          <h1>{{ selected.name }}</h1>
+          <p class="group-hero__description">
+            {{ selected.description || 'Grupo deportivo sin descripción' }}
+          </p>
         </div>
-
-        <ng-container *ngIf="group as selected">
-            <section class="group-hero app-card">
-                <div class="group-hero__top-row">
-                    <ion-badge [color]="resolveGroupLifecycleColor()" class="group-hero__status">
-                        {{ resolveGroupLifecycleLabel() }}
-                    </ion-badge>
+        @if (sports$ | async; as sports) {
+          <div class="group-hero__meta-grid">
+            <article class="group-info-card group-info-card--sport">
+              <span class="group-info-card__label">Deporte</span>
+              <div class="group-info-card__content">
+                @if (resolveSport(sports); as sport) {
+                  <span class="sport-display" [attr.aria-label]="sport.name">
+                    <ion-icon class="sport-display__emoji" [name]="sport.iconKey" aria-hidden="true"></ion-icon>
+                    <span class="sport-display__name">{{ sport.name }}</span>
+                  </span>
+                } @else {
+                  <span class="sport-display" [attr.aria-label]="resolveSportName(sports)">
+                    <span class="sport-display__name">{{ resolveSportName(sports) }}</span>
+                  </span>
+                }
+              </div>
+            </article>
+            <article class="group-info-card">
+              <span class="group-info-card__label">Fecha y hora</span>
+              <div class="group-info-card__stack">
+                <div class="meta-line">
+                  <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                  <div class="meta-line__text">
+                    <strong>{{ selected.eventDateTime | date:'fullDate' }}</strong>
+                    <small>Fecha del encuentro</small>
+                  </div>
                 </div>
-
-                <h1>{{ selected.name }}</h1>
-                <p>{{ selected.description || 'Grupo deportivo sin descripción' }}</p>
-
-                <div class="group-hero__meta" *ngIf="sports$ | async as sports">
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Deporte</span>
-                        <strong>{{ resolveSportName(sports) }}</strong>
-                    </article>
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Fecha y hora</span>
-                        <strong>{{ selected.eventDateTime | date:'fullDate' }}</strong>
-                        <small>{{ selected.eventDateTime | date:'shortTime' }}</small>
-                    </article>
-                    <article class="group-hero__meta-item">
-                        <span class="meta-label">Creador</span>
-                        <strong>{{ resolveCreatorName() }}</strong>
-                    </article>
+                <div class="meta-line">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  <div class="meta-line__text">
+                    <strong>{{ selected.eventDateTime | date:'shortTime' }}</strong>
+                    <small>Hora de inicio</small>
+                  </div>
                 </div>
-            </section>
-
-            <section class="group-section app-card">
-                <header class="group-section__header">
-                    <h3>Cancha asociada</h3>
-                    <ion-badge [color]="hasReservation() ? 'success' : 'medium'" class="group-section__state">
-                        {{ hasReservation() ? 'Reserva confirmada' : 'Sin reserva' }}
-                    </ion-badge>
-                </header>
-
-                <div class="court-card" *ngIf="selected.courtReservationId; else noReservation">
-                    <ng-container *ngIf="selected.reservationSummary; else reservationFallback">
-                        <h4>{{ selected.reservationSummary.name }}</h4>
-                        <p>{{ selected.reservationSummary.location }}</p>
-                        <div class="court-card__meta">
-                            <span>{{ selected.reservationSummary.date | date:'mediumDate' }}</span>
-                            <span>{{ selected.reservationSummary.date | date:'shortTime' }}</span>
-                            <span>
-                                {{ selected.reservationSummary.price | currency:'USD':'symbol':'1.0-0' }}
-                            </span>
-                        </div>
-                    </ng-container>
-                    <ng-template #reservationFallback>
-                        <h4>ID de reserva</h4>
-                        <p>{{ selected.courtReservationId }}</p>
-                    </ng-template>
+              </div>
+            </article>
+            <article class="group-info-card">
+              <span class="group-info-card__label">Creador</span>
+              <div class="creator-chip">
+                <app-avatar [src]="resolveCreatorPhoto()" size="sm"></app-avatar>
+                <div class="creator-chip__text">
+                  <strong>{{ resolveCreatorName() }}</strong>
+                  <small>Administrador del grupo</small>
                 </div>
-
-                <ng-template #noReservation>
-                    <div class="court-card court-card--empty">
-                        Aún no hay una cancha asociada a este grupo.
-                    </div>
-                </ng-template>
-
-                <div class="reservation-editor" *ngIf="isAdmin">
-                    <ion-button fill="clear" size="small" (click)="toggleReservationEditor()">
-                        <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
-                        Cambiar reserva
-                    </ion-button>
-
-                    <div class="reservation-editor__panel" *ngIf="isReservationEditorOpen">
-                        <ion-item lines="none">
-                            <ion-label position="stacked">Reserva asociada</ion-label>
-                            <ion-select
-                                [value]="selectedReservationId"
-                                interface="popover"
-                                placeholder="Selecciona una reserva valida"
-                                (ionChange)="onReservationSelected($any($event.detail.value))"
-                            >
-                                <ion-select-option value="">Sin reserva</ion-select-option>
-                                <ion-select-option *ngFor="let reservation of myReservations" [value]="reservation.id">
-                                    {{ reservationDisplayLabel(reservation) }}
-                                </ion-select-option>
-                            </ion-select>
-                        </ion-item>
-
-                        <small *ngIf="loadingReservations">Cargando tus reservas...</small>
-                        <small *ngIf="!loadingReservations && myReservations.length === 0">
-                            No tienes reservas activas para asociar.
-                        </small>
-
-                        <ion-button expand="block" fill="solid" color="primary" (click)="onUpdateReservation()">
-                            Guardar reserva
-                        </ion-button>
-                    </div>
+              </div>
+            </article>
+          </div>
+        }
+      </section>
+      <section class="group-section app-card">
+        <header class="group-section__header">
+          <div class="group-section__title-block">
+            <h3>Cancha asociada</h3>
+            <p>Resumen de la reserva vinculada al grupo</p>
+          </div>
+          <ion-badge [color]="hasReservation() ? 'success' : 'medium'" class="group-section__state">
+            {{ hasReservation() ? 'Reserva confirmada' : 'Sin reserva' }}
+          </ion-badge>
+        </header>
+        @if (selected.courtReservationId) {
+          <div class="court-card">
+            @if (selected.reservationSummary) {
+              <div class="court-card__header">
+                <div class="court-card__title-wrap">
+                  <h4>{{ selected.reservationSummary.name }}</h4>
+                  <p>{{ selected.reservationSummary.location }}</p>
                 </div>
-            </section>
-
-            <section class="group-section app-card">
-                <header class="group-section__header">
-                    <h3>Tu asistencia</h3>
-                </header>
-                <app-attendance-status
-                    [status]="resolveCurrentUserAttendanceStatus()"
-                    [editable]="true"
-                    (statusChange)="onUpdateAttendance($event)"
-                ></app-attendance-status>
-            </section>
-
-            <section class="group-section app-card">
-                <header class="group-section__header">
-                    <h3>Miembros</h3>
-                </header>
-
-                <app-member-selector
-                    *ngIf="isAdmin"
-                    [availableFriends]="friends"
-                    [excludedUserIds]="memberIds"
-                    [isLoading]="(isLoading$ | async) || false"
-                    (addMember)="onAddMember($event)"
-                ></app-member-selector>
-
-                <div class="members-list">
-                    <article class="member-row" *ngFor="let member of selected.members">
-                        <div class="member-row__identity">
-                            <app-avatar [src]="resolveMemberPhoto(member)" size="sm"></app-avatar>
-                            <div>
-                                <strong>{{ resolveMemberName(member) }}</strong>
-                                <small>{{ resolveRoleLabel(member.role) }}</small>
-                            </div>
-                        </div>
-
-                        <div class="member-row__actions">
-                            <app-attendance-status [status]="member.attendanceStatus"></app-attendance-status>
-                            <ion-button
-                                *ngIf="isAdmin && member.role !== 'ADMIN'"
-                                fill="clear"
-                                size="small"
-                                color="danger"
-                                (click)="onRemoveMember(member.userId)"
-                            >
-                                <ion-icon name="trash-outline"></ion-icon>
-                            </ion-button>
-                        </div>
-                    </article>
+                <span class="court-card__badge">Confirmada</span>
+              </div>
+              <div class="court-card__meta">
+                <span class="court-card__meta-chip">
+                  <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                  {{ selected.reservationSummary.date | date:'mediumDate' }}
+                </span>
+                <span class="court-card__meta-chip">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  {{ selected.reservationSummary.date | date:'shortTime' }}
+                </span>
+                <span class="court-card__meta-chip court-card__meta-chip--price">
+                  <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
+                  {{ selected.reservationSummary.price | currency:'USD':'symbol':'1.0-0' }}
+                </span>
+              </div>
+            } @else {
+              <h4>ID de reserva</h4>
+              <p>{{ selected.courtReservationId }}</p>
+            }
+          </div>
+        } @else {
+          <div class="court-card court-card--empty">
+            <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+            <span>Aún no hay una cancha asociada a este grupo.</span>
+          </div>
+        }
+        @if (isAdmin) {
+          <div class="reservation-editor">
+            <ion-button fill="clear" size="small" (click)="toggleReservationEditor()">
+              <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
+              Cambiar reserva
+            </ion-button>
+            @if (isReservationEditorOpen) {
+              <div class="reservation-editor__panel">
+                <ion-item lines="none">
+                  <ion-label position="stacked">Reserva asociada</ion-label>
+                  <ion-select
+                    [value]="selectedReservationId"
+                    interface="popover"
+                    placeholder="Selecciona una reserva valida"
+                    (ionChange)="onReservationSelected($any($event.detail.value))"
+                    >
+                    <ion-select-option value="">Sin reserva</ion-select-option>
+                    @for (reservation of myReservations; track reservation) {
+                      <ion-select-option [value]="reservation.id">
+                        {{ reservationDisplayLabel(reservation) }}
+                      </ion-select-option>
+                    }
+                  </ion-select>
+                </ion-item>
+                @if (loadingReservations) {
+                  <small>Cargando tus reservas...</small>
+                }
+                @if (!loadingReservations && myReservations.length === 0) {
+                  <small>
+                    No tienes reservas activas para asociar.
+                  </small>
+                }
+                <ion-button expand="block" fill="solid" color="primary" (click)="onUpdateReservation()">
+                  Guardar reserva
+                </ion-button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+      <section class="group-section app-card">
+        <header class="group-section__header">
+          <h3>Tu asistencia</h3>
+        </header>
+        <app-attendance-status
+          [status]="resolveCurrentUserAttendanceStatus()"
+          [editable]="true"
+          (statusChange)="onUpdateAttendance($event)"
+        ></app-attendance-status>
+      </section>
+      <section class="group-section app-card">
+        <header class="group-section__header">
+          <h3>Miembros</h3>
+        </header>
+        @if (isAdmin) {
+          <app-member-selector
+            [availableFriends]="friends"
+            [excludedUserIds]="memberIds"
+            [isLoading]="(isLoading$ | async) || false"
+            (addMember)="onAddMember($event)"
+          ></app-member-selector>
+        }
+        <div class="members-list">
+          @for (member of selected.members; track member) {
+            <article class="member-row">
+              <div class="member-row__identity">
+                <app-avatar [src]="resolveMemberPhoto(member)" size="sm"></app-avatar>
+                <div>
+                  <strong>{{ resolveMemberName(member) }}</strong>
+                  <small>{{ resolveRoleLabel(member.role) }}</small>
                 </div>
-            </section>
-        </ng-container>
-    </div>
+              </div>
+              <div class="member-row__actions">
+                <app-attendance-status [status]="member.attendanceStatus"></app-attendance-status>
+                @if (isAdmin && member.role !== 'ADMIN') {
+                  <ion-button
+                    fill="clear"
+                    size="small"
+                    color="danger"
+                    (click)="onRemoveMember(member.userId)"
+                    >
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </ion-button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </div>
 </ion-content>

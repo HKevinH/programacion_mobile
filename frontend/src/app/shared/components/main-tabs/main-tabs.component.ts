@@ -24,6 +24,9 @@ export class MainTabsComponent {
     readonly showLandlordFab$ = this.authState.user$.pipe(
         map((user) => this.rolePermissionService.canSeeLandlordFab(user?.role)),
     );
+    readonly showAthleteReservationsFab$ = this.authState.user$.pipe(
+        map((user) => this.rolePermissionService.canSeeAthleteReservationsFab(user?.role)),
+    );
     isLandlordMenuOpen = false;
 
     constructor(
