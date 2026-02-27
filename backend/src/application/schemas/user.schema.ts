@@ -49,6 +49,17 @@ export const loginUserSchema = z.object({
 export type LoginUserInput = z.infer<typeof loginUserSchema>;
 
 /**
+ * Schema para login con Google (Google Sign-In).
+ */
+export const loginWithGoogleSchema = z.object({
+    idToken: z
+        .string({ message: 'El token de Google es requerido' })
+        .min(1, 'El token de Google no puede estar vacío'),
+});
+
+export type LoginWithGoogleInput = z.infer<typeof loginWithGoogleSchema>;
+
+/**
  * Schema para conectar un usuario (WebSocket).
  */
 export const connectUserSchema = z.object({

@@ -19,6 +19,11 @@ export abstract class AuthRepository {
     abstract login(params: LoginParams): Observable<AuthSession>;
 
     /**
+     * Login with Google Sign-In.
+     */
+    abstract loginWithGoogle(params: LoginWithGoogleParams): Observable<AuthSession>;
+
+    /**
      * Logout the current user.
      */
     abstract logout(): Observable<void>;
@@ -55,6 +60,10 @@ export interface RegisterParams {
 export interface LoginParams {
     readonly email: string;
     readonly password: string;
+}
+
+export interface LoginWithGoogleParams {
+    readonly idToken: string;
 }
 
 export interface UpdateAthletePreferencesParams {
