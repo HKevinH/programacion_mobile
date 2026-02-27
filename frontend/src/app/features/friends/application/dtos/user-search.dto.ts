@@ -6,6 +6,7 @@ export interface UserSearchResultDto {
     readonly email: string;
     readonly isOnline: boolean;
     readonly photoUrl?: string | null;
+    readonly lastSeen?: string | null;
 }
 
 export interface ApiDataResponse<T> {

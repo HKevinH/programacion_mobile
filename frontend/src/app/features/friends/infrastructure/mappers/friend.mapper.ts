@@ -18,6 +18,7 @@ export class FriendMapper {
             email: dto.email,
             photoUrl: dto.photoUrl,
             isOnline: dto.isOnline,
+            lastSeen: dto.lastSeen ? new Date(dto.lastSeen) : null,
         };
     }
 

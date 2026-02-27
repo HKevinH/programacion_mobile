@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { formatLastSeenLabel } from '../../presence/presence-label.util';
 
 /**
  * User data interface for the UserCard component.
@@ -9,6 +10,7 @@ export interface UserCardData {
     readonly email: string;
     readonly photoUrl?: string | null;
     readonly isOnline?: boolean;
+    readonly lastSeen?: Date | string | null;
     readonly subtitle?: string;
 }
 
@@ -49,6 +51,14 @@ export class UserCardComponent {
     @Output() cardClick = new EventEmitter<UserCardData>();
 
     readonly defaultAvatar = 'assets/icon/default-avatar.png';
+
+    get offlinePresenceLabel(): string | null {
+        if (this.user?.isOnline !== false) {
+            return null;
+        }
+
+        return formatLastSeenLabel(this.user.lastSeen);
+    }
 
     onActionClick(actionId: string, event: Event): void {
         event.stopPropagation();

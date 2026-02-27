@@ -25,6 +25,7 @@ export interface UserInfoDto {
     readonly email: string;
     readonly photoUrl: string | null;
     readonly isOnline: boolean;
+    readonly lastSeen?: string | null;
 }
 
 export interface FriendRequestDto {

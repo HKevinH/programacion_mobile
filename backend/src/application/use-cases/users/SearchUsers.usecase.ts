@@ -9,6 +9,7 @@ export interface SearchUsersResult {
     email: string;
     isOnline: boolean;
     photoUrl: string | null;
+    lastSeen: Date | null;
 }
 
 /**
@@ -36,6 +37,7 @@ export class SearchUsersUseCase {
             email: user.email.value,
             isOnline: user.isOnline,
             photoUrl: user.profileImageUrl,
+            lastSeen: user.lastSeen,
         }));
     }
 }

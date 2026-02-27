@@ -21,6 +21,7 @@ export class FirestoreUserRepository implements UserRepository {
             birthDate: admin.firestore.Timestamp.fromDate(data.birthDate),
             createdAt: admin.firestore.Timestamp.fromDate(data.createdAt),
             updatedAt: admin.firestore.Timestamp.fromDate(data.updatedAt),
+            lastSeen: data.lastSeen ? admin.firestore.Timestamp.fromDate(data.lastSeen) : null,
             athletePreferences,
         }, { merge: true });
     }
@@ -109,6 +110,11 @@ export class FirestoreUserRepository implements UserRepository {
             updatedAt: data.updatedAt instanceof admin.firestore.Timestamp
                 ? data.updatedAt.toDate()
                 : new Date(data.updatedAt),
+            lastSeen: data.lastSeen instanceof admin.firestore.Timestamp
+                ? data.lastSeen.toDate()
+                : data.lastSeen
+                    ? new Date(data.lastSeen)
+                    : null,
             role: this.mapRole(data.role),
             athletePreferences: this.toDomainAthletePreferences(data.athletePreferences),
         });
