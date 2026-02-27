@@ -38,6 +38,7 @@
     "@capacitor/status-bar": "8.0.0",
     "@capawesome/capacitor-android-edge-to-edge-support": "^8.0.5",
     "@ionic/angular": "^8.0.0",
+    "firebase": "^12.10.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
     "socket.io-client": "^4.8.3",

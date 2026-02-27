@@ -67,7 +67,6 @@ export class AuthState {
         private readonly pushNotificationsService: PushNotificationsService,
         private readonly chatState: ChatState,
     ) {
-        // Checkear sesión existente
         this.checkExistingSession();
     }
 
@@ -136,6 +135,10 @@ export class AuthState {
 
     clearError(): void {
         this.patchState({ error: null });
+    }
+
+    setError(error: string): void {
+        this.patchState({ error });
     }
 
     updateProfileImage(file: File): Observable<{ profileImageUrl: string }> {

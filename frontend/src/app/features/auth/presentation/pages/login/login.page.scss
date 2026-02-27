@@ -4,7 +4,6 @@
     overflow: hidden;
 }
 
-// ─── Animated Background ───
 .auth-background {
     position: absolute;
     top: 0;
@@ -65,7 +64,6 @@
     margin: 0 auto;
 }
 
-// ─── Header ───
 .auth-header {
     text-align: center;
     margin-bottom: 32px;
@@ -115,7 +113,6 @@
     margin: 0;
 }
 
-// ─── Error Card ───
 .error-card {
     width: 100%;
     margin-bottom: 20px;
@@ -154,7 +151,6 @@
     }
 }
 
-// ─── Form ───
 .auth-form {
     width: 100%;
     animation: slideUp 0.6s ease-out 0.1s both;
@@ -222,16 +218,6 @@
     --background: transparent;
     flex: 1;
 
-    &::part(native) {
-        -webkit-appearance: none;
-        appearance: none;
-        border: 0 !important;
-        outline: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-        border-radius: 0 !important;
-    }
-
     input {
         font-size: 15px;
         color: var(--app-text-primary);
@@ -259,8 +245,7 @@
     }
 }
 
-// ─── Form Options ───
-.form-options {
+form-options {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -290,8 +275,7 @@
     }
 }
 
-// ─── Submit Button ───
-.submit-btn {
+submit-btn {
     margin-bottom: 8px;
     --border-radius: var(--app-radius-md);
     height: 54px;
@@ -312,7 +296,6 @@
     }
 }
 
-// ─── Footer ───
 .auth-footer {
     margin-top: 24px;
     text-align: center;
@@ -334,8 +317,7 @@
     }
 }
 
-// ─── Divider ───
-.auth-divider {
+auth-divider {
     display: flex;
     align-items: center;
     margin: 28px 0;
@@ -355,7 +337,6 @@
     }
 }
 
-// ─── Social Buttons ───
 .social-buttons {
     display: flex;
     gap: 12px;
@@ -401,15 +382,14 @@
         }
     }
 
-    // ─── Dark Mode Adjustments ───
-    body.dark {
-        .input-wrapper {
-            background: var(--app-surface);
-            border-color: var(--app-border);
-        }
+// ─── Dark Mode Adjustments ───
+body.dark {
+    .input-wrapper {
+        background: var(--app-surface);
+        border-color: var(--app-border);
+    }
 
-        .bg-shape {
-            opacity: 0.25;
-        }
+    .bg-shape {
+        opacity: 0.25;
     }
 }
