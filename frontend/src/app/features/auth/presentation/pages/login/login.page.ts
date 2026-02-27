@@ -1,8 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { LoadingController } from '@ionic/angular';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthState } from '../../state/auth.state';
+import { GoogleAuthService } from 'src/app/core/services/google-auth.service';
 
 @Component({
     selector: 'app-login',
@@ -15,6 +17,7 @@ export class LoginPage implements OnInit, OnDestroy {
     showPassword = false;
     emailFocused = false;
     passwordFocused = false;
+    googleLoading = false;
 
     isLoading$ = this.authState.isLoading$;
     error$ = this.authState.error$;
@@ -25,6 +28,7 @@ export class LoginPage implements OnInit, OnDestroy {
         private readonly fb: FormBuilder,
         private readonly authState: AuthState,
         private readonly router: Router,
+        private readonly googleAuth: GoogleAuthService,
     ) { }
 
     ngOnInit(): void {
@@ -56,6 +60,37 @@ export class LoginPage implements OnInit, OnDestroy {
                 next: () => this.router.navigate(['/home']),
                 error: () => { /* Error handled by AuthState */ },
             });
+    }
+
+    async onGoogleSignIn(): Promise<void> {
+        if (this.googleLoading) return;
+
+        this.googleLoading = true;
+        this.authState.clearError();
+
+        try {
+            const idToken = await this.googleAuth.signInWithGoogle();
+            
+            this.authState.loginWithGoogle(idToken)
+                .pipe(takeUntil(this.destroy$))
+                .subscribe({
+                    next: () => this.router.navigate(['/home']),
+                    error: (err) => {
+                        console.error('Google login error:', err);
+                    },
+                });
+        } catch (error: any) {
+            console.error('Google sign in error:', error);
+            if (error.code === 'auth/popup-closed-by-user') {
+                this.authState.clearError();
+            } else {
+                this.authState.patchState({ 
+                    error: error.message || 'Error al iniciar sesión con Google' 
+                });
+            }
+        } finally {
+            this.googleLoading = false;
+        }
     }
 
     togglePassword(): void {

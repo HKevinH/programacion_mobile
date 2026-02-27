@@ -90,8 +90,10 @@
     </div>
 
     <div class="social-buttons" role="group" aria-label="Iniciar sesión con redes sociales">
-      <ion-button fill="outline" class="social-btn google-btn" aria-label="Iniciar sesión con Google">
-        <ion-icon name="logo-google" slot="start" aria-hidden="true"></ion-icon>
+      <ion-button fill="outline" class="social-btn google-btn" aria-label="Iniciar sesión con Google"
+        (click)="onGoogleSignIn()" [disabled]="googleLoading">
+        <ion-spinner *ngIf="googleLoading" name="crescent" slot="start" aria-hidden="true"></ion-spinner>
+        <ion-icon *ngIf="!googleLoading" name="logo-google" slot="start" aria-hidden="true"></ion-icon>
         Google
       </ion-button>
       <ion-button fill="outline" class="social-btn apple-btn" aria-label="Iniciar sesión con Apple">

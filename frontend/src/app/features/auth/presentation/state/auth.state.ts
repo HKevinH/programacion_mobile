@@ -5,6 +5,7 @@ import { User } from '../../domain/entities/user.entity';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
 import { LoginUserUseCase } from '../../application/use-cases/login-user.use-case';
+import { LoginWithGoogleUseCase } from '../../application/use-cases/login-with-google.use-case';
 import { LogoutUserUseCase } from '../../application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../../application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../../application/use-cases/get-current-user.use-case';
@@ -57,6 +58,7 @@ export class AuthState {
     constructor(
         private readonly registerUseCase: RegisterUserUseCase,
         private readonly loginUseCase: LoginUserUseCase,
+        private readonly loginWithGoogleUseCase: LoginWithGoogleUseCase,
         private readonly logoutUseCase: LogoutUserUseCase,
         private readonly updateProfileImageUseCase: UpdateProfileImageUseCase,
         private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
@@ -96,6 +98,19 @@ export class AuthState {
     login(email: string, password: string): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
         return this.loginUseCase.execute(email, password).pipe(
+            tap(session => this.onAuthSuccess(session)),
+            catchError(err => {
+                console.log(err);
+                this.patchState({ error: this.extractError(err), isLoading: false });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    loginWithGoogle(idToken: string): Observable<AuthSession> {
+        this.patchState({ isLoading: true, error: null });
+        return this.loginWithGoogleUseCase.execute(idToken).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
