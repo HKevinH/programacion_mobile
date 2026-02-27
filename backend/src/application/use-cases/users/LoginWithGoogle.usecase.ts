@@ -1,8 +1,8 @@
 import { UserRepository } from "@domain/repositories/UserRepository";
 import { Logger } from "@shared/logger/Logger";
 import { inject, injectable } from "tsyringe";
-import { FirebaseAuthService, GoogleLoginResult } from '../../../infrastructure/auth/FirebaseAuthService';
-import { User, UserRole } from "../../domain/entities/User";
+import { FirebaseAuthService } from 'infrastructure/auth/FirebaseAuthService';
+import { User, UserRole } from "domain/entities/User";
 
 export interface LoginWithGoogleDTO {
     idToken: string;
@@ -49,41 +49,36 @@ export class LoginWithGoogleUseCase {
     async execute(dto: LoginWithGoogleDTO): Promise<LoginWithGoogleResult> {
         this.logger.info(`[LoginWithGoogle] Attempting Google Sign-In`);
 
-        // 1. Verificar token de Google y obtener datos del usuario
         const googleResult = await this.authService.loginWithGoogle(dto.idToken);
 
-        // 2. Buscar usuario en Firestore
         let user = await this.userRepository.findById(googleResult.localId);
 
         let isNewUser = false;
 
-        // 3. Si no existe, crear usuario nuevo
         if (!user) {
             this.logger.info(`[LoginWithGoogle] Creating new user for: ${googleResult.email}`);
-            
-            // Parsear nombre de Google
+
             const nameParts = this.parseDisplayName(googleResult.displayName);
-            
+
             user = User.create({
                 id: googleResult.localId,
                 email: googleResult.email,
                 firstName: nameParts.firstName,
                 lastName: nameParts.lastName,
-                role: UserRole.ATHLETE, // Por defecto athlete
+                role: UserRole.ATHLETE,
                 profileImageUrl: googleResult.photoUrl || null,
+                birthDate: new Date(0),
             });
 
             await this.userRepository.save(user);
             isNewUser = true;
         } else {
-            // 4. Si existe, actualizar foto de perfil si hay nueva
             if (googleResult.photoUrl && user.profileImageUrl !== googleResult.photoUrl) {
                 user.updateProfileImage(googleResult.photoUrl);
                 await this.userRepository.save(user);
             }
         }
 
-        // 5. Conectar usuario
         user.connect();
         await this.userRepository.save(user);
 
@@ -116,7 +111,7 @@ export class LoginWithGoogleUseCase {
         }
 
         const parts = displayName.trim().split(/\s+/);
-        
+
         if (parts.length === 1) {
             return { firstName: parts[0], lastName: '' };
         }

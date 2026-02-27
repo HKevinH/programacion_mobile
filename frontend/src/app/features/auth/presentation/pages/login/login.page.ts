@@ -84,9 +84,7 @@ export class LoginPage implements OnInit, OnDestroy {
             if (error.code === 'auth/popup-closed-by-user') {
                 this.authState.clearError();
             } else {
-                this.authState.patchState({ 
-                    error: error.message || 'Error al iniciar sesión con Google' 
-                });
+                this.authState.setError(error.message || 'Error al iniciar sesion con Google');
             }
         } finally {
             this.googleLoading = false;

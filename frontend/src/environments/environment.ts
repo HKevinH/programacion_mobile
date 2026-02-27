@@ -6,11 +6,12 @@ export const environment = {
   mapboxStyleUrl: "mapbox://styles/hkevinh/cmluynvuo005u01rzfgc3216b",
   pushNotificationsEnabled: false,
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: '',
+    apiKey: "AIzaSyDt12jfEcRAZ_L6spap48XVvfWvWSAerqs",
+    authDomain: "proyecto-mobile-13a11.firebaseapp.com",
+    projectId: "proyecto-mobile-13a11",
+    storageBucket: "proyecto-mobile-13a11.firebasestorage.app",
+    messagingSenderId: "752487025296",
+    appId: "1:752487025296:web:d43e6420cbd3884f84a615",
+    measurementId: "G-BBD3SXB565"
   },
 };
