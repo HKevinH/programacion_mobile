@@ -1,89 +1,210 @@
 .auth-content {
     --background: var(--app-background);
+    position: relative;
+    overflow: hidden;
+}
+
+// ─── Animated Background ───
+.auth-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    
+    &.bg-shape-1 {
+        width: 280px;
+        height: 280px;
+        background: var(--ion-color-tertiary);
+        top: -80px;
+        left: -80px;
+        animation: float 9s ease-in-out infinite;
+    }
+    
+    &.bg-shape-2 {
+        width: 220px;
+        height: 220px;
+        background: var(--ion-color-primary);
+        bottom: -60px;
+        right: -40px;
+        animation: float 11s ease-in-out infinite reverse;
+    }
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, -20px); }
 }
 
 .auth-container {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 32px 24px;
-    max-width: 420px;
+    padding: 20px 20px 40px;
+    max-width: 480px;
     margin: 0 auto;
 }
 
+// ─── Header ───
 .auth-header {
     text-align: center;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
+    animation: slideUp 0.6s ease-out;
 }
 
 .auth-logo {
-    width: 80px;
-    height: 80px;
-    border-radius: 24px;
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
     background: var(--app-gradient-accent);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px;
-    box-shadow: var(--app-shadow-brand);
-
+    margin: 0 auto 22px;
+    box-shadow: 0 4px 16px rgba(0, 166, 153, 0.3);
+    transition: transform 0.3s ease;
+    
+    &:hover {
+        transform: scale(1.05);
+    }
+    
     ion-icon {
-        font-size: 40px;
-        color: var(--ion-color-primary-contrast);
+        font-size: 42px;
+        color: white;
     }
 }
 
 .auth-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
     color: var(--app-text-primary);
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     letter-spacing: -0.02em;
 }
 
 .auth-subtitle {
-    font-size: 15px;
+    font-size: 14px;
     color: var(--app-text-secondary);
     margin: 0;
 }
 
+// ─── Error Card ───
 .error-card {
     width: 100%;
-    margin-bottom: 16px;
-    border-radius: var(--app-radius-sm) !important;
-
+    margin-bottom: 18px;
+    border-radius: var(--app-radius-md) !important;
+    animation: shake 0.5s ease-in-out;
+    
     .error-content {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         font-size: 14px;
-        padding: 12px 16px;
-
+        padding: 14px 16px;
+        
         ion-icon {
-            font-size: 20px;
+            font-size: 22px;
             flex-shrink: 0;
         }
     }
 }
 
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+// ─── Form ───
 .auth-form {
     width: 100%;
+    animation: slideUp 0.6s ease-out 0.1s both;
 }
 
 .form-field {
     margin-bottom: 18px;
 }
 
-.custom-input {
-    background: transparent;
+.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--app-text-primary);
+    margin-bottom: 8px;
+    padding-left: 4px;
 }
 
-.field-icon {
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--app-surface);
+    border: 1.5px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+    padding: 0 16px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+    
+    &:focus-within {
+        border-color: var(--ion-color-primary);
+        box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.12);
+    }
+    
+    &.input-error {
+        border-color: var(--ion-color-danger);
+        
+        &:focus-within {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+        }
+    }
+}
+
+.input-icon {
     color: var(--app-text-muted);
     font-size: 20px;
     margin-right: 12px;
+    min-width: 20px;
+}
+
+.input-wrapper ion-input {
+    --padding-start: 0;
+    --padding-end: 0;
+    --highlight-height: 0;
+    --highlight-color-focused: transparent;
+    --highlight-color-invalid: transparent;
+    --highlight-color-valid: transparent;
+    --border-width: 0;
+    --border-color: transparent;
+    --box-shadow: none;
+    --background: transparent;
+    flex: 1;
+
+    &::part(native) {
+        -webkit-appearance: none;
+        appearance: none;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+    }
+    
+    input {
+        font-size: 15px;
+        color: var(--app-text-primary);
+    }
 }
 
 .toggle-pwd-btn {
@@ -91,58 +212,66 @@
     margin: 0;
     --padding-start: 8px;
     --padding-end: 8px;
-}
-
-.field-errors {
-    padding: 6px 16px 0;
-
-    span {
-        font-size: 12px;
-        color: var(--ion-color-danger);
-        display: block;
-        line-height: 1.4;
+    
+    &:hover {
+        --color: var(--app-text-secondary);
     }
 }
 
+// ─── Role Selector ───
 .role-label {
     display: block;
     font-size: 14px;
     font-weight: 600;
     color: var(--app-text-primary);
-    margin: 0 0 8px 4px;
+    margin: 0 0 10px 4px;
 }
 
 .role-selector {
     display: grid;
-    gap: 8px;
+    gap: 10px;
 }
 
 .role-option {
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-sm);
+    border: 1.5px solid var(--app-border);
+    border-radius: var(--app-radius-md);
     --background: var(--app-surface);
-    --padding-start: 12px;
-    --inner-padding-end: 12px;
-    --min-height: 72px;
+    --padding-start: 14px;
+    --inner-padding-end: 14px;
+    --min-height: 76px;
+    transition: all 0.25s ease;
+    
+    &:hover {
+        border-color: var(--ion-color-primary);
+        background: var(--app-surface-hover);
+    }
+    
+    &[aria-checked="true"] {
+        border-color: var(--ion-color-primary);
+        background: rgba(255, 90, 95, 0.06);
+    }
+    
+    h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--app-text-primary);
+    }
+    
+    p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--app-text-secondary);
+        line-height: 1.4;
+    }
 }
 
-.role-option h3 {
-    margin: 0;
-    font-size: 14px;
-    color: var(--app-text-primary);
-}
-
-.role-option p {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: var(--app-text-secondary);
-}
-
+// ─── Password Strength ───
 .password-strength {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 16px 0;
+    padding: 8px 4px 0;
 }
 
 .strength-bar {
@@ -180,7 +309,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    min-width: 50px;
+    min-width: 55px;
     text-align: right;
 
     &.strength-danger {
@@ -200,33 +329,196 @@
     }
 }
 
+// ─── Date Field ───
+.date-trigger {
+    display: flex;
+    align-items: center;
+    background: var(--app-surface);
+    border: 1.5px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    
+    &:focus-within {
+        border-color: var(--ion-color-primary);
+        box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.12);
+    }
+    
+    .date-icon {
+        color: var(--app-text-muted);
+        font-size: 20px;
+        margin-right: 12px;
+    }
+    
+    .date-text {
+        font-size: 15px;
+        color: var(--app-text-primary);
+        
+        &.placeholder {
+            color: var(--app-text-muted);
+        }
+    }
+}
+
+.field-errors {
+    padding: 6px 4px 0;
+    
+    span {
+        font-size: 12px;
+        color: var(--ion-color-danger);
+        display: block;
+        line-height: 1.4;
+    }
+}
+
+// ─── Terms ───
+.terms-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    
+    .terms-checkbox {
+        --checkbox-background: var(--app-surface);
+        --checkbox-border-color: var(--app-border);
+        --checkbox-border-radius: 6px;
+        margin-top: 2px;
+    }
+    
+    .terms-label {
+        font-size: 13px;
+        color: var(--app-text-secondary);
+        line-height: 1.5;
+        
+        a {
+            color: var(--ion-color-primary);
+            text-decoration: none;
+            font-weight: 600;
+            
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+}
+
+// ─── Submit Button ───
 .submit-btn {
-    margin-top: 8px;
-    --border-radius: var(--app-radius-sm);
-    height: 52px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    --border-radius: var(--app-radius-md);
+    height: 54px;
     font-size: 16px;
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: none;
+    --background-activated: var(--ion-color-primary-shade);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    
+    &:hover:not([disabled]) {
+        transform: translateY(-2px);
+        box-shadow: var(--app-shadow-lg);
+    }
+    
+    &:active:not([disabled]) {
+        transform: translateY(0);
+    }
 }
 
+// ─── Footer ───
 .auth-footer {
-    margin-top: 28px;
+    margin-top: 20px;
     text-align: center;
-
+    
     p {
         font-size: 14px;
         color: var(--app-text-secondary);
         margin: 0;
     }
-
+    
     .auth-link {
         color: var(--ion-color-primary);
         font-weight: 600;
         text-decoration: none;
-
+        
         &:hover {
             text-decoration: underline;
         }
     }
+}
+
+// ─── Animation ───
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// ─── Dark Mode ───
+body.dark {
+    .input-wrapper,
+    .date-trigger {
+        background: var(--app-surface);
+        border-color: var(--app-border);
+    }
+    
+    .role-option {
+        --background: var(--app-surface);
+        border-color: var(--app-border);
+        
+        &[aria-checked="true"] {
+            background: rgba(255, 107, 112, 0.08);
+        }
+    }
+    
+    .bg-shape {
+        opacity: 0.25;
+    }
+}
+
+.airbnb-modal {
+  --border-radius: 24px;
+  --backdrop-opacity: 0.4;
+}
+
+.airbnb-modal::part(backdrop) {
+  backdrop-filter: blur(6px);
+}
+
+.modal-container {
+  padding: 20px 16px 32px;
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+}
+
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: #ccc;
+  border-radius: 2px;
+  margin: 8px auto 16px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+ion-datetime {
+  --background: #fff;
+  --border-radius: 16px;
 }

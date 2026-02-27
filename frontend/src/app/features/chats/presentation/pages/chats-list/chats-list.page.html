@@ -1,45 +1,54 @@
 <app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="app-page-content">
-    <div class="app-page-container">
-        <ion-searchbar
-            class="chats-searchbar"
-            placeholder="Buscar conversación"
-            debounce="250"
-            (ionInput)="onSearchChange($event)"
-        ></ion-searchbar>
+  <div class="app-page-container">
+    <ion-searchbar
+      class="chats-searchbar"
+      placeholder="Buscar conversación"
+      debounce="250"
+      (ionInput)="onSearchChange($event)"
+    ></ion-searchbar>
 
-        <ion-list *ngIf="displayedChats.length > 0" class="chats-list">
-            <ion-item class="chat-item app-card" *ngFor="let chat of displayedChats" (click)="openChat(chat)" button lines="none">
-                <div slot="start">
-                    <app-avatar
-                        [src]="chat.friend.friendPhotoUrl || 'assets/icon/default-avatar.png'"
-                        [alt]="chat.friend.friendName"
-                        size="md"
-                    ></app-avatar>
-                </div>
-                <ion-label>
-                    <h2 class="chat-name">{{ chat.friend.friendName }}</h2>
-                    <p class="last-message-row">
-                        <ion-icon
-                            *ngIf="isOwnLastMessage(chat)"
-                            [name]="getLastMessageCheckIcon(chat)"
-                            [color]="getLastMessageCheckColor(chat)"
-                        ></ion-icon>
-                        <span>{{ chat.lastMessage.content }}</span>
-                    </p>
-                </ion-label>
-                <ion-badge *ngIf="chat.unreadCount > 0" color="danger">{{ chat.unreadCount }}</ion-badge>
-            </ion-item>
-        </ion-list>
-
-        <div *ngIf="displayedChats.length === 0" class="app-empty-state chats-empty-state">
-            <div class="app-empty-state-icon">
-                <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+    @if (displayedChats.length > 0) {
+      <ion-list class="chats-list">
+        @for (chat of displayedChats; track chat) {
+          <ion-item class="chat-item app-card" (click)="openChat(chat)" button lines="none">
+            <div slot="start">
+              <app-avatar
+                [src]="chat.friend.friendPhotoUrl || 'assets/icon/default-avatar.png'"
+                [alt]="chat.friend.friendName"
+                size="md"
+              ></app-avatar>
             </div>
-            <h2 class="app-empty-state-title">Sin conversaciones</h2>
-            <p class="app-empty-state-description">Empieza un chat desde la sección de amigos.</p>
-            <ion-button class="btn-gradient" (click)="goToFriends()">Buscar amigos</ion-button>
+            <ion-label>
+              <h2 class="chat-name">{{ chat.friend.friendName }}</h2>
+              <p class="last-message-row">
+                @if (isOwnLastMessage(chat)) {
+                  <ion-icon
+                    [name]="getLastMessageCheckIcon(chat)"
+                    [color]="getLastMessageCheckColor(chat)"
+                  ></ion-icon>
+                }
+                <span>{{ chat.lastMessage.content }}</span>
+              </p>
+            </ion-label>
+            @if (chat.unreadCount > 0) {
+              <ion-badge color="danger">{{ chat.unreadCount }}</ion-badge>
+            }
+          </ion-item>
+        }
+      </ion-list>
+    }
+
+    @if (displayedChats.length === 0) {
+      <div class="app-empty-state chats-empty-state">
+        <div class="app-empty-state-icon">
+          <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
         </div>
-    </div>
+        <h2 class="app-empty-state-title">Sin conversaciones</h2>
+        <p class="app-empty-state-description">Empieza un chat desde la sección de amigos.</p>
+        <ion-button class="btn-gradient" (click)="goToFriends()">Buscar amigos</ion-button>
+      </div>
+    }
+  </div>
 </ion-content>

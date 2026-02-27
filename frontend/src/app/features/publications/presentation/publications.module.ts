@@ -21,8 +21,10 @@ import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
 import { HttpSportRepository } from '../infrastructure/repositories/http-sport.repository';
 import { CourtFormComponent } from './components/court-form/court-form.component';
+import { AthleteGuard } from './guards/athlete.guard';
 import { LandlordGuard } from './guards/landlord.guard';
 import { CourtCreatePage } from './pages/court-create/court-create.page';
+import { MyReservationsPage } from './pages/my-reservations/my-reservations.page';
 import { MyCourtsPage } from './pages/my-courts/my-courts.page';
 import { PublicationsPage } from './pages/publications/publications.page';
 import { CourtDiscoverState } from './state/court-discover.state';
@@ -31,6 +33,7 @@ import { SportManagementState } from './state/sport-management.state';
 
 const routes: Routes = [
   { path: '', component: PublicationsPage },
+  { path: 'reservations/mine', component: MyReservationsPage, canActivate: [AthleteGuard] },
   { path: 'courts/new', component: CourtCreatePage, canActivate: [LandlordGuard] },
   { path: 'courts/mine', component: MyCourtsPage, canActivate: [LandlordGuard] },
 ];
@@ -38,6 +41,7 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     PublicationsPage,
+    MyReservationsPage,
     CourtCreatePage,
     MyCourtsPage,
     CourtFormComponent,
@@ -68,6 +72,7 @@ const routes: Routes = [
     SportManagementState,
     CourtManagementState,
     CourtDiscoverState,
+    AthleteGuard,
     LandlordGuard,
   ],
 })

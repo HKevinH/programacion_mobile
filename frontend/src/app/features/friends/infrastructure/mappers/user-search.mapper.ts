@@ -9,6 +9,7 @@ export class UserSearchMapper {
             email: dto.email,
             photoUrl: dto.photoUrl || null,
             isOnline: dto.isOnline,
+            lastSeen: dto.lastSeen ?? null,
             subtitle: undefined,
         };
     }

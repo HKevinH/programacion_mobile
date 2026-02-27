@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-IMAGE="hkevinhbussiness/backend-app-mobile:latest"
+IMAGE="hkevinhbussiness/backend-app-mobile"
 TAG=$(git rev-parse --short HEAD)
 
 echo "📁 Working directory:"
@@ -14,12 +14,12 @@ echo "🔨 Building image..."
 
 docker build \
   -f Dockerfile \
-  -t "$IMAGE:$TAG" \
   -t "$IMAGE:latest" \
+  -t "$IMAGE:$TAG" \
   .
 
 echo "📤 Pushing image..."
-docker push "$IMAGE:$TAG"
 docker push "$IMAGE:latest"
+docker push "$IMAGE:$TAG"
 
-echo "✅ Done"
+echo "✅ Done

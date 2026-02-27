@@ -1,9 +1,7 @@
-// ──────────────────────────────────────
-// Tabs Layout — Bottom Tab Bar Styles
-// ──────────────────────────────────────
+// ═══ MAIN TABS - Modern Airbnb-inspired Navigation ═══
 
 :host {
-  --app-main-tabs-height: 62px;
+  --app-main-tabs-height: 64px;
   --app-main-tabs-gap: 12px;
   --app-main-tabs-content-offset: calc(
     var(--app-main-tabs-height) +
@@ -13,6 +11,7 @@
   );
 }
 
+// ─── Tab Bar Container ───
 .app-tab-bar {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   --background: var(--app-surface);
@@ -21,64 +20,116 @@
   --color-selected: var(--ion-color-primary);
   position: fixed;
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
-  left: 14px;
-  right: 14px;
+  left: 16px;
+  right: 16px;
   width: auto;
   min-height: var(--app-main-tabs-height);
   border: 1px solid var(--app-border);
-  border-radius: 999px;
-  padding: 6px 8px;
+  border-radius: 24px;
+  padding: 6px 12px;
   transition:
     background-color 0.3s ease,
     border-color 0.3s ease,
-    transform 0.2s ease;
-  box-shadow: var(--app-shadow-soft);
-  backdrop-filter: blur(10px);
+    transform 0.2s ease,
+    box-shadow 0.3s ease;
+  box-shadow: var(--app-shadow-lg);
+  backdrop-filter: blur(20px);
   z-index: 30;
+  animation: slideUp 0.4s ease forwards;
+  
+  // Glassmorphism effect
+  background: rgba(var(--ion-background-color-rgb), 0.85);
 }
 
+// ─── Tab Button ───
 .app-tab-button {
   --color: var(--app-text-muted);
   --color-selected: var(--ion-color-primary);
   --ripple-color: var(--ion-color-primary);
-  transition: color 0.2s ease;
-
-  flex: 0 0 auto;
-  max-width: 84px;
-  width: 84px;
-  height: 50px;
-  border-radius: 999px;
+  --padding-start: 0;
+  --padding-end: 0;
+  
+  flex: 1;
+  max-width: 72px;
+  height: 48px;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 2px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  // Animated background
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ion-color-primary);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    border-radius: 16px;
+  }
 
   ion-icon {
-    font-size: 20px;
-    transition: transform 0.2s ease;
+    font-size: 22px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
   }
 
   ion-label {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s ease;
   }
 
-  &[aria-selected="true"] ion-icon,
-  &.tab-selected ion-icon {
-    transform: scale(1.1);
-  }
-
+  // Selected state
   &[aria-selected="true"],
   &.tab-selected {
-    background: rgba(var(--ion-color-primary-rgb), 0.14);
+    --color-selected: var(--ion-color-primary);
+    
+    &::before {
+      opacity: 0.12;
+    }
+    
+    ion-icon {
+      transform: scale(1.15);
+    }
+    
+    ion-label {
+      font-weight: 700;
+    }
+  }
+
+  // Hover state (desktop)
+  @media (hover: hover) {
+    &:hover {
+      background: var(--app-surface-hover);
+      
+      &::before {
+        opacity: 0.06;
+      }
+    }
+  }
+
+  // Press animation
+  &:active {
+    transform: scale(0.95);
   }
 }
 
+// ─── Landlord FAB ───
 .landlord-fab-wrap {
   position: fixed;
-  right: 16px;
-  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 30px);
+  right: 20px;
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
 }
@@ -87,64 +138,156 @@
   position: fixed;
   inset: 0;
   z-index: 38;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
 }
 
 .landlord-fab__menu {
   position: absolute;
   right: 0;
-  bottom: 62px;
-  width: 230px;
+  bottom: 66px;
+  width: 240px;
   display: grid;
-  gap: 8px;
+  gap: 10px;
   z-index: 91;
+  animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .landlord-fab__menu-item {
   width: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
+  border: none;
+  border-radius: var(--app-radius-md);
   background: var(--app-surface);
   color: var(--app-text-primary);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  box-shadow: var(--app-shadow-soft);
-}
-
-.landlord-fab__menu-item ion-icon {
-  font-size: 18px;
-  color: var(--ion-color-primary);
-}
-
-.landlord-fab__menu-item span {
-  font-size: 13px;
-  font-weight: 600;
+  gap: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--app-shadow);
+  transition: all 0.2s ease;
+  
+  &:active {
+    transform: scale(0.98);
+    box-shadow: var(--app-shadow-sm);
+  }
+  
+  ion-icon {
+    font-size: 22px;
+    color: var(--ion-color-primary);
+  }
+  
+  span {
+    font-size: 14px;
+    font-weight: 600;
+  }
 }
 
 .landlord-fab__trigger {
-  --background: var(--ion-color-primary);
+  --background: var(--app-gradient-primary);
   --color: var(--ion-color-primary-contrast, #fff);
-  --box-shadow: var(--app-shadow-soft);
-  width: 48px;
-  height: 48px;
-  border-radius: 100%;
-  min-width: 48px;
-  min-height: 48px;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast, #fff);
-  box-shadow: var(--app-shadow-soft);
+  --box-shadow: var(--app-shadow-lg);
+  --border-radius: 100%;
+  
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  box-shadow: var(--app-shadow-xl);
   display: grid;
   place-items: center;
   position: relative;
   z-index: 92;
-}
-
-.landlord-fab__trigger ion-icon {
-  font-size: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:active {
+    transform: scale(0.92);
+  }
+  
+  ion-icon {
+    font-size: 28px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  &[mini] {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    
+    ion-icon {
+      font-size: 24px;
+    }
+  }
 }
 
 .landlord-fab__fab {
   position: relative;
   z-index: 92;
+}
+
+.athlete-fab-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
+  z-index: 90;
+  display: block;
+}
+
+.athlete-fab__fab {
+  position: relative;
+  z-index: 92;
+}
+
+.athlete-fab__trigger {
+  --background: var(--app-gradient-primary);
+  --color: var(--ion-color-primary-contrast, #fff);
+  --box-shadow: var(--app-shadow-lg);
+  --border-radius: 100%;
+
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  box-shadow: var(--app-shadow-xl);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease;
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  ion-icon {
+    font-size: 26px;
+  }
+}
+
+// ─── Animations ───
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ─── Dark Mode ───
+body.dark {
+  .app-tab-bar {
+    background: rgba(30, 30, 30, 0.9);
+    border-color: var(--app-border);
+  }
+  
+  .landlord-fab__menu-item {
+    background: var(--app-surface);
+  }
 }

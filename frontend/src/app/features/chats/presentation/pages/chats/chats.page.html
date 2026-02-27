@@ -1,70 +1,73 @@
 <ion-header class="ion-no-border">
-    <ion-toolbar class="app-header-toolbar">
-        <ion-buttons slot="start">
-            <ion-button class="app-header-button" (click)="goBackToChats()">
-                <ion-icon name="arrow-back-outline"></ion-icon>
-            </ion-button>
-        </ion-buttons>
-        <ion-title>
-            <div class="chat-title">
-                <span class="chat-title-text">{{ friendName || 'Chat' }}</span>
-                <small *ngIf="friendId && activeChat.status === 'active'" class="active-conversation">Conversacion activa</small>
-                <small *ngIf="isTyping" class="typing-conversation">{{ friendName || 'Usuario' }} esta escribiendo...</small>
-                <small *ngIf="friendId && activeChat.status === 'inexistent'" class="inactive-conversation">Sin conversacion previa</small>
-                <small *ngIf="friendId && activeChat.status === 'creating'" class="creating-conversation">Creando conversacion...</small>
-            </div>
-        </ion-title>
-    </ion-toolbar>
+  <ion-toolbar class="app-header-toolbar">
+    <ion-buttons slot="start">
+      <ion-button class="app-header-button" (click)="goBackToChats()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="chat-title">
+        <span class="chat-title-text">{{ friendName || 'Chat' }}</span>
+        @if (friendId && activeChat.status === 'active') {
+          <small class="active-conversation">Conversacion
+          activa</small>
+        }
+        @if (isTyping) {
+          <small class="typing-conversation">{{ friendName || 'Usuario' }} esta
+          escribiendo...</small>
+        }
+        @if (friendId && activeChat.status === 'inexistent') {
+          <small class="inactive-conversation">Sin
+          conversacion previa</small>
+        }
+        @if (friendId && activeChat.status === 'creating') {
+          <small class="creating-conversation">Creando
+          conversacion...</small>
+        }
+      </div>
+    </ion-title>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="chats-content app-page-content">
-    <ng-container *ngIf="friendId; else emptyState">
-        <div class="messages-wrapper">
-            <div
-                *ngFor="let msg of messages"
-                class="message-row"
-                [class.own]="isOwnMessage(msg)"
-            >
-                <div class="message-bubble">
-                    <p>{{ msg.content }}</p>
-                    <small class="message-meta">
-                        <span>{{ msg.createdAt | date:'shortTime' }}</span>
-                        <ion-icon
-                            *ngIf="isOwnMessage(msg)"
-                            [name]="getMessageCheckIcon(msg)"
-                            [color]="getMessageCheckColor(msg)"
-                        ></ion-icon>
-                    </small>
-                </div>
-            </div>
+  @if (friendId) {
+    <div class="messages-wrapper">
+      @for (msg of messages; track msg) {
+        <div class="message-row" [class.own]="isOwnMessage(msg)">
+          <div class="message-bubble">
+            <p>{{ msg.content }}</p>
+            <small class="message-meta">
+              <span>{{ msg.createdAt | date:'shortTime' }}</span>
+              @if (isOwnMessage(msg)) {
+                <ion-icon [name]="getMessageCheckIcon(msg)"
+                [color]="getMessageCheckColor(msg)"></ion-icon>
+              }
+            </small>
+          </div>
         </div>
-    </ng-container>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <ion-icon name="chatbubbles-outline"></ion-icon>
+      </div>
+      <h2>Tus Chats</h2>
+      <p>Inicia una conversacion con tus contactos</p>
+    </div>
+  }
 
-    <ng-template #emptyState>
-        <div class="empty-state">
-            <div class="empty-state-icon">
-                <ion-icon name="chatbubbles-outline"></ion-icon>
-            </div>
-            <h2>Tus Chats</h2>
-            <p>Inicia una conversacion con tus contactos</p>
-        </div>
-    </ng-template>
 </ion-content>
 
-<ion-footer *ngIf="friendId" class="chat-footer">
+@if (friendId) {
+  <ion-footer class="chat-footer">
     <ion-toolbar>
-        <form class="composer" (ngSubmit)="sendMessage()">
-            <ion-input
-                class="composer-input"
-                [(ngModel)]="messageText"
-                name="messageText"
-                placeholder="Escribe un mensaje..."
-                required
-                maxlength="1000"
-                [disabled]="!canSendMessage"
-                (ionInput)="onTypingInput()"
-            ></ion-input>
-            <ion-button type="submit" [disabled]="!messageText.trim() || !canSendMessage">Enviar</ion-button>
-        </form>
+      <form class="composer" (ngSubmit)="sendMessage()">
+        <ion-input class="composer-input" [(ngModel)]="messageText" name="messageText"
+          placeholder="Escribe un mensaje..." required maxlength="1000" [disabled]="!canSendMessage"
+        (ionInput)="onTypingInput()"></ion-input>
+        <ion-button type="submit" [disabled]="!messageText.trim() || !canSendMessage">Enviar</ion-button>
+      </form>
     </ion-toolbar>
-</ion-footer>
+  </ion-footer>
+}

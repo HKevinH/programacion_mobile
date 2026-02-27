@@ -13,6 +13,8 @@ import { AuthState } from '../../state/auth.state';
 export class LoginPage implements OnInit, OnDestroy {
     loginForm!: FormGroup;
     showPassword = false;
+    emailFocused = false;
+    passwordFocused = false;
 
     isLoading$ = this.authState.isLoading$;
     error$ = this.authState.error$;
@@ -29,6 +31,7 @@ export class LoginPage implements OnInit, OnDestroy {
         this.loginForm = this.fb.group({
             email: ['', [Validators.required, Validators.email]],
             password: ['', [Validators.required]],
+            rememberMe: [false],
         });
 
         this.authState.clearError();
@@ -61,4 +64,5 @@ export class LoginPage implements OnInit, OnDestroy {
 
     get emailControl() { return this.loginForm.get('email'); }
     get passwordControl() { return this.loginForm.get('password'); }
+    get rememberMeControl() { return this.loginForm.get('rememberMe'); }
 }

@@ -39,6 +39,7 @@ export class RegisterPage implements OnInit, OnDestroy {
             confirmPassword: ['', [Validators.required]],
             birthDate: ['', [Validators.required]],
             role: ['', [Validators.required]],
+            acceptTerms: [false, [Validators.requiredTrue]],
         }, { validators: this.passwordMatchValidator });
 
         this.registerForm.get('password')?.valueChanges
@@ -84,6 +85,7 @@ export class RegisterPage implements OnInit, OnDestroy {
     get confirmPasswordControl() { return this.registerForm.get('confirmPassword'); }
     get birthDateControl() { return this.registerForm.get('birthDate'); }
     get roleControl() { return this.registerForm.get('role'); }
+    get acceptTermsControl() { return this.registerForm.get('acceptTerms'); }
 
     get strengthLabel(): string {
         if (this.passwordStrength <= 25) return 'Débil';
@@ -129,15 +131,16 @@ export class RegisterPage implements OnInit, OnDestroy {
         return null;
     }
 
-    openDateModal() {
-        this.dateModal.present();
+    openDateModal(): void {
+        console.log('Opening date modal');
+        this.dateModal?.present();
     }
 
-    closeDateModal() {
-        this.dateModal.dismiss();
+    closeDateModal(): void {
+        this.dateModal?.dismiss();
     }
 
-    onDateChange(event: any) {
+    onDateChange(event: any): void {
         const value = event.detail.value;
         this.registerForm.get('birthDate')?.setValue(value);
     }

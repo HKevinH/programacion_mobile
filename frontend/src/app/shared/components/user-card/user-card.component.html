@@ -1,59 +1,46 @@
-<ion-item 
-    class="user-card app-card" 
-    [class.compact]="compact"
-    lines="none" 
-    button 
-    (click)="onCardClick()"
->
-    <!-- Avatar Section -->
-    <div slot="start" class="user-avatar">
-        <app-avatar
-            [src]="user.photoUrl || defaultAvatar"
-            [alt]="user.name"
-            size="md"
-            [showOnlineStatus]="showOnlineStatus && user.isOnline !== undefined"
-            [isOnline]="!!user.isOnline"
-        ></app-avatar>
-    </div>
+<ion-item class="user-card app-card" [class.compact]="compact" lines="none" button (click)="onCardClick()">
+  <!-- Avatar Section -->
+  <div slot="start" class="user-avatar">
+    <app-avatar [src]="user.photoUrl || defaultAvatar" [alt]="user.name" size="md"
+      [showOnlineStatus]="showOnlineStatus && user.isOnline !== undefined"
+    [isOnline]="!!user.isOnline"></app-avatar>
+  </div>
 
-    <!-- User Info -->
-    <ion-label>
-        <h2 class="user-name">{{ user.name }}</h2>
-        <p class="user-email">{{ user.email }}</p>
-        <p *ngIf="user.subtitle" class="user-subtitle">{{ user.subtitle }}</p>
-        <p 
-            *ngIf="showOnlineStatus && user.isOnline !== undefined" 
-            class="user-status" 
-            [class.online]="user.isOnline"
-        >
-            {{ user.isOnline ? 'En línea' : 'Desconectado' }}
-        </p>
-    </ion-label>
+  <!-- User Info -->
+  <ion-label>
+    <h2 class="user-name">{{ user.name }}</h2>
+    <p class="user-email">{{ user.email }}</p>
+    @if (user.subtitle) {
+      <p class="user-subtitle">{{ user.subtitle }}</p>
+    }
+    @if (showOnlineStatus && user.isOnline !== undefined) {
+      <p class="user-status" [class.online]="user.isOnline">
+        {{ user.isOnline ? 'En línea' : 'Desconectado' }}
+      </p>
+      @if (!user.isOnline && offlinePresenceLabel) {
+        <p class="user-subtitle">{{ offlinePresenceLabel }}</p>
+      }
+    }
+  </ion-label>
 
-    <!-- Action Buttons -->
-    <div slot="end" class="actions-container">
-        <ion-button
-            *ngFor="let action of actions"
-            [color]="action.color || 'primary'"
-            [fill]="action.fill || 'solid'"
-            size="small"
-            [disabled]="action.disabled || isLoading"
-            (click)="onActionClick(action.id, $event)"
-        >
-            <ion-icon [name]="action.icon" slot="start"></ion-icon>
-            <span class="action-label">{{ action.label }}</span>
-        </ion-button>
+  <!-- Action Buttons -->
+  <div slot="end" class="actions-container">
+    @for (action of actions; track action) {
+      <ion-button [color]="action.color || 'primary'" [fill]="action.fill || 'solid'"
+        size="small" [disabled]="action.disabled || isLoading" (click)="onActionClick(action.id, $event)">
+        <ion-icon [name]="action.icon" slot="start"></ion-icon>
+        <span class="action-label">{{ action.label }}</span>
+      </ion-button>
+    }
 
-        <ion-button 
-            *ngIf="showOptionsButton"
-            fill="clear" 
-            color="medium"
-            (click)="onOptionsClick($event)"
-        >
-            <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
-        </ion-button>
-    </div>
+    @if (showOptionsButton) {
+      <ion-button fill="clear" color="medium" (click)="onOptionsClick($event)">
+        <ion-icon name="ellipsis-vertical" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+  </div>
 
-    <!-- Loading Overlay -->
-    <ion-spinner *ngIf="isLoading" name="crescent" class="loading-spinner"></ion-spinner>
+  @if(isLoading){
+    <ion-spinner name="crescent" class="loading-spinner"></ion-spinner>
+  }
 </ion-item>
