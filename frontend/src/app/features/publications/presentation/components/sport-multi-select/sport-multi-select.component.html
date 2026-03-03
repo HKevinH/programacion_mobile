@@ -1,12 +1,13 @@
 <div class="sport-multi-select">
-  <button
-    type="button"
-    class="sport-multi-select__item"
-    *ngFor="let sport of sports; trackBy: trackBySportId"
-    [class.sport-multi-select__item--selected]="isSelected(sport.id)"
-    (click)="toggleSport(sport.id)"
-  >
-    <ion-icon [name]="sport.iconKey"></ion-icon>
-    <span>{{ sport.name }}</span>
-  </button>
+  @for (sport of sports; track trackBySportId($index, sport)) {
+    <button
+      type="button"
+      class="sport-multi-select__item"
+      [class.sport-multi-select__item--selected]="isSelected(sport.id)"
+      (click)="toggleSport(sport.id)"
+      >
+      <ion-icon [name]="sport.iconKey"></ion-icon>
+      <span>{{ sport.name }}</span>
+    </button>
+  }
 </div>

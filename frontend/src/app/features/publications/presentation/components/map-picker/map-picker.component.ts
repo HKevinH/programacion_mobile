@@ -18,6 +18,7 @@ import { environment } from "src/environments/environment";
 interface LeafletMap {
   setView(coords: [number, number], zoom: number): LeafletMap;
   fitWorld(): LeafletMap;
+  invalidateSize(): LeafletMap;
   on(
     eventName: string,
     handler: (event: { latlng: { lat: number; lng: number } }) => void,
@@ -54,10 +55,13 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   @Input() value: CourtLocation | null = null;
   @Input() autoDetectLocation = true;
+  @Input() allowExpand = true;
+  @Input() fullscreenMode = false;
   @Output() locationChange = new EventEmitter<CourtLocation>();
 
   isDetectingLocation = false;
   locationError: string | null = null;
+  isExpandedMapOpen = false;
 
   private map?: LeafletMap;
   private marker?: LeafletMarker;
@@ -101,6 +105,27 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.marker = leaflet
       .marker([this.value.latitude, this.value.longitude], { draggable: false })
       .addTo(this.map);
+  }
+
+  openExpandedMap(): void {
+    if (!this.allowExpand) {
+      return;
+    }
+    this.isExpandedMapOpen = true;
+  }
+
+  closeExpandedMap(): void {
+    this.isExpandedMapOpen = false;
+  }
+
+  onExpandedMapOpenChange(isOpen: boolean): void {
+    this.isExpandedMapOpen = isOpen;
+  }
+
+  onExpandedLocationChange(location: CourtLocation): void {
+    this.locationError = null;
+    this.value = location;
+    this.locationChange.emit(location);
   }
 
   private initMap(): void {
@@ -198,6 +223,10 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.applyLocation(result.location, true);
         this.locationChange.emit(result.location);
       });
+  }
+
+  onExpandedModalDismissed(): void {
+    this.isExpandedMapOpen = false;
   }
 
   private applyLocation(location: CourtLocation, centerMap = false): void {

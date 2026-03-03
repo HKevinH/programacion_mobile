@@ -36,9 +36,13 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   metricsRangeByCourt: Record<string, "week" | "month"> = {};
   loadingByCourt: Record<string, boolean> = {};
   messageByCourt: Record<string, string | undefined> = {};
+  collapsedDetailsByCourt: Record<string, boolean> = {};
   slotDurationMinutes = 60;
   minReservationDurationMinutes = 60;
   timezone = "UTC";
+  selectedCourtForModal: Court | null = null;
+  courtModalMode: "details" | "config" = "details";
+  isCourtModalOpen = false;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -208,5 +212,43 @@ export class MyCourtsPage implements OnInit, OnDestroy {
 
   estimatedRevenue(court: Court, metrics: CourtUsageMetrics): number {
     return court.rentalPrice * metrics.totalHoursBooked;
+  }
+
+  toggleCourtDetails(courtId: string): void {
+    this.collapsedDetailsByCourt[courtId] = !this.isCourtDetailsCollapsed(courtId);
+  }
+
+  isCourtDetailsCollapsed(courtId: string): boolean {
+    return this.collapsedDetailsByCourt[courtId] ?? false;
+  }
+
+  openCourtModal(court: Court, mode: "details" | "config" = "details"): void {
+    this.selectedCourtForModal = court;
+    this.courtModalMode = mode;
+    this.isCourtModalOpen = true;
+  }
+
+  closeCourtModal(): void {
+    this.isCourtModalOpen = false;
+  }
+
+  onCourtModalOpenChange(isOpen: boolean): void {
+    this.isCourtModalOpen = isOpen;
+    if (!isOpen) {
+      this.selectedCourtForModal = null;
+    }
+  }
+
+  onCourtModalDismissed(): void {
+    this.isCourtModalOpen = false;
+    this.selectedCourtForModal = null;
+  }
+
+  ensureCourtDetailsVisible(courtId: string): void {
+    this.collapsedDetailsByCourt[courtId] = false;
+  }
+
+  activeDaysCount(courtId: string): number {
+    return this.getCourtRules(courtId).filter((rule) => rule.isEnabled).length;
   }
 }

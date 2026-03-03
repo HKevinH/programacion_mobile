@@ -18,11 +18,10 @@
     outline: none;
 }
 
-*:focus-within:focus-visible {
-    outline: 2px solid var(--ion-color-primary);
-    outline-offset: 2px;
-}
-
+// *:focus-within:focus-visible {
+//     outline: 2px solid var(--ion-color-primary);
+//     outline-offset: 2px;
+// }
 // ─── Buttons Focus ───
 ion-button:focus-visible {
     outline: 2px solid var(--ion-color-primary);
@@ -321,3 +320,4 @@ label {
 .invalid-input {
     border-color: var(--ion-color-danger) !important;
 }
+

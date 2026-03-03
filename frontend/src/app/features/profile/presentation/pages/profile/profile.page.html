@@ -1,147 +1,195 @@
 <app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="profile-content app-page-content">
-    <div class="app-page-container">
+  <div class="app-page-container">
 
     <!-- Profile Card -->
     <div class="profile-card app-card">
-        <ng-container *ngIf="user$ | async as user; else noUser">
-            <app-avatar
-                [src]="selectedImagePreview || user.profileImageUrl || user.photoUrl || null"
-                [alt]="user.displayName"
-                size="xl"
-            ></app-avatar>
-            <h2 class="user-name">{{ user.displayName }}</h2>
-            <p class="user-email">{{ user.email }}</p>
-        </ng-container>
-        <ng-template #noUser>
-            <app-avatar [src]="null" alt="Usuario" size="xl"></app-avatar>
-            <h2 class="user-name">Usuario</h2>
-            <p class="user-email">Conectado</p>
-        </ng-template>
-        <div class="avatar-actions">
-            <ion-button
-                fill="outline"
-                size="small"
-                class="avatar-upload-btn"
-                [disabled]="isUpdatingAvatar"
-                (click)="profileImageInput.click()"
-            >
-                <ion-icon name="camera-outline" slot="start"></ion-icon>
-                Subir foto
-            </ion-button>
-            <ion-button
-                fill="clear"
-                size="small"
-                class="avatar-default-btn"
-                [disabled]="isUpdatingAvatar"
-                (click)="onUseDefaultAvatar()"
-            >
-                <ion-icon name="person-circle-outline" slot="start"></ion-icon>
-                Usar avatar default
-            </ion-button>
-        </div>
-        <input
-            #profileImageInput
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            class="hidden-file-input"
-            (change)="onSelectProfileImage($event)"
-        />
-    </div>
-
-    <!-- Settings List -->
-    <ion-list lines="none" class="settings-list">
-
-        <!-- Theme Toggle -->
-        <ion-item class="settings-item" detail="false">
-            <div class="setting-icon setting-icon--theme" slot="start">
-                <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
-            </div>
-            <ion-label>
-                <h3>Tema</h3>
-                <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
-            </ion-label>
-            <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
-            </ion-toggle>
+      @if (user$ | async; as user) {
+        <app-avatar
+          [src]="selectedImagePreview || user.profileImageUrl || user.photoUrl || null"
+          [alt]="user.displayName"
+          size="xl"
+        ></app-avatar>
+        <h2 class="user-name">{{ user.displayName }}</h2>
+        <p class="user-email">{{ user.email }}</p>
+        <ion-item class="settings-item profile-theme-toggle" detail="false">
+          <div class="setting-icon setting-icon--theme" slot="start">
+            <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Tema</h3>
+            <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
+          </ion-toggle>
         </ion-item>
+      } @else {
+        <app-avatar [src]="null" alt="Usuario" size="xl"></app-avatar>
+        <h2 class="user-name">Usuario</h2>
+        <p class="user-email">Conectado</p>
+        <ion-item class="settings-item profile-theme-toggle" detail="false">
+          <div class="setting-icon setting-icon--theme" slot="start">
+            <ion-icon [name]="currentTheme === 'dark' ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Tema</h3>
+            <p>{{ currentTheme === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</p>
+          </ion-label>
+          <ion-toggle slot="end" [checked]="currentTheme === 'dark'" (ionChange)="onThemeToggle($event)" color="primary">
+          </ion-toggle>
+        </ion-item>
+      }
+      <div class="avatar-actions">
+        <ion-button
+          fill="outline"
+          size="small"
+          class="avatar-upload-btn"
+          [disabled]="isUpdatingAvatar"
+          (click)="profileImageInput.click()"
+          >
+          <ion-icon name="camera-outline" slot="start"></ion-icon>
+          Subir foto
+        </ion-button>
+        <ion-button
+          fill="clear"
+          size="small"
+          class="avatar-default-btn"
+          [disabled]="isUpdatingAvatar"
+          (click)="onUseDefaultAvatar()"
+          >
+          <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+          Usar avatar default
+        </ion-button>
+      </div>
+      <input
+        #profileImageInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        class="hidden-file-input"
+        (change)="onSelectProfileImage($event)"
+        />
+      </div>
+
+      <!-- Settings List -->
+      <ion-list lines="none" class="settings-list">
 
         <!-- Notifications (placeholder) -->
         <ion-item class="settings-item" detail>
-            <div class="setting-icon setting-icon--notif" slot="start">
-                <ion-icon name="notifications-outline"></ion-icon>
-            </div>
-            <ion-label>
-                <h3>Notificaciones</h3>
-                <p>Configurar alertas</p>
-            </ion-label>
+          <div class="setting-icon setting-icon--notif" slot="start">
+            <ion-icon name="notifications-outline"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Notificaciones</h3>
+            <p>Configurar alertas</p>
+          </ion-label>
         </ion-item>
 
         <!-- Security (placeholder) -->
         <ion-item class="settings-item" detail>
-            <div class="setting-icon setting-icon--security" slot="start">
-                <ion-icon name="shield-checkmark-outline"></ion-icon>
-            </div>
-            <ion-label>
-                <h3>Seguridad</h3>
-                <p>Contraseña y privacidad</p>
-            </ion-label>
+          <div class="setting-icon setting-icon--security" slot="start">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+          </div>
+          <ion-label>
+            <h3>Seguridad</h3>
+            <p>Contraseña y privacidad</p>
+          </ion-label>
         </ion-item>
 
-    </ion-list>
+      </ion-list>
 
-    <section class="app-card athlete-preferences" *ngIf="isAthlete">
-        <header class="athlete-preferences__header">
-            <h3>Preferencias de deportista</h3>
-            <p>Selecciona tus deportes y ubicacion base para personalizar Descubrir.</p>
-        </header>
+      @if (isAthlete) {
+        <section class="app-card athlete-preferences">
+          <header class="athlete-preferences__header">
+            <div class="athlete-preferences__header-main">
+              <div>
+                <h3>Preferencias de deportista</h3>
+                <p>Selecciona tus deportes y ubicacion base para personalizar Descubrir.</p>
+              </div>
+              @if (hasAthletePreferencesData()) {
+                <ion-button
+                  fill="outline"
+                  size="small"
+                  class="athlete-preferences__edit-btn"
+                  (click)="shouldShowAthletePreferencesEditMode() ? cancelEditingAthletePreferences() : startEditingAthletePreferences()"
+                >
+                  <ion-icon [name]="shouldShowAthletePreferencesEditMode() ? 'close-outline' : 'create-outline'" slot="start"></ion-icon>
+                  {{ shouldShowAthletePreferencesEditMode() ? 'Cancelar' : 'Editar' }}
+                </ion-button>
+              }
+            </div>
+          </header>
 
-        <div class="athlete-preferences__sports" *ngIf="sports$ | async as sports">
-            <app-sport-multi-select
-                [sports]="sports"
-                [selectedSportIds]="favoriteSportIds"
-                (selectedSportIdsChange)="favoriteSportIds = $event"
-            ></app-sport-multi-select>
-        </div>
+          @if (sports$ | async; as sports) {
+            @if (!shouldShowAthletePreferencesEditMode() && hasAthletePreferencesData()) {
+              <div class="athlete-preferences__summary">
+                <div class="athlete-preferences__summary-block">
+                  <span>Deportes</span>
+                  @if (selectedSportNames(sports).length > 0) {
+                    <div class="athlete-preferences__chips">
+                      @for (sportName of selectedSportNames(sports); track sportName) {
+                        <small>{{ sportName }}</small>
+                      }
+                    </div>
+                  } @else {
+                    <p>Sin deportes seleccionados</p>
+                  }
+                </div>
 
-        <app-map-picker
-            [value]="baseLocation"
-            (locationChange)="onBaseLocationChange($event)"
-        ></app-map-picker>
+                <div class="athlete-preferences__summary-block">
+                  <span>Ubicacion base</span>
+                  <p>{{ athleteLocationSummary() }}</p>
+                </div>
+              </div>
+            } @else {
+              <div class="athlete-preferences__sports">
+                <app-sport-multi-select
+                  [sports]="sports"
+                  [selectedSportIds]="favoriteSportIds"
+                  (selectedSportIdsChange)="favoriteSportIds = $event"
+                ></app-sport-multi-select>
+              </div>
+            }
+          }
 
-        <ion-item lines="none">
-            <ion-label position="stacked">Ciudad (opcional)</ion-label>
-            <ion-input
+          @if (shouldShowAthletePreferencesEditMode()) {
+            <app-map-picker
+              [value]="baseLocation"
+              (locationChange)="onBaseLocationChange($event)"
+            ></app-map-picker>
+            <ion-item lines="none">
+              <ion-label position="stacked">Ciudad (opcional)</ion-label>
+              <ion-input
                 [(ngModel)]="baseCity"
                 placeholder="Quito"
-            ></ion-input>
-        </ion-item>
-
-        <ion-item lines="none">
-            <ion-label position="stacked">Direccion (opcional)</ion-label>
-            <ion-textarea
+              ></ion-input>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-label position="stacked">Direccion (opcional)</ion-label>
+              <ion-textarea
                 autoGrow="true"
                 [(ngModel)]="baseAddress"
                 placeholder="Av. Principal y calle secundaria"
-            ></ion-textarea>
-        </ion-item>
+              ></ion-textarea>
+            </ion-item>
+            <ion-button
+              expand="block"
+              class="athlete-preferences__save"
+              [disabled]="isSavingPreferences"
+              (click)="onSaveAthletePreferences()"
+              >
+              Guardar preferencias
+            </ion-button>
+          }
+        </section>
+      }
 
-        <ion-button
-            expand="block"
-            class="athlete-preferences__save"
-            [disabled]="isSavingPreferences"
-            (click)="onSaveAthletePreferences()"
-        >
-            Guardar preferencias
-        </ion-button>
-    </section>
-
-    <!-- Logout -->
-    <div class="logout-section">
+      <!-- Logout -->
+      <div class="logout-section">
         <ion-button expand="block" fill="outline" color="danger" (click)="onLogout()" class="logout-btn">
-            <ion-icon name="log-out-outline" slot="start"></ion-icon>
-            Cerrar Sesión
+          <ion-icon name="log-out-outline" slot="start"></ion-icon>
+          Cerrar Sesión
         </ion-button>
+      </div>
     </div>
-</div>
-</ion-content>
+  </ion-content>

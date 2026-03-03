@@ -13,6 +13,7 @@ export interface UserInfo {
     readonly email: string;
     readonly photoUrl: string | null;
     readonly isOnline: boolean;
+    readonly lastSeen?: Date | null;
 }
 
 /**

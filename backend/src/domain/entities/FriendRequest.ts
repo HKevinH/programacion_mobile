@@ -16,6 +16,7 @@ export interface UserInfo {
     email: string;
     photoUrl: string | null;
     isOnline: boolean;
+    lastSeen: Date | null;
 }
 
 export class FriendRequest {

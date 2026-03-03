@@ -19,6 +19,7 @@ import {
   SearchUsersQuery,
   UpdateAthletePreferencesInput,
 } from "../../application/schemas/user.schema";
+import { UserNotAuthorized } from "domain/errors/DomainErrors";
 
 /**
  * HTTP Controller — adapts HTTP requests to use case calls.
@@ -195,16 +196,10 @@ export class UserController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
-
+      const userId = req?.user?.uid;
       if (!userId) {
-        res.status(401).json({
-          success: false,
-          message: "User not authenticated",
-        });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.logoutUserUseCase.execute({ userId });
 
       res.status(200).json({
@@ -225,16 +220,10 @@ export class UserController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
-
+      const userId = req?.user?.uid;
       if (!userId) {
-        res.status(401).json({
-          success: false,
-          message: "User not authenticated",
-        });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.getUserUseCase.execute(userId);
       res.status(200).json({
         success: true,
@@ -255,8 +244,7 @@ export class UserController {
   ): Promise<void> {
     try {
       const { q } = req.query as SearchUsersQuery;
-      const currentUserId = req.user?.uid;
-
+      const currentUserId = req?.user?.uid;
       const result = await this.searchUsersUseCase.execute(q, currentUserId);
 
       res.status(200).json({
@@ -274,16 +262,12 @@ export class UserController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
-      const file = req.file as Express.Multer.File | undefined;
+      const userId = req?.user?.uid;
 
       if (!userId) {
-        res.status(401).json({
-          success: false,
-          message: "User not authenticated",
-        });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
+      const file = req.file as Express.Multer.File | undefined;
 
       if (!file) {
         res.status(400).json({
@@ -317,15 +301,10 @@ export class UserController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const userId = req.user?.uid;
+      const userId = req?.user?.uid;
       if (!userId) {
-        res.status(401).json({
-          success: false,
-          message: "User not authenticated",
-        });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.updateAthletePreferencesUseCase.execute({
         requesterUserId: userId,
         favoriteSportIds: req.body.favoriteSportIds ?? [],

@@ -37,6 +37,7 @@ export interface UserProps {
     isOnline?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
+    lastSeen?: Date | null;
     role: UserRole;
     athletePreferences?: AthletePreferences | null;
 }
@@ -51,6 +52,7 @@ export class User {
     private _isOnline: boolean;
     private readonly _createdAt: Date;
     private _updatedAt: Date;
+    private _lastSeen: Date | null;
     private readonly _role: UserRole;
     private _athletePreferences: AthletePreferences | null;
 
@@ -64,6 +66,7 @@ export class User {
         isOnline: boolean;
         createdAt: Date;
         updatedAt: Date;
+        lastSeen: Date | null;
         role: UserRole;
         athletePreferences: AthletePreferences | null;
     }) {
@@ -76,6 +79,7 @@ export class User {
         this._isOnline = props.isOnline;
         this._createdAt = props.createdAt;
         this._updatedAt = props.updatedAt;
+        this._lastSeen = props.lastSeen;
         this._role = props.role;
         this._athletePreferences = props.athletePreferences;
     }
@@ -113,6 +117,7 @@ export class User {
             isOnline: props.isOnline ?? false,
             createdAt: props.createdAt ?? new Date(),
             updatedAt: props.updatedAt ?? new Date(),
+            lastSeen: props.lastSeen ?? null,
             role: props.role ?? UserRole.USER,
             athletePreferences: this.normalizeAthletePreferences(props.athletePreferences),
         });
@@ -207,6 +212,10 @@ export class User {
         return this._updatedAt;
     }
 
+    get lastSeen(): Date | null {
+        return this._lastSeen;
+    }
+
     get role(): UserRole {
         return this._role;
     }
@@ -222,8 +231,10 @@ export class User {
     }
 
     disconnect(): void {
+        const now = new Date();
         this._isOnline = false;
-        this._updatedAt = new Date();
+        this._updatedAt = now;
+        this._lastSeen = now;
     }
 
     updateProfileImage(profileImageUrl: string): void {
@@ -260,6 +271,7 @@ export class User {
             isOnline: this._isOnline,
             createdAt: this._createdAt,
             updatedAt: this._updatedAt,
+            lastSeen: this._lastSeen,
             role: this._role,
             athletePreferences: this._athletePreferences,
         };

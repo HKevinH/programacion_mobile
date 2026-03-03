@@ -1,0 +1,137 @@
+.app-shell-modal__content {
+  --background: rgba(10, 15, 26, 0.34);
+}
+
+.app-shell-modal__sheet {
+  min-height: 100%;
+  padding: 16px;
+  display: grid;
+  align-content: end;
+}
+
+.app-shell-modal__sheet--fullscreen {
+  padding: 0;
+  align-content: stretch;
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__body:empty,
+.app-shell-modal__sheet--fullscreen .app-shell-modal__body:empty,
+.app-shell-modal__footer:empty {
+  display: none;
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) > * {
+  background: var(--app-surface);
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__handle {
+  justify-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-medium-rgb), 0.35);
+  margin-bottom: 8px;
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__header,
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__body,
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__footer {
+  border-left: 1px solid var(--app-border);
+  border-right: 1px solid var(--app-border);
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__header {
+  border-top: 1px solid var(--app-border);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__footer {
+  border-bottom: 1px solid var(--app-border);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.app-shell-modal__sheet:not(.app-shell-modal__sheet--fullscreen) .app-shell-modal__body:last-child {
+  border-bottom: 1px solid var(--app-border);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.app-shell-modal__sheet--fullscreen .app-shell-modal__handle {
+  display: none;
+}
+
+.app-shell-modal__sheet--fullscreen .app-shell-modal__header,
+.app-shell-modal__sheet--fullscreen .app-shell-modal__body,
+.app-shell-modal__sheet--fullscreen .app-shell-modal__footer {
+  background: var(--app-surface);
+}
+
+.app-shell-modal__sheet--fullscreen .app-shell-modal__header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--app-border-light);
+}
+
+.app-shell-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.app-shell-modal__heading {
+  min-width: 0;
+}
+
+.app-shell-modal__heading h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--app-text-primary);
+}
+
+.app-shell-modal__heading p {
+  margin: 6px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-shell-modal__close {
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.app-shell-modal__close ion-icon {
+  font-size: 18px;
+}
+
+.app-shell-modal__body {
+  padding: 0 16px 16px;
+}
+
+.app-shell-modal__sheet--fullscreen .app-shell-modal__body {
+  padding: 12px 16px 16px;
+  min-height: 0;
+}
+
+.app-shell-modal__footer {
+  padding: 0 16px 16px;
+}
+
+.app-shell-modal__sheet--fullscreen .app-shell-modal__footer {
+  border-top: 1px solid var(--app-border-light);
+  padding-top: 12px;
+}

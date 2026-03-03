@@ -11,6 +11,7 @@ export interface Friend {
     readonly friendEmail: string;
     readonly friendPhotoUrl: string | null;
     readonly isOnline: boolean;
+    readonly lastSeen?: Date | null;
     readonly friendshipDate: Date;
 }
 
@@ -33,6 +34,7 @@ export function createFriendFromRequest(
         friendEmail: friendInfo?.email ?? '',
         friendPhotoUrl: friendInfo?.photoUrl ?? null,
         isOnline: friendInfo?.isOnline ?? false,
+        lastSeen: friendInfo?.lastSeen ?? null,
         friendshipDate: request.createdAt,
     };
 }

@@ -1,0 +1,73 @@
+<ion-content [fullscreen]="true" class="app-page-content my-reservations-page">
+  <div class="app-page-container my-reservations-page__container">
+    <section class="my-reservations-page__shell app-card">
+      <header class="my-reservations-page__header">
+        <div class="my-reservations-page__header-top">
+          <ion-button fill="clear" size="small" (click)="goToDiscover()" class="btn__back">
+            <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+            Volver a Descubrir
+          </ion-button>
+        </div>
+
+        <div class="my-reservations-page__header-copy">
+          <h1>Mis Reservas</h1>
+          <p>Gestiona tus reservas activas e historicas en una vista dedicada.</p>
+        </div>
+
+        @if (!loadingMyReservations && myReservations.length > 0) {
+          <div class="my-reservations-page__summary">
+            <span class="my-reservations-page__summary-label">Reservas registradas</span>
+            <strong class="my-reservations-page__summary-value">{{ myReservations.length }}</strong>
+          </div>
+        }
+      </header>
+
+      @if (myReservationsError) {
+        <ion-note class="my-reservations-page__error">
+          {{ myReservationsError }}
+        </ion-note>
+      }
+
+      @if (loadingMyReservations) {
+        <div class="my-reservations-page__loading">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      }
+
+      @if (!loadingMyReservations && myReservations.length > 0) {
+        <div class="my-reservations-page__list">
+          @for (reservation of myReservations; track trackByReservationId($index, reservation)) {
+            <article
+              class="my-reservations-page__item"
+              >
+              <div class="my-reservations-page__item-content">
+                <div class="my-reservations-page__item-headline">
+                  <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
+                  <ion-badge [color]="reservationStatusColor(reservation)">
+                    {{ reservationStatusLabel(reservation) }}
+                  </ion-badge>
+                </div>
+
+                <div class="my-reservations-page__item-meta">
+                  <p class="my-reservations-page__item-date">
+                    {{ reservation.startAt | date:'EEE, d MMM y' }}
+                  </p>
+                  <p class="my-reservations-page__item-time">
+                    {{ reservation.startAt | date:'shortTime' }} - {{ reservation.endAt | date:'shortTime' }}
+                  </p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      @if (!loadingMyReservations && myReservations.length === 0) {
+        <div class="my-reservations-page__empty">
+          <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+          <p>Aun no tienes reservas registradas.</p>
+        </div>
+      }
+    </section>
+  </div>
+</ion-content>

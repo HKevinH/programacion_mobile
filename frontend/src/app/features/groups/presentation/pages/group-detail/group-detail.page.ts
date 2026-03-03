@@ -102,6 +102,11 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         return sports.find((sport) => sport.id === this.group?.sportId)?.name ?? 'Deporte';
     }
 
+    resolveSport(sports: Sport[]): Sport | null {
+        if (!this.group) return null;
+        return sports.find((sport) => sport.id === this.group?.sportId) ?? null;
+    }
+
     resolveMemberName(member: GroupMember): string {
         if (member.userId === this.currentUserId) {
             return this.authState.snapshot.user?.displayName ?? 'Tu';
@@ -127,6 +132,13 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         return this.resolveMemberName(creator);
     }
 
+    resolveCreatorPhoto(): string | null {
+        if (!this.group) return null;
+        const creator = this.group.members.find((member) => member.userId === this.group?.createdBy);
+        if (!creator) return null;
+        return this.resolveMemberPhoto(creator);
+    }
+
     resolveGroupLifecycleLabel(): string {
         if (!this.group) return 'Pendiente';
 
@@ -146,6 +158,13 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         if (status === 'Activo') return 'success';
         if (status === 'Finalizado') return 'medium';
         return 'warning';
+    }
+
+    resolveGroupLifecycleClass(): string {
+        const status = this.resolveGroupLifecycleLabel();
+        if (status === 'Activo') return 'group-status--active';
+        if (status === 'Finalizado') return 'group-status--finished';
+        return 'group-status--upcoming';
     }
 
     hasReservation(): boolean {
@@ -245,4 +264,5 @@ export class GroupDetailPage implements OnInit, OnDestroy {
                 },
             });
     }
+
 }

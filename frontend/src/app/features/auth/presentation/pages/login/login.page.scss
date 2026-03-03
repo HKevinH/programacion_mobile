@@ -176,6 +176,7 @@
     border: 1.5px solid var(--app-border);
     border-radius: var(--app-radius-md);
     padding: 0 16px;
+    overflow: hidden;
     transition: all 0.25s ease;
 
     &:focus-within {
@@ -207,7 +208,27 @@
 .input-wrapper ion-input {
     --padding-start: 0;
     --padding-end: 0;
+    --highlight-height: 0;
+    --highlight-color-focused: transparent;
+    --highlight-color-invalid: transparent;
+    --highlight-color-valid: transparent;
+    --border-width: 0;
+    --border-color: transparent;
+    --box-shadow: none;
+    --background: transparent;
     flex: 1;
+
+
+    &::part(native) {
+        -webkit-appearance: none;
+        appearance: none;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+    }
+
 
     input {
         font-size: 15px;

@@ -24,6 +24,7 @@ import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
 import { inject, injectable } from "tsyringe";
 import { UploadedCourtImageDTO } from "application/dto/CourtDTO";
+import { UserNotAuthorized } from "domain/errors/DomainErrors";
 
 @injectable()
 export class CourtController {
@@ -52,7 +53,7 @@ export class CourtController {
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
     @inject(GetMyCourtReservationsUseCase)
     private readonly getMyCourtReservationsUseCase: GetMyCourtReservationsUseCase,
-  ) {}
+  ) { }
 
   async create(
     req: AuthenticatedRequest & Request<unknown, unknown, CreateCourtInput>,
@@ -60,12 +61,11 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
+      const requesterUserId = req?.user?.uid;
 
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const images = this.toUploadedImages(req.files);
       const court = await this.createCourtUseCase.execute(
         requesterUserId,
@@ -84,12 +84,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const courts = await this.getMyCourtsUseCase.execute(requesterUserId);
       res.status(200).json({ success: true, data: courts });
     } catch (error) {
@@ -114,10 +112,9 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
 
       const result = await this.getDiscoverCourtsUseCase.execute({
@@ -138,12 +135,11 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
-      if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
-      }
+      const requesterUserId = req?.user?.uid;
 
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
       const courtId = String(req.params.id);
       const court = await this.getCourtByIdUseCase.execute(requesterUserId, courtId);
       res.status(200).json({ success: true, data: court });
@@ -158,12 +154,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const payload = {
         id: String(req.params.id),
         ...(req.body as UpdateCourtInput),
@@ -186,10 +180,9 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
 
       const result = await this.updateCourtAvailabilityUseCase.execute(
@@ -210,12 +203,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.getCourtAvailabilityUseCase.execute(
         requesterUserId,
         String(req.params.id),
@@ -234,12 +225,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.createCourtReservationUseCase.execute(requesterUserId, {
         courtId: String(req.params.id),
         startAt: req.body.startAt,
@@ -257,12 +246,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.cancelCourtReservationUseCase.execute(
         requesterUserId,
         String(req.params.reservationId),
@@ -279,12 +266,10 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
-        res.status(401).json({ success: false, message: "User not authenticated" });
-        return;
+        throw new UserNotAuthorized("User not authenticated");
       }
-
       const result = await this.getCourtUsageMetricsUseCase.execute(requesterUserId, {
         courtId: String(req.params.id),
         from: String(req.query.from),
@@ -303,7 +288,7 @@ export class CourtController {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const requesterUserId = req.user?.uid;
+      const requesterUserId = req?.user?.uid;
       if (!requesterUserId) {
         res.status(401).json({ success: false, message: "User not authenticated" });
         return;
