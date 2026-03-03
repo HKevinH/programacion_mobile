@@ -9,6 +9,7 @@ import { AuthRepository } from '../features/auth/domain/repositories/auth.reposi
 import { HttpAuthRepository } from '../features/auth/infrastructure/repositories/http-auth.repository';
 import { RegisterUserUseCase } from '../features/auth/application/use-cases/register-user.use-case';
 import { LoginUserUseCase } from '../features/auth/application/use-cases/login-user.use-case';
+import { LoginWithGoogleUseCase } from '../features/auth/application/use-cases/login-with-google.use-case';
 import { LogoutUserUseCase } from '../features/auth/application/use-cases/logout-user.use-case';
 import { UpdateProfileImageUseCase } from '../features/auth/application/use-cases/update-profile-image.use-case';
 import { GetCurrentUserUseCase } from '../features/auth/application/use-cases/get-current-user.use-case';
@@ -58,6 +59,7 @@ import { FriendState } from '../features/friends/presentation/state/friend.state
         // Auth — Application layer (use cases)
         RegisterUserUseCase,
         LoginUserUseCase,
+        LoginWithGoogleUseCase,
         LogoutUserUseCase,
         UpdateProfileImageUseCase,
         GetCurrentUserUseCase,

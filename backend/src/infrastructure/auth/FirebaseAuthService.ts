@@ -27,6 +27,11 @@ export interface LoginResult {
     email: string;
 }
 
+export interface GoogleLoginResult extends LoginResult {
+    displayName?: string;
+    photoUrl?: string;
+}
+
 interface FirebaseLoginResponse {
     idToken: string;
     refreshToken: string;
@@ -144,6 +149,77 @@ export class FirebaseAuthService {
         } catch (error: any) {
             this.logger.error(`[FirebaseAuth] Error refreshing token: ${error.message}`);
             throw new Error('No se pudo refrescar el token');
+        }
+    }
+
+    /**
+     * Autentica un usuario con Google Sign-In
+     * @param idToken - El token de ID de Google (del cliente)
+     * @returns Datos del usuario y tokens de sesión
+     */
+    async loginWithGoogle(idToken: string): Promise<GoogleLoginResult> {
+        this.logger.info(`[FirebaseAuth] Attempting Google Sign-In`);
+
+        try {
+            // Verificar el token de Google
+            const decodedToken = await this.auth.verifyIdToken(idToken);
+            
+            const uid = decodedToken.uid;
+            const email = decodedToken.email;
+            const displayName = decodedToken.name || undefined;
+            const photoUrl = decodedToken.picture || undefined;
+
+            if (!email) {
+                throw new Error('El token de Google no contiene un email');
+            }
+
+            this.logger.info(`[FirebaseAuth] Google token verified for: ${email}`);
+
+            // Generar tokens personalizados para nuestra app
+            const customToken = await this.auth.createCustomToken(uid);
+
+            // Intercambiar custom token por ID token
+            const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${this.apiKey}`;
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    token: customToken,
+                    returnSecureToken: true,
+                }),
+            });
+
+            const data = await response.json() as FirebaseLoginResponse;
+
+            if (!response.ok) {
+                const errorMessage = this.mapFirebaseError(data.error?.message ?? '');
+                this.logger.warn(`[FirebaseAuth] Google custom token exchange failed: ${errorMessage}`);
+                throw new Error(errorMessage);
+            }
+
+            this.logger.info(`[FirebaseAuth] Google Sign-In successful for: ${email}`);
+
+            return {
+                accessToken: data.idToken,
+                refreshToken: data.refreshToken,
+                expiresIn: data.expiresIn,
+                localId: data.localId,
+                email: data.email,
+                displayName,
+                photoUrl,
+            };
+        } catch (error: any) {
+            this.logger.error(`[FirebaseAuth] Google Sign-In error: ${error.message}`);
+            if (error.code === 'auth/invalid-id-token') {
+                throw new Error('Token de Google inválido');
+            }
+            if (error.code === 'auth/id-token-expired') {
+                throw new Error('Token de Google expirado');
+            }
+            throw new Error(`Error de autenticación con Google: ${error.message}`);
         }
     }
 
