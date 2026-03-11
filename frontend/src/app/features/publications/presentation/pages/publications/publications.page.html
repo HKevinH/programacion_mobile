@@ -103,8 +103,14 @@
               @if (isScheduleVisible(court.id)) {
                 <div class="discover-detail__panel">
                   <header class="discover-detail__header">
-                    <h3>Disponibilidad</h3>
-                    <p>Elige fecha y horario para reservar.</p>
+                    <div class="discover-detail__header-text">
+                      <h3>Disponibilidad</h3>
+                      <p>Elige fecha y horario para reservar.</p>
+                    </div>
+                    <button type="button" class="discover-detail__map-btn" (click)="openMaps(court)">
+                      <ion-icon name="navigate-outline"></ion-icon>
+                      <span>Cómo llegar</span>
+                    </button>
                   </header>
 
                   <div class="discover-detail__date-pills">
