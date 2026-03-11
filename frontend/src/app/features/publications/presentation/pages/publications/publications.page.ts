@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from "@angular/core";
+import { Platform } from "@ionic/angular";
 import { Observable, Subject, finalize, switchMap, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
@@ -43,6 +44,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(
+    private readonly platform: Platform,
     private readonly authState: AuthState,
     private readonly geolocationService: GeolocationService,
     private readonly getSportsUseCase: GetSportsUseCase,
@@ -408,4 +410,16 @@ export class PublicationsPage implements OnInit, OnDestroy {
     this.onDateChange(courtId, selectedDate);
   }
 
+  openMaps(court: Court): void {
+    const { latitude, longitude } = court.location;
+    let url = '';
+
+    if (this.platform.is('ios')) {
+      url = `maps://?q=${latitude},${longitude}`;
+    } else {
+      url = `https://maps.google.com/?q=${latitude},${longitude}`;
+    }
+
+    window.open(url, '_system');
+  }
 }
