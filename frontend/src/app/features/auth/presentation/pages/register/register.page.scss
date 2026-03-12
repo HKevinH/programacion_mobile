@@ -493,14 +493,14 @@ body.dark {
 
 .modal-container {
   padding: 20px 16px 32px;
-  background: #fff;
+  background: var(--app-surface, #fff);
   border-radius: 24px 24px 0 0;
 }
 
 .modal-handle {
   width: 40px;
   height: 4px;
-  background: #ccc;
+  background: var(--app-border, #ccc);
   border-radius: 2px;
   margin: 8px auto 16px;
 }
@@ -515,10 +515,12 @@ body.dark {
     font-size: 18px;
     font-weight: 600;
     margin: 0;
+    color: var(--app-text-primary, #000);
   }
 }
 
 ion-datetime {
-  --background: #fff;
+  --background: var(--app-surface, #fff);
+  color: var(--app-text-primary, #000);
   --border-radius: 16px;
 }
