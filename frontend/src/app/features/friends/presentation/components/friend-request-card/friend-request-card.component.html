@@ -1,16 +1,12 @@
 <ion-card class="friend-request-card app-card">
   <ion-card-content>
     <div class="request-content">
-      <app-avatar
-        class="user-avatar"
-        [src]="request.senderInfo?.photoUrl || 'assets/icon/default-avatar.png'"
-        [alt]="request.senderInfo?.name || 'Usuario'"
-        size="md"
-      ></app-avatar>
+      <app-avatar class="user-avatar" [src]="friendInfo?.photoUrl || 'assets/icon/default-avatar.png'"
+        [alt]="friendInfo?.name || 'Usuario'" size="md"></app-avatar>
 
       <div class="user-info">
-        <h3 class="user-name">{{ request.senderInfo?.name || 'Usuario' }}</h3>
-        <p class="user-email">{{ request.senderInfo?.email || '' }}</p>
+        <h3 class="user-name">{{ friendInfo?.name || 'Usuario' }}</h3>
+        <p class="user-email">{{ friendInfo?.email || '' }}</p>
         <p class="request-date">
           <ion-icon name="time-outline"></ion-icon>
           {{ request.createdAt | date:'short' }}
@@ -19,35 +15,24 @@
     </div>
 
     @if (showActions) {
-      <div class="actions">
-        <ion-button
-          color="success"
-          size="small"
-          [disabled]="isLoading"
-          (click)="onAccept()"
-          >
-          <ion-icon name="checkmark-outline" slot="start"></ion-icon>
-          Aceptar
-        </ion-button>
-        <ion-button
-          color="danger"
-          fill="outline"
-          size="small"
-          [disabled]="isLoading"
-          (click)="onReject()"
-          >
-          <ion-icon name="close-outline" slot="start"></ion-icon>
-          Rechazar
-        </ion-button>
-      </div>
+    <div class="actions">
+      <ion-button color="success" size="small" [disabled]="isLoading" (click)="onAccept()">
+        <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+        Aceptar
+      </ion-button>
+      <ion-button color="danger" fill="outline" size="small" [disabled]="isLoading" (click)="onReject()">
+        <ion-icon name="close-outline" slot="start"></ion-icon>
+        Rechazar
+      </ion-button>
+    </div>
     }
 
     @if (!showActions) {
-      <div class="status-badge">
-        <ion-badge [color]="getStatusColor()">
-          {{ getStatusText() }}
-        </ion-badge>
-      </div>
+    <div class="status-badge">
+      <ion-badge [color]="getStatusColor()">
+        {{ getStatusText() }}
+      </ion-badge>
+    </div>
     }
   </ion-card-content>
 </ion-card>
