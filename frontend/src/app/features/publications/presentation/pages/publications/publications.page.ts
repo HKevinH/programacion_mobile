@@ -237,11 +237,22 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   quickDateOptions(courtId: string): string[] {
-    const selected = this.selectedDateByCourt[courtId] ?? this.today();
-    const base = new Date(`${selected}T00:00:00`);
-    return Array.from({ length: 5 }, (_unused, index) => {
-      const nextDate = new Date(base);
-      nextDate.setDate(base.getDate() + index);
+    const todayStr = this.today();
+    const selected = this.selectedDateByCourt[courtId] ?? todayStr;
+    const todayDate = new Date(`${todayStr}T00:00:00`);
+    const selectedDate = new Date(`${selected}T00:00:00`);
+
+    // Calcular la diferencia en días para extender la lista si es necesario
+    const diffMs = selectedDate.getTime() - todayDate.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+    // Mostramos al menos 7 días desde hoy, o hasta 4 días después del seleccionado
+    // Esto permite que el usuario "avance" en la lista al seleccionar los últimos días
+    const count = Math.min(30, Math.max(7, diffDays + 8));
+
+    return Array.from({ length: count }, (_unused, index) => {
+      const nextDate = new Date(todayDate);
+      nextDate.setDate(todayDate.getDate() + index);
       const offsetMs = nextDate.getTimezoneOffset() * 60 * 1000;
       return new Date(nextDate.getTime() - offsetMs).toISOString().slice(0, 10);
     });
