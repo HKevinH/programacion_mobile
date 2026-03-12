@@ -7,7 +7,7 @@ import { AuthRepository, LoginWithGoogleParams } from '../../domain/repositories
  * LoginWithGoogleUseCase — Application layer.
  * Orchestrates Google Sign-In: Recibe el token de Google del cliente, lo envía al backend.
  */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LoginWithGoogleUseCase {
     constructor(private readonly authRepository: AuthRepository) { }
 
