@@ -2,7 +2,8 @@
   <ion-card-content>
     <div class="request-content">
       <app-avatar class="user-avatar" [src]="friendInfo?.photoUrl || 'assets/icon/default-avatar.png'"
-        [alt]="friendInfo?.name || 'Usuario'" size="md"></app-avatar>
+        [alt]="friendInfo?.name || 'Usuario'" size="md">
+      </app-avatar>
 
       <div class="user-info">
         <h3 class="user-name">{{ friendInfo?.name || 'Usuario' }}</h3>
