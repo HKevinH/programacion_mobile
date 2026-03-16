@@ -9,7 +9,7 @@
     <header class="auth-header">
       <div class="auth-logo" role="img" aria-label="Logo de la aplicación">
         <div class="logo-inner">
-          <ion-icon name="tennisball-outline" color="primary-contrast" aria-hidden="true"></ion-icon>
+          <img src="assets/logo-login-2.png" alt="Logo de la aplicación" class="logo-img">
         </div>
       </div>
       <h1 class="auth-title">¡Bienvenido de vuelta!</h1>
@@ -17,12 +17,12 @@
     </header>
 
     @if (error$ | async; as error) {
-      <ion-card class="error-card" color="danger" role="alert" aria-live="polite">
-        <ion-card-content class="error-content">
-          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-          <span>{{ error }}</span>
-        </ion-card-content>
-      </ion-card>
+    <ion-card class="error-card" color="danger" role="alert" aria-live="polite">
+      <ion-card-content class="error-content">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ error }}</span>
+      </ion-card-content>
+    </ion-card>
     }
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" aria-labelledby="login-subtitle">
@@ -32,22 +32,22 @@
         <div class="input-wrapper" [class.input-error]="emailControl?.touched && emailControl?.invalid"
           [class.input-focused]="emailFocused">
           <ion-icon name="mail-outline" class="input-icon" aria-hidden="true"></ion-icon>
-          <ion-input #emailInput formControlName="email" type="email" id="email-input" placeholder="tu@email.com" autocomplete="email"
-            inputmode="email" aria-required="true"
+          <ion-input #emailInput formControlName="email" type="email" id="email-input" placeholder="tu@email.com"
+            autocomplete="email" inputmode="email" aria-required="true"
             [attr.aria-invalid]="emailControl?.touched && emailControl?.invalid"
             [attr.aria-describedby]="emailControl?.touched && emailControl?.invalid ? 'email-error' : null"
             (ionFocus)="emailFocused = true" (ionBlur)="emailFocused = false">
           </ion-input>
         </div>
         @if (emailControl?.touched && emailControl?.invalid) {
-          <div class="field-errors" id="email-error" role="alert">
-            @if (emailControl?.errors?.['required']) {
-              <span>El correo es requerido</span>
-            }
-            @if (emailControl?.errors?.['email']) {
-              <span>Formato de correo inválido</span>
-            }
-          </div>
+        <div class="field-errors" id="email-error" role="alert">
+          @if (emailControl?.errors?.['required']) {
+          <span>El correo es requerido</span>
+          }
+          @if (emailControl?.errors?.['email']) {
+          <span>Formato de correo inválido</span>
+          }
+        </div>
         }
       </div>
 
@@ -56,9 +56,8 @@
         <div class="input-wrapper" [class.input-error]="passwordControl?.touched && passwordControl?.invalid"
           [class.input-focused]="passwordFocused">
           <ion-icon name="lock-closed-outline" class="input-icon" aria-hidden="true"></ion-icon>
-          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'"
-            id="password-input" placeholder="••••••••" autocomplete="current-password"
-            aria-required="true"
+          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" id="password-input"
+            placeholder="••••••••" autocomplete="current-password" aria-required="true"
             [attr.aria-invalid]="passwordControl?.touched && passwordControl?.invalid"
             [attr.aria-describedby]="passwordControl?.touched && passwordControl?.invalid ? 'password-error' : null"
             (ionFocus)="passwordFocused = true" (ionBlur)="passwordFocused = false">
@@ -69,11 +68,11 @@
           </ion-button>
         </div>
         @if (passwordControl?.touched && passwordControl?.invalid) {
-          <div class="field-errors" id="password-error" role="alert">
-            @if (passwordControl?.errors?.['required']) {
-              <span>La contraseña es requerida</span>
-            }
-          </div>
+        <div class="field-errors" id="password-error" role="alert">
+          @if (passwordControl?.errors?.['required']) {
+          <span>La contraseña es requerida</span>
+          }
+        </div>
         }
       </div>
 
@@ -87,10 +86,10 @@
       <ion-button expand="block" type="submit" class="btn-gradient submit-btn" [disabled]="(isLoading$ | async)"
         aria-busy="isLoading$ | async" aria-label="Iniciar sesión">
         @if (isLoading$ | async) {
-          <ion-spinner name="crescent" slot="start" aria-hidden="true"></ion-spinner>
+        <ion-spinner name="crescent" slot="start" aria-hidden="true"></ion-spinner>
         }
         @if (!(isLoading$ | async)) {
-          <span>Iniciar Sesión</span>
+        <span>Iniciar Sesión</span>
         }
         <!-- @if (isLoading$ | async) {
           <span>Ingresando...</span>
@@ -99,7 +98,8 @@
     </form>
 
     <nav class="auth-footer" aria-label="Navegación de autenticación">
-      <p>¿No tienes cuenta? <a routerLink="/auth/register" class="auth-link" aria-label="Regístrate gratis">Regístrate gratis</a></p>
+      <p>¿No tienes cuenta? <a routerLink="/auth/register" class="auth-link" aria-label="Regístrate gratis">Regístrate
+          gratis</a></p>
     </nav>
 
     <div class="auth-divider" aria-hidden="true">
