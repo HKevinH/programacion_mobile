@@ -74,12 +74,16 @@
     width: 200px;
     height: 200px;
     border-radius: 20%;
-    background: #444343;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px; // Esquinas más suaves
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 24px;
-    box-shadow: var(--app-shadow-brand);
+    //box-shadow: var(--app-shadow-brand);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     animation: scaleIn 0.5s ease forwards;
 
@@ -264,11 +268,11 @@
     }
 }
 
-form-options {
+.form-options {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    margin-bottom: 14px;
 
     .remember-checkbox {
         --checkbox-background: var(--app-surface);

@@ -119,7 +119,7 @@
   --app-text-muted: #bebebe;
   --app-border: #ebebeb;
   --app-border-light: #f2f2f2;
-  
+
   // Shadows (Airbnb soft shadows)
   --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --app-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -127,7 +127,7 @@
   --app-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16);
   --app-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
   --app-shadow-brand: 0 4px 12px rgba(255, 90, 95, 0.25);
-  
+
   // Border Radius (Airbnb rounded corners)
   --app-radius: 12px;
   --app-radius-sm: 8px;
@@ -135,14 +135,14 @@
   --app-radius-lg: 24px;
   --app-radius-xl: 32px;
   --app-radius-full: 9999px;
-  
+
   // Gradients
   --app-gradient-primary: linear-gradient(135deg, #ff5a5f, #ff385c);
   --app-gradient-accent: linear-gradient(135deg, #00a699, #00d4aa);
   --app-gradient-warm: linear-gradient(135deg, #ff5a5f, #ff9a85);
   --app-gradient-success: linear-gradient(135deg, #22c55e, #00a699);
   --app-gradient-warning: linear-gradient(135deg, #f59e0b, #f97316);
-  
+
   // Spacing
   --app-spacing-xs: 4px;
   --app-spacing-sm: 8px;
@@ -150,7 +150,7 @@
   --app-spacing-lg: 24px;
   --app-spacing-xl: 32px;
   --app-spacing-2xl: 48px;
-  
+
   // Typography
   --app-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --app-font-size-xs: 12px;
@@ -160,7 +160,7 @@
   --app-font-size-xl: 24px;
   --app-font-size-2xl: 32px;
   --app-font-size-3xl: 40px;
-  
+
   // Z-index layers
   --app-z-dropdown: 100;
   --app-z-sticky: 200;
@@ -239,7 +239,7 @@ body.dark {
   --app-text-muted: #737373;
   --app-border: #2e2e2e;
   --app-border-light: #404040;
-  
+
   // Dark shadows
   --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --app-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -247,7 +247,7 @@ body.dark {
   --app-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6);
   --app-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
   --app-shadow-brand: 0 4px 12px rgba(255, 107, 112, 0.3);
-  
+
   // Dark gradients
   --app-gradient-primary: linear-gradient(135deg, #ff6b70, #ff385c);
   --app-gradient-accent: linear-gradient(135deg, #00d4aa, #00a699);
@@ -366,8 +366,13 @@ body.dark {
 }
 
 @keyframes skeleton-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 // Court card (for sports场地)

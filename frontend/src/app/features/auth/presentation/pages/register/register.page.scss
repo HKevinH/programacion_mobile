@@ -76,13 +76,15 @@
 .auth-logo {
     width: 150px;
     height: 150px;
-    border-radius: 20%;
-    background: #444343;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 22px;
-    box-shadow: 0 4px 16px rgba(0, 166, 153, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease;
 
     &:hover {
@@ -92,6 +94,13 @@
     ion-icon {
         font-size: 42px;
         color: white;
+    }
+
+    .logo-img {
+        width: 80%;
+        height: 80%;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
     }
 }
 
@@ -248,11 +257,11 @@
 }
 
 .role-selector {
-    display: grid;
-    gap: 10px;
+    display: block;
 }
 
 .role-option {
+    margin-bottom: 16px;
     border: 1.5px solid var(--app-border);
     border-radius: var(--app-radius-md);
     --background: var(--app-surface);
