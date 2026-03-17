@@ -8,19 +8,19 @@
 
     <div class="auth-header">
       <div class="auth-logo">
-        <ion-icon name="person-add-outline"></ion-icon>
+        <img src="assets/logo-login-2.png" alt="Logo de la aplicación" class="logo-img">
       </div>
       <h1 class="auth-title">¡Crea tu cuenta!</h1>
       <p class="auth-subtitle">Únete a la comunidad deportiva</p>
     </div>
 
     @if (error$ | async; as error) {
-      <ion-card class="error-card" color="danger">
-        <ion-card-content class="error-content">
-          <ion-icon name="alert-circle-outline"></ion-icon>
-          <span>{{ error }}</span>
-        </ion-card-content>
-      </ion-card>
+    <ion-card class="error-card" color="danger">
+      <ion-card-content class="error-content">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ error }}</span>
+      </ion-card-content>
+    </ion-card>
     }
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
@@ -33,14 +33,14 @@
           </ion-input>
         </div>
         @if (displayNameControl?.touched && displayNameControl?.invalid) {
-          <div class="field-errors">
-            @if (displayNameControl?.errors?.['required']) {
-              <span>El nombre es requerido</span>
-            }
-            @if (displayNameControl?.errors?.['minlength']) {
-              <span>Mínimo 2 caracteres</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (displayNameControl?.errors?.['required']) {
+          <span>El nombre es requerido</span>
+          }
+          @if (displayNameControl?.errors?.['minlength']) {
+          <span>Mínimo 2 caracteres</span>
+          }
+        </div>
         }
       </div>
 
@@ -52,14 +52,14 @@
           </ion-input>
         </div>
         @if (lastNameControl?.touched && lastNameControl?.invalid) {
-          <div class="field-errors">
-            @if (lastNameControl?.errors?.['required']) {
-              <span>El apellido es requerido</span>
-            }
-            @if (lastNameControl?.errors?.['minlength']) {
-              <span>Mínimo 2 caracteres</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (lastNameControl?.errors?.['required']) {
+          <span>El apellido es requerido</span>
+          }
+          @if (lastNameControl?.errors?.['minlength']) {
+          <span>Mínimo 2 caracteres</span>
+          }
+        </div>
         }
       </div>
 
@@ -67,19 +67,19 @@
         <label class="field-label">Correo electrónico</label>
         <div class="input-wrapper" [class.input-error]="emailControl?.touched && emailControl?.invalid">
           <ion-icon name="mail-outline" class="input-icon"></ion-icon>
-          <ion-input formControlName="email" type="email" placeholder="tu@email.com"
-            autocomplete="email" inputmode="email">
+          <ion-input formControlName="email" type="email" placeholder="tu@email.com" autocomplete="email"
+            inputmode="email">
           </ion-input>
         </div>
         @if (emailControl?.touched && emailControl?.invalid) {
-          <div class="field-errors">
-            @if (emailControl?.errors?.['required']) {
-              <span>El correo es requerido</span>
-            }
-            @if (emailControl?.errors?.['email']) {
-              <span>Formato de correo inválido</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (emailControl?.errors?.['required']) {
+          <span>El correo es requerido</span>
+          }
+          @if (emailControl?.errors?.['email']) {
+          <span>Formato de correo inválido</span>
+          }
+        </div>
         }
       </div>
 
@@ -87,8 +87,8 @@
         <label class="field-label">Contraseña</label>
         <div class="input-wrapper" [class.input-error]="passwordControl?.touched && passwordControl?.invalid">
           <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
-          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'"
-            placeholder="••••••••" autocomplete="new-password">
+          <ion-input formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="••••••••"
+            autocomplete="new-password">
           </ion-input>
           <ion-button fill="clear" (click)="togglePassword()" class="toggle-pwd-btn" type="button">
             <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" slot="icon-only"></ion-icon>
@@ -96,31 +96,31 @@
         </div>
 
         @if (passwordControl?.value) {
-          <div class="password-strength">
-            <div class="strength-bar">
-              <div class="strength-fill" [style.width.%]="passwordStrength"
-              [attr.data-strength]="strengthColor"></div>
-            </div>
-            <span class="strength-label" [class]="'strength-' + strengthColor">{{ strengthLabel }}</span>
+        <div class="password-strength">
+          <div class="strength-bar">
+            <div class="strength-fill" [style.width.%]="passwordStrength" [attr.data-strength]="strengthColor"></div>
           </div>
+          <span class="strength-label" [class]="'strength-' + strengthColor">{{ strengthLabel }}</span>
+        </div>
         }
 
         @if (passwordControl?.touched && passwordControl?.invalid) {
-          <div class="field-errors">
-            @if (passwordControl?.errors?.['required']) {
-              <span>La contraseña es requerida</span>
-            }
-            @if (passwordControl?.errors?.['minlength']) {
-              <span>Mínimo {{
-              passwordControl?.errors?.['minlength']?.requiredLength }} caracteres</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (passwordControl?.errors?.['required']) {
+          <span>La contraseña es requerida</span>
+          }
+          @if (passwordControl?.errors?.['minlength']) {
+          <span>Mínimo {{
+            passwordControl?.errors?.['minlength']?.requiredLength }} caracteres</span>
+          }
+        </div>
         }
       </div>
 
       <div class="form-field">
         <label class="field-label">Confirmar contraseña</label>
-        <div class="input-wrapper" [class.input-error]="confirmPasswordControl?.touched && confirmPasswordControl?.invalid">
+        <div class="input-wrapper"
+          [class.input-error]="confirmPasswordControl?.touched && confirmPasswordControl?.invalid">
           <ion-icon name="shield-checkmark-outline" class="input-icon"></ion-icon>
           <ion-input formControlName="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
             placeholder="••••••••" autocomplete="new-password">
@@ -130,14 +130,14 @@
           </ion-button>
         </div>
         @if (confirmPasswordControl?.touched && confirmPasswordControl?.invalid) {
-          <div class="field-errors">
-            @if (confirmPasswordControl?.errors?.['required']) {
-              <span>Confirma tu contraseña</span>
-            }
-            @if (confirmPasswordControl?.errors?.['passwordMismatch']) {
-              <span>Las contraseñas no coinciden</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (confirmPasswordControl?.errors?.['required']) {
+          <span>Confirma tu contraseña</span>
+          }
+          @if (confirmPasswordControl?.errors?.['passwordMismatch']) {
+          <span>Las contraseñas no coinciden</span>
+          }
+        </div>
         }
       </div>
 
@@ -160,9 +160,9 @@
           </ion-item>
         </ion-radio-group>
         @if (roleControl?.touched && roleControl?.invalid) {
-          <div class="field-errors">
-            <span>Selecciona el tipo de perfil para continuar</span>
-          </div>
+        <div class="field-errors">
+          <span>Selecciona el tipo de perfil para continuar</span>
+        </div>
         }
       </div>
 
@@ -171,15 +171,16 @@
         <div class="date-trigger" (click)="openDateModal()">
           <ion-icon name="calendar-outline" class="date-icon"></ion-icon>
           <span class="date-text" [class.placeholder]="!birthDateControl?.value">
-            {{ birthDateControl?.value ? (birthDateControl?.value | date:'dd/MM/yyyy') : 'Selecciona tu fecha de nacimiento' }}
+            {{ birthDateControl?.value ? (birthDateControl?.value | date:'dd/MM/yyyy') : 'Selecciona tu fecha de
+            nacimiento' }}
           </span>
         </div>
         @if (birthDateControl?.touched && birthDateControl?.invalid) {
-          <div class="field-errors">
-            @if (birthDateControl?.errors?.['required']) {
-              <span>La fecha de nacimiento es requerida</span>
-            }
-          </div>
+        <div class="field-errors">
+          @if (birthDateControl?.errors?.['required']) {
+          <span>La fecha de nacimiento es requerida</span>
+          }
+        </div>
         }
       </div>
 
@@ -192,13 +193,13 @@
 
       <ion-button expand="block" type="submit" class="btn-gradient submit-btn" [disabled]="(isLoading$ | async)">
         @if (isLoading$ | async) {
-          <ion-spinner name="crescent" slot="start"></ion-spinner>
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
         }
         @if (!(isLoading$ | async)) {
-          <span>Crear Cuenta</span>
+        <span>Crear Cuenta</span>
         }
         @if (isLoading$ | async) {
-          <span>Creando cuenta...</span>
+        <span>Creando cuenta...</span>
         }
       </ion-button>
     </form>
@@ -208,35 +209,28 @@
     </div>
 
   </div>
-<ion-modal
-  #dateModal
-  class="airbnb-modal"
-  [initialBreakpoint]="0.6"
-  [breakpoints]="[0, 0.6, 0.9]"
-  [backdropDismiss]="true"
-  handleBehavior="cycle">
+  <ion-modal #dateModal class="airbnb-modal" [initialBreakpoint]="0.6" [breakpoints]="[0, 0.6, 0.9]"
+    [backdropDismiss]="true" handleBehavior="cycle">
 
-  <ng-template>
+    <ng-template>
 
-    <div class="modal-container">
+      <div class="modal-container">
 
-      <div class="modal-handle"></div>
+        <div class="modal-handle"></div>
 
-      <div class="modal-header">
-        <h2>Selecciona tu fecha</h2>
-        <ion-button fill="clear" (click)="closeDateModal()">
-          <ion-icon name="close-outline"></ion-icon>
-        </ion-button>
+        <div class="modal-header">
+          <h2>Selecciona tu fecha</h2>
+          <ion-button fill="clear" (click)="closeDateModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </div>
+
+        <ion-datetime presentation="date" locale="es-ES" [value]="birthDateControl?.value"
+          (ionChange)="onDateChange($event)">
+        </ion-datetime>
+
       </div>
 
-      <ion-datetime
-        presentation="date"
-        locale="es-ES"
-        (ionChange)="onDateChange($event)">
-      </ion-datetime>
-
-    </div>
-
-  </ng-template>
-</ion-modal>
+    </ng-template>
+  </ion-modal>
 </ion-content>

@@ -14,6 +14,7 @@ import { createMessageRoutes } from './infrastructure/http/routes/messages.route
 import { createPushRoutes } from './infrastructure/http/routes/push.routes';
 import { createCourtRoutes } from './infrastructure/http/routes/courts.routes';
 import { createGroupRoutes } from './infrastructure/http/routes/groups.routes';
+import { createAuthRoutes } from './infrastructure/http/routes/auth.routes';
 import { registerEventSubscribers } from './infrastructure/notifications/registerEventSubscribers';
 
 /**
@@ -39,6 +40,7 @@ async function bootstrap(): Promise<void> {
     app.use('/api', createPushRoutes());
     app.use('/api', createCourtRoutes());
     app.use('/api', createGroupRoutes());
+    app.use('/api', createAuthRoutes());
     
     logger.info('✅ HTTP routes registered');
     registerEventSubscribers();

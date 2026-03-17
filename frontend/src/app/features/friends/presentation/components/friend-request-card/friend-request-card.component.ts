@@ -16,9 +16,14 @@ export class FriendRequestCardComponent {
     @Input() request!: FriendRequest;
     @Input() showActions = true;
     @Input() isLoading = false;
+    @Input() isOutgoing = false;
 
     @Output() accept = new EventEmitter<string>();
     @Output() reject = new EventEmitter<string>();
+
+    get friendInfo() {
+        return this.isOutgoing ? this.request.receiverInfo : this.request.senderInfo;
+    }
 
     onAccept(): void {
         this.accept.emit(this.request.id);

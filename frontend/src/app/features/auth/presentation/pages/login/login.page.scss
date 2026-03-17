@@ -4,7 +4,6 @@
     overflow: hidden;
 }
 
-// ─── Animated Background ───
 .auth-background {
     position: absolute;
     top: 0;
@@ -65,7 +64,6 @@
     margin: 0 auto;
 }
 
-// ─── Header ───
 .auth-header {
     text-align: center;
     margin-bottom: 32px;
@@ -73,15 +71,19 @@
 }
 
 .auth-logo {
-    width: 88px;
-    height: 88px;
-    border-radius: 28px;
-    background: var(--app-gradient-primary);
+    width: 200px;
+    height: 200px;
+    border-radius: 20%;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px; // Esquinas más suaves
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 24px;
-    box-shadow: var(--app-shadow-brand);
+    //box-shadow: var(--app-shadow-brand);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     animation: scaleIn 0.5s ease forwards;
 
@@ -97,6 +99,13 @@
         ion-icon {
             font-size: 44px;
             color: white;
+        }
+
+        .logo-img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain; // Mantiene la proporción sin deformarse
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1)); // Sombra suave
         }
     }
 }
@@ -115,7 +124,6 @@
     margin: 0;
 }
 
-// ─── Error Card ───
 .error-card {
     width: 100%;
     margin-bottom: 20px;
@@ -154,7 +162,6 @@
     }
 }
 
-// ─── Form ───
 .auth-form {
     width: 100%;
     animation: slideUp 0.6s ease-out 0.1s both;
@@ -222,6 +229,7 @@
     --background: transparent;
     flex: 1;
 
+
     &::part(native) {
         -webkit-appearance: none;
         appearance: none;
@@ -231,6 +239,7 @@
         background: transparent !important;
         border-radius: 0 !important;
     }
+
 
     input {
         font-size: 15px;
@@ -259,12 +268,11 @@
     }
 }
 
-// ─── Form Options ───
 .form-options {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    margin-bottom: 14px;
 
     .remember-checkbox {
         --checkbox-background: var(--app-surface);
@@ -290,8 +298,7 @@
     }
 }
 
-// ─── Submit Button ───
-.submit-btn {
+submit-btn {
     margin-bottom: 8px;
     --border-radius: var(--app-radius-md);
     height: 54px;
@@ -312,7 +319,6 @@
     }
 }
 
-// ─── Footer ───
 .auth-footer {
     margin-top: 24px;
     text-align: center;
@@ -334,8 +340,7 @@
     }
 }
 
-// ─── Divider ───
-.auth-divider {
+auth-divider {
     display: flex;
     align-items: center;
     margin: 28px 0;
@@ -355,7 +360,6 @@
     }
 }
 
-// ─── Social Buttons ───
 .social-buttons {
     display: flex;
     gap: 12px;

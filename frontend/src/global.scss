@@ -66,6 +66,19 @@ ion-item {
     border-radius: 3px;
 }
 
+// ─── Global Picker & Datetime Refinement ───
+// Aseguramos que los componentes de fecha/picker usen los colores oscuros correctos
+body.dark {
+    ion-datetime, ion-picker {
+        // Fijamos el color base del componente
+        --background: #1e1e1e;
+        color: #ffffff;
+        
+        // Esta es la variable secreta de Ionic que controla el degradado blanco sobre las ruedas
+        --wheel-fade-background-rgb: 30, 30, 30; // RGB de #1e1e1e
+    }
+}
+
 // ─── Form elements ───
 ion-input,
 ion-textarea {

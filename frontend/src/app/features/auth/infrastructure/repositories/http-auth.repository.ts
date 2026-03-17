@@ -7,6 +7,7 @@ import { User } from '../../domain/entities/user.entity';
 import {
     AuthRepository,
     LoginParams,
+    LoginWithGoogleParams,
     RegisterParams,
     UpdateAthletePreferencesParams,
 } from '../../domain/repositories/auth.repository';
@@ -45,6 +46,13 @@ export class HttpAuthRepository extends AuthRepository {
 
     login(params: LoginParams): Observable<AuthSession> {
         return this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', params).pipe(
+            map(res => AuthMapper.toDomainSession(res.data)),
+            tap(session => this.persistSession(session)),
+        );
+    }
+
+    loginWithGoogle(params: LoginWithGoogleParams): Observable<AuthSession> {
+        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/google', { idToken: params.idToken }).pipe(
             map(res => AuthMapper.toDomainSession(res.data)),
             tap(session => this.persistSession(session)),
         );

@@ -10,6 +10,7 @@ import { LogoutUserUseCase } from "application/use-cases/users/LogoutUser.usecas
 import { SearchUsersUseCase } from "application/use-cases/users/SearchUsers.usecase";
 import { UpdateUserProfileImageUseCase } from "application/use-cases/users/UpdateUserProfileImage.usecase";
 import { UpdateAthletePreferencesUseCase } from "application/use-cases/users/UpdateAthletePreferences.usecase";
+import { LoginWithGoogleUseCase, LoginWithGoogleInput } from "application/use-cases/users/LoginWithGoogle.usecase";
 import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
 import {
   CreateUserInput,
@@ -47,7 +48,9 @@ export class UserController {
     private readonly updateUserProfileImageUseCase: UpdateUserProfileImageUseCase,
     @inject(UpdateAthletePreferencesUseCase)
     private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
-  ) { }
+    @inject(LoginWithGoogleUseCase)
+    private readonly loginWithGoogleUseCase: LoginWithGoogleUseCase,
+  ) {}
 
   /**
    * Conecta un usuario (validado por middleware con connectUserSchema)
@@ -159,6 +162,27 @@ export class UserController {
       res.status(200).json({
         success: true,
         message: "Login successful",
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Login con Google Sign-In (validado por middleware con loginWithGoogleSchema)
+   */
+  async loginWithGoogle(
+    req: Request<unknown, unknown, LoginWithGoogleInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const result = await this.loginWithGoogleUseCase.execute(req.body);
+
+      res.status(200).json({
+        success: true,
+        message: result.isNewUser ? "Usuario creado exitosamente con Google" : "Login con Google exitoso",
         data: result,
       });
     } catch (error) {
