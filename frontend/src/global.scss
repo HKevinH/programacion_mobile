@@ -252,6 +252,34 @@ app-main-tabs ion-content {
     --spinner-color: var(--ion-color-primary);
 }
 
+ion-toast.app-push-toast {
+    --width: min(94vw, 420px);
+    --border-radius: 14px;
+    --box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    --background: var(--app-surface);
+    --color: var(--app-text-primary);
+}
+
+ion-toast.app-push-toast::part(container) {
+    border: 1px solid var(--app-border);
+    backdrop-filter: blur(6px);
+}
+
+ion-toast.app-push-toast::part(header) {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+ion-toast.app-push-toast::part(message) {
+    color: var(--app-text-secondary);
+    font-weight: 500;
+}
+
+ion-toast.app-push-toast::part(button) {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
 // ─── Utility classes ───
 .text-center {
     text-align: center;

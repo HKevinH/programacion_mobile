@@ -31,6 +31,9 @@ export class FirebasePushNotificationService implements PushNotificationService 
       data: payload.data,
       android: {
         priority: "high",
+        notification: {
+          icon: "ic_launcher",
+        },
       },
       apns: {
         headers: {

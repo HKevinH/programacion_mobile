@@ -159,19 +159,27 @@ export class PushNotificationsService {
   }
 
   private async presentForegroundToast(notification: PushNotificationPayload): Promise<void> {
+    const title = notification.title?.trim() || 'Nueva notificacion';
+    const body = notification.body?.trim() || 'Tienes una actualizacion nueva.';
+
     const toast = await this.toastController.create({
-      message: notification.title
-        ? `${notification.title}: ${notification.body ?? ''}`
-        : notification.body ?? 'Nueva notificación',
-      duration: 3500,
+      header: title,
+      message: body,
+      icon: 'notifications-outline',
+      duration: 5000,
       position: 'top',
+      cssClass: 'app-push-toast',
       buttons: [
         {
-          text: 'Ver',
+          text: 'Abrir',
           role: 'info',
           handler: () => {
             void this.navigateFromNotificationData(notification.data as PushRouteData);
           },
+        },
+        {
+          text: 'Cerrar',
+          role: 'cancel',
         },
       ],
     });
