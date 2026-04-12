@@ -19,14 +19,33 @@
   transition: background-color 0.3s ease;
 }
 
+// ─── Header Content Layout ───
+.app-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  padding-left: 12px;
+}
+
+.app-header-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-header-icon {
+  font-size: 26px;
+  color: var(--ion-color-primary);
+}
+
 // ─── Title ───
 .app-header-title {
-  --color: var(--app-text-primary);
-  
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  padding-left: 4px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--app-text-primary);
 }
 
 // ─── Header Buttons ───

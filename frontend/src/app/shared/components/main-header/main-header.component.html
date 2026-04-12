@@ -1,27 +1,32 @@
 @if (!hideHeader) {
   <ion-header class="ion-no-border">
     <ion-toolbar class="app-header-toolbar">
-      <ion-title class="app-header-title">{{ title }}</ion-title>
+      <div class="app-header-content">
+        <div class="app-header-main">
+          @if (contextIcon) {
+            <ion-icon [name]="contextIcon" class="app-header-icon"></ion-icon>
+          }
+          <h1 class="app-header-title">{{ title }}</h1>
+        </div>
+      </div>
+
       <ion-buttons slot="end">
-      <!-- <ion-button class="app-header-button context-action">
-        <ion-icon [name]="contextIcon || 'ellipse-outline'" slot="icon-only"></ion-icon>
-      </ion-button> -->
-      <ion-button
-        class="app-header-button profile-action"
-        (click)="goToProfile()"
-        aria-label="Ir a perfil"
+        <ion-button
+          class="app-header-button profile-action"
+          (click) ="goToProfile()"
+          aria-label="Ir a perfil"
         >
-        <app-avatar
-          [src]="
-            (user$ | async)?.profileImageUrl ||
-            (user$ | async)?.photoUrl ||
-            'assets/icon/default-avatar.png'
-          "
-          [alt]="(user$ | async)?.displayName || 'Perfil'"
-          size="sm"
-        ></app-avatar>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
+          <app-avatar
+            [src]="
+              (user$ | async)?.profileImageUrl ||
+              (user$ | async)?.photoUrl ||
+              'assets/icon/default-avatar.png'
+            "
+            [alt]="(user$ | async)?.displayName || 'Perfil'"
+            size="sm"
+          ></app-avatar>
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
 </ion-header>
 }

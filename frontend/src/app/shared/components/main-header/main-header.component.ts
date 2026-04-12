@@ -72,11 +72,20 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (url.startsWith('/home/groups')) {
             return { title: 'Grupos', contextIcon: 'layers-outline', hideHeader: false };
         }
+        if (url.startsWith('/home/publications/courts/new')) {
+            return { title: 'Nueva Cancha', contextIcon: 'add-circle-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/publications/courts/mine')) {
+            return { title: 'Mis Canchas', contextIcon: 'business-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/publications/reservations/mine')) {
+            return { title: 'Mis Reservas', contextIcon: 'calendar-outline', hideHeader: false };
+        }
         if (url.startsWith('/home/publications')) {
-            return { title: 'Publicaciones', contextIcon: 'newspaper-outline', hideHeader: false };
+            return { title: 'Descubrir', contextIcon: 'compass-outline', hideHeader: false };
         }
         if (url.startsWith('/home/profile')) {
-            return { title: 'Perfil', contextIcon: null, hideHeader: false };
+            return { title: 'Perfil', contextIcon: 'person-outline', hideHeader: false };
         }
         return { title: 'Chats', contextIcon: 'chatbubble-ellipses-outline', hideHeader: false };
     }
