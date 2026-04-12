@@ -21,14 +21,21 @@ export class FirebasePushNotificationService implements PushNotificationService 
 
     const messaging = FirebaseInitializer.getMessaging();
     const tokens = devices.map((device) => device.token);
+    const normalizedTitle = payload.title?.trim() || "Kancha";
+    const normalizedBody = payload.body?.trim() || "Tienes una nueva notificacion";
 
     const response = await messaging.sendEachForMulticast({
       tokens,
       notification: {
-        title: payload.title,
-        body: payload.body,
+        title: normalizedTitle,
+        body: normalizedBody,
       },
-      data: payload.data,
+      data: {
+        ...(payload.data ?? {}),
+        title: normalizedTitle,
+        body: normalizedBody,
+        appName: "Kancha",
+      },
       android: {
         priority: "high",
         notification: {

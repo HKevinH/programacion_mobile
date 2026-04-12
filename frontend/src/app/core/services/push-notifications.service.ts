@@ -114,21 +114,23 @@ export class PushNotificationsService {
     });
 
     await PushNotifications.addListener('pushNotificationReceived', async (notification) => {
+      const normalized = this.normalizeNotificationPayload(notification);
       this.notificationCenter.add({
-        title: notification.title,
-        body: notification.body,
-        data: notification.data,
+        title: normalized.title,
+        body: normalized.body,
+        data: normalized.data,
       });
-      await this.presentForegroundToast(notification);
+      await this.presentForegroundToast(normalized);
     });
 
     await PushNotifications.addListener('pushNotificationActionPerformed', async (action) => {
+      const normalized = this.normalizeNotificationPayload(action.notification);
       this.notificationCenter.add({
-        title: action.notification.title,
-        body: action.notification.body,
-        data: action.notification.data,
+        title: normalized.title,
+        body: normalized.body,
+        data: normalized.data,
       });
-      await this.navigateFromNotificationData(action.notification.data as PushRouteData);
+      await this.navigateFromNotificationData(normalized.data as PushRouteData);
     });
   }
 
@@ -185,6 +187,18 @@ export class PushNotificationsService {
     });
 
     await toast.present();
+  }
+
+  private normalizeNotificationPayload(notification: PushNotificationPayload): PushNotificationPayload {
+    const data = notification.data ?? {};
+    const title = notification.title?.trim() || data['title']?.trim() || data['appName']?.trim() || 'Kancha';
+    const body = notification.body?.trim() || data['body']?.trim() || 'Tienes una nueva notificacion';
+
+    return {
+      title,
+      body,
+      data,
+    };
   }
 
   private async navigateFromNotificationData(data: PushRouteData): Promise<void> {
