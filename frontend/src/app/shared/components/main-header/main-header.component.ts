@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthState } from 'src/app/features/auth/presentation/state/auth.state';
+import { FriendState } from 'src/app/features/friends/presentation/state/friend.state';
 
 interface HeaderRouteConfig {
     title: string;
@@ -18,6 +19,7 @@ interface HeaderRouteConfig {
 })
 export class MainHeaderComponent implements OnInit, OnDestroy {
     user$ = this.authState.user$;
+    pendingRequestsCount$ = this.friendState.pendingRequestsCount$;
     title = 'Chats';
     contextIcon: string | null = 'notifications-outline';
     isProfileRoute = false;
@@ -27,9 +29,11 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
     constructor(
         private readonly router: Router,
         private readonly authState: AuthState,
+        private readonly friendState: FriendState,
     ) {}
 
     ngOnInit(): void {
+        this.friendState.loadPendingRequests().subscribe();
         this.syncWithUrl(this.router.url);
         this.router.events
             .pipe(
@@ -52,6 +56,11 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (!this.isProfileRoute) {
             this.router.navigateByUrl('/home/profile');
         }
+    }
+
+    goToNotifications(): void {
+        this.friendState.loadPendingRequests().subscribe();
+        this.router.navigate(['/home/friends'], { queryParams: { tab: 'requests' } });
     }
 
     private syncWithUrl(url: string): void {

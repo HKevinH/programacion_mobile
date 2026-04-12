@@ -50,6 +50,10 @@
   &.context-action {
     --color: var(--app-text-muted);
   }
+
+  &.notifications-action {
+    position: relative;
+  }
   
   &.profile-action {
     --padding-start: 4px;

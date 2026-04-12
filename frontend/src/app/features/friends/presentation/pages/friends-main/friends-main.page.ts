@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 import { Subject, switchMap, takeUntil } from 'rxjs';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FriendState } from '../../state/friend.state';
 import { UserSearchService } from '../../../infrastructure/services/user-search.service';
 import { UserSearchMapper } from '../../../infrastructure/mappers/user-search.mapper';
@@ -38,6 +38,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         private readonly userSearchService: UserSearchService,
         private readonly toastController: ToastController,
         private readonly router: Router,
+        private readonly route: ActivatedRoute,
     ) {}
 
     ngOnInit(): void {
@@ -45,6 +46,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         this.subscribeToFriends();
         this.setupUserSearch();
         this.subscribeToFriendAcceptedNotifications();
+        this.syncTabFromQueryParams();
     }
 
     ionViewWillEnter(): void {
@@ -195,6 +197,17 @@ export class FriendsMainPage implements OnInit, OnDestroy {
             friend.friendName.toLowerCase().includes(this.searchTerm)
             || friend.friendEmail.toLowerCase().includes(this.searchTerm),
         );
+    }
+
+    private syncTabFromQueryParams(): void {
+        this.route.queryParamMap
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((params) => {
+                const tab = params.get('tab');
+                if (tab === 'friends' || tab === 'requests' || tab === 'search') {
+                    this.activeTab = tab;
+                }
+            });
     }
 
     private subscribeToFriendAcceptedNotifications(): void {

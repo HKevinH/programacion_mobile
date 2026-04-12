@@ -3,9 +3,18 @@
     <ion-toolbar class="app-header-toolbar">
       <ion-title class="app-header-title">{{ title }}</ion-title>
       <ion-buttons slot="end">
-      <!-- <ion-button class="app-header-button context-action">
-        <ion-icon [name]="contextIcon || 'ellipse-outline'" slot="icon-only"></ion-icon>
-      </ion-button> -->
+      <ion-button
+        class="app-header-button notifications-action"
+        (click)="goToNotifications()"
+        aria-label="Ver notificaciones"
+      >
+        <ion-icon name="notifications-outline" slot="icon-only"></ion-icon>
+        @if (pendingRequestsCount$ | async; as pendingCount) {
+          @if (pendingCount > 0) {
+            <span class="notification-badge"></span>
+          }
+        }
+      </ion-button>
       <ion-button
         class="app-header-button profile-action"
         (click)="goToProfile()"
