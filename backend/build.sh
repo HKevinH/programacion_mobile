@@ -22,4 +22,4 @@ echo "📤 Pushing image..."
 docker push "$IMAGE:latest"
 docker push "$IMAGE:$TAG"
 
-echo "✅ Done
+echo "✅ Done"

@@ -60,6 +60,17 @@ export const loginWithGoogleSchema = z.object({
 export type LoginWithGoogleInput = z.infer<typeof loginWithGoogleSchema>;
 
 /**
+ * Schema para refrescar un access token usando refresh token.
+ */
+export const refreshTokenSchema = z.object({
+    refreshToken: z
+        .string({ message: 'El refresh token es requerido' })
+        .min(1, 'El refresh token no puede estar vacío'),
+});
+
+export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
+
+/**
  * Schema para conectar un usuario (WebSocket).
  */
 export const connectUserSchema = z.object({

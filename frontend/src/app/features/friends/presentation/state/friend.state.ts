@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, EMPTY } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, Subscription, forkJoin, map } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { FriendRequest } from '../../domain/entities/friend-request.entity';
 import { Friend } from '../../domain/entities/friend.entity';
@@ -10,9 +10,11 @@ import { GetPendingRequestsUseCase } from '../../application/use-cases/get-pendi
 import { GetSentRequestsUseCase } from '../../application/use-cases/get-sent-requests.use-case';
 import { GetFriendsUseCase } from '../../application/use-cases/get-friends.use-case';
 import { RemoveFriendUseCase } from '../../application/use-cases/remove-friend.use-case';
+import { SocketService } from 'src/app/core/services/socket.service';
+import { FRIEND_SOCKET_EVENTS, FriendRequestSocketPayload } from '../../infrastructure/friend-socket-events';
 
 /**
- * FriendState — Presentation layer.
+ * FriendState - Presentation layer.
  * Reactive state management for friends feature.
  * Components observe this, never call use cases directly.
  */
@@ -37,7 +39,11 @@ const initialState: FriendStateModel = {
 @Injectable()
 export class FriendState {
     private readonly stateSubject = new BehaviorSubject<FriendStateModel>(initialState);
+    private readonly friendRequestAcceptedSubject = new Subject<Friend>();
+    private realtimeSyncSubscription = Subscription.EMPTY;
+
     readonly state$ = this.stateSubject.asObservable();
+    readonly friendRequestAccepted$ = this.friendRequestAcceptedSubject.asObservable();
 
     // Selectors
     readonly friends$: Observable<Friend[]> = new Observable(subscriber => {
@@ -76,6 +82,7 @@ export class FriendState {
         private readonly getSentRequestsUseCase: GetSentRequestsUseCase,
         private readonly getFriendsUseCase: GetFriendsUseCase,
         private readonly removeFriendUseCase: RemoveFriendUseCase,
+        private readonly socketService: SocketService,
     ) {}
 
     get snapshot(): FriendStateModel {
@@ -125,7 +132,6 @@ export class FriendState {
         return this.sendFriendRequestUseCase.execute(receiverId).pipe(
             tap(() => {
                 this.patchState({ successMessage: 'Solicitud de amistad enviada' });
-                // Recargar solicitudes enviadas
                 this.loadSentRequests().subscribe();
             }),
             catchError(err => {
@@ -141,11 +147,7 @@ export class FriendState {
         return this.acceptFriendRequestUseCase.execute(requestId).pipe(
             tap(() => {
                 this.patchState({ successMessage: 'Solicitud de amistad aceptada' });
-                // Remover de pendientes localmente
-                const pendingRequests = this.snapshot.pendingRequests.filter(r => r.id !== requestId);
-                this.patchState({ pendingRequests });
-                // Recargar amigos
-                this.loadFriends().subscribe();
+                this.refreshAll({ silent: true }).subscribe();
             }),
             catchError(err => {
                 this.patchState({ error: this.extractError(err) });
@@ -160,9 +162,7 @@ export class FriendState {
         return this.rejectFriendRequestUseCase.execute(requestId).pipe(
             tap(() => {
                 this.patchState({ successMessage: 'Solicitud de amistad rechazada' });
-                // Remover de pendientes localmente
-                const pendingRequests = this.snapshot.pendingRequests.filter(r => r.id !== requestId);
-                this.patchState({ pendingRequests });
+                this.refreshAll({ silent: true }).subscribe();
             }),
             catchError(err => {
                 this.patchState({ error: this.extractError(err) });
@@ -177,7 +177,6 @@ export class FriendState {
         return this.removeFriendUseCase.execute(friendId).pipe(
             tap(() => {
                 this.patchState({ successMessage: 'Amigo eliminado' });
-                // Remover de la lista localmente
                 const friends = this.snapshot.friends.filter(f => f.friendId !== friendId);
                 this.patchState({ friends });
             }),
@@ -193,7 +192,73 @@ export class FriendState {
         this.patchState({ error: null, successMessage: null });
     }
 
+    refreshAll(options?: { silent?: boolean }): Observable<void> {
+        const silent = options?.silent ?? false;
+
+        if (!silent) {
+            this.patchState({ isLoading: true, error: null });
+        }
+
+        return forkJoin({
+            friends: this.getFriendsUseCase.execute(),
+            pendingRequests: this.getPendingRequestsUseCase.execute(),
+            sentRequests: this.getSentRequestsUseCase.execute(),
+        }).pipe(
+            tap(({ friends, pendingRequests, sentRequests }) => {
+                this.patchState({ friends, pendingRequests, sentRequests });
+            }),
+            map(() => void 0),
+            catchError(err => {
+                this.patchState({ error: this.extractError(err) });
+                return EMPTY;
+            }),
+            finalize(() => {
+                if (!silent) {
+                    this.patchState({ isLoading: false });
+                }
+            }),
+        );
+    }
+
+    startRealtimeSync(): void {
+        this.stopRealtimeSync();
+        this.bindSocketEvents();
+        this.refreshAll({ silent: true }).subscribe();
+    }
+
+    stopRealtimeSync(): void {
+        this.realtimeSyncSubscription.unsubscribe();
+        this.realtimeSyncSubscription = Subscription.EMPTY;
+    }
+
     // ========== Private Helpers ==========
+
+    private bindSocketEvents(): void {
+        this.realtimeSyncSubscription = new Subscription();
+
+        this.realtimeSyncSubscription.add(
+            this.socketService
+                .on<FriendRequestSocketPayload>(FRIEND_SOCKET_EVENTS.FRIEND_REQUEST_SENT)
+                .subscribe(() => {
+                    this.loadPendingRequests().subscribe();
+                }),
+        );
+
+        this.realtimeSyncSubscription.add(
+            this.socketService
+                .on<FriendRequestSocketPayload>(FRIEND_SOCKET_EVENTS.FRIEND_REQUEST_ACCEPTED)
+                .subscribe((payload) => {
+                    this.refreshAll({ silent: true }).subscribe(() => {
+                        const acceptedFriend = this.snapshot.friends.find(
+                            friend => friend.friendId === payload.receiverId,
+                        );
+                        if (acceptedFriend) {
+                            this.friendRequestAcceptedSubject.next(acceptedFriend);
+                        }
+                    });
+                }),
+        );
+    }
 
     private patchState(patch: Partial<FriendStateModel>): void {
         this.stateSubject.next({ ...this.snapshot, ...patch });
