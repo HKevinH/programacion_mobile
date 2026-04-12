@@ -5,8 +5,9 @@ import { Platform, ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from 'src/environments/environment';
+import { NotificationCenterService } from './notification-center.service';
 
-interface PushRouteData {
+export interface PushRouteData {
   route?: string;
   senderId?: string;
   type?: string;
@@ -65,6 +66,7 @@ export class PushNotificationsService {
     private readonly router: Router,
     private readonly toastController: ToastController,
     private readonly platform: Platform,
+    private readonly notificationCenter: NotificationCenterService,
   ) {}
 
   async initializeForAuthenticatedUser(): Promise<void> {
@@ -112,10 +114,20 @@ export class PushNotificationsService {
     });
 
     await PushNotifications.addListener('pushNotificationReceived', async (notification) => {
+      this.notificationCenter.add({
+        title: notification.title,
+        body: notification.body,
+        data: notification.data,
+      });
       await this.presentForegroundToast(notification);
     });
 
     await PushNotifications.addListener('pushNotificationActionPerformed', async (action) => {
+      this.notificationCenter.add({
+        title: action.notification.title,
+        body: action.notification.body,
+        data: action.notification.data,
+      });
       await this.navigateFromNotificationData(action.notification.data as PushRouteData);
     });
   }
@@ -179,6 +191,11 @@ export class PushNotificationsService {
     }
 
     await this.router.navigateByUrl(route);
+  }
+
+  async openNotificationData(data?: PushRouteData): Promise<void> {
+    if (!data) return;
+    await this.navigateFromNotificationData(data);
   }
 
   private resolveRoute(data: PushRouteData): string | null {

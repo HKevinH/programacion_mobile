@@ -8,6 +8,8 @@ import { UserSearchMapper } from '../../../infrastructure/mappers/user-search.ma
 import { Friend } from '../../../domain/entities/friend.entity';
 import { UserCardAction, UserCardData } from 'src/app/shared/components/user-card/user-card.component';
 
+type SearchRelationshipStatus = 'none' | 'friend' | 'sent' | 'received';
+
 @Component({
     selector: 'app-friends-main',
     templateUrl: './friends-main.page.html',
@@ -30,6 +32,9 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     userSearching = false;
     userSearchError = '';
     private userSearchSubject = new Subject<string>();
+    private friendIds = new Set<string>();
+    private sentRequestReceiverIds = new Set<string>();
+    private pendingRequestSenderIds = new Set<string>();
 
     private readonly destroy$ = new Subject<void>();
 
@@ -44,6 +49,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.refreshFriendsData();
         this.subscribeToFriends();
+        this.subscribeToFriendRelationshipState();
         this.setupUserSearch();
         this.subscribeToFriendAcceptedNotifications();
         this.syncTabFromQueryParams();
@@ -110,6 +116,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         ).subscribe({
             next: results => {
                 this.userSearchResults = UserSearchMapper.toUserCardList(results);
+                this.applySearchRelationshipStatuses();
                 this.userSearching = false;
             },
             error: () => {
@@ -131,6 +138,41 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     }
 
     getUserCardActions(_user: UserCardData): UserCardAction[] {
+        const status = this.getRelationshipStatus(_user.id);
+
+        if (status === 'friend') {
+            return [{
+                id: 'already-friend',
+                icon: 'checkmark-circle',
+                label: 'Amigos',
+                color: 'success',
+                fill: 'outline',
+                disabled: true,
+            }];
+        }
+
+        if (status === 'sent') {
+            return [{
+                id: 'request-sent',
+                icon: 'paper-plane',
+                label: 'Enviada',
+                color: 'medium',
+                fill: 'outline',
+                disabled: true,
+            }];
+        }
+
+        if (status === 'received') {
+            return [{
+                id: 'view-request',
+                icon: 'mail-open',
+                label: 'Ver solicitud',
+                color: 'secondary',
+                fill: 'outline',
+                disabled: false,
+            }];
+        }
+
         return [{
             id: 'send-request',
             icon: 'person-add',
@@ -142,10 +184,17 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     }
 
     async onUserCardAction(event: { actionId: string; user: UserCardData }): Promise<void> {
+        if (event.actionId === 'view-request') {
+            this.activeTab = 'requests';
+            return;
+        }
         if (event.actionId !== 'send-request') return;
+        if (this.getRelationshipStatus(event.user.id) !== 'none') return;
 
         this.friendState.sendFriendRequest(event.user.id).subscribe({
             next: async () => {
+                this.sentRequestReceiverIds.add(event.user.id);
+                this.applySearchRelationshipStatuses();
                 const toast = await this.toastController.create({
                     message: 'Solicitud de amistad enviada',
                     duration: 2000,
@@ -187,6 +236,17 @@ export class FriendsMainPage implements OnInit, OnDestroy {
             });
     }
 
+    private subscribeToFriendRelationshipState(): void {
+        this.friendState.state$
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((state) => {
+                this.friendIds = new Set(state.friends.map((friend) => friend.friendId));
+                this.sentRequestReceiverIds = new Set(state.sentRequests.map((request) => request.receiverId));
+                this.pendingRequestSenderIds = new Set(state.pendingRequests.map((request) => request.senderId));
+                this.applySearchRelationshipStatuses();
+            });
+    }
+
     private filterFriends(): void {
         if (!this.searchTerm) {
             this.filteredFriends = [...this.allFriends];
@@ -208,6 +268,31 @@ export class FriendsMainPage implements OnInit, OnDestroy {
                     this.activeTab = tab;
                 }
             });
+    }
+
+    private getRelationshipStatus(userId: string): SearchRelationshipStatus {
+        if (this.friendIds.has(userId)) return 'friend';
+        if (this.sentRequestReceiverIds.has(userId)) return 'sent';
+        if (this.pendingRequestSenderIds.has(userId)) return 'received';
+        return 'none';
+    }
+
+    private applySearchRelationshipStatuses(): void {
+        if (!this.userSearchResults.length) return;
+
+        this.userSearchResults = this.userSearchResults.map((user) => {
+            const status = this.getRelationshipStatus(user.id);
+            const subtitle =
+                status === 'friend'
+                    ? 'Ya son amigos'
+                    : status === 'sent'
+                        ? 'Solicitud enviada'
+                        : status === 'received'
+                            ? 'Te envió una solicitud'
+                            : undefined;
+
+            return { ...user, subtitle };
+        });
     }
 
     private subscribeToFriendAcceptedNotifications(): void {

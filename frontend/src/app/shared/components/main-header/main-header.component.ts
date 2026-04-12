@@ -3,7 +3,8 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthState } from 'src/app/features/auth/presentation/state/auth.state';
-import { FriendState } from 'src/app/features/friends/presentation/state/friend.state';
+import { AppNotification, NotificationCenterService } from 'src/app/core/services/notification-center.service';
+import { PushNotificationsService, PushRouteData } from 'src/app/core/services/push-notifications.service';
 
 interface HeaderRouteConfig {
     title: string;
@@ -19,9 +20,11 @@ interface HeaderRouteConfig {
 })
 export class MainHeaderComponent implements OnInit, OnDestroy {
     user$ = this.authState.user$;
-    pendingRequestsCount$ = this.friendState.pendingRequestsCount$;
+    notifications$ = this.notificationCenter.notifications$;
+    unreadNotificationsCount$ = this.notificationCenter.unreadCount$;
     title = 'Chats';
     contextIcon: string | null = 'notifications-outline';
+    notificationsOpen = false;
     isProfileRoute = false;
     hideHeader = false;
     private readonly destroy$ = new Subject<void>();
@@ -29,11 +32,11 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
     constructor(
         private readonly router: Router,
         private readonly authState: AuthState,
-        private readonly friendState: FriendState,
+        private readonly notificationCenter: NotificationCenterService,
+        private readonly pushNotificationsService: PushNotificationsService,
     ) {}
 
     ngOnInit(): void {
-        this.friendState.loadPendingRequests().subscribe();
         this.syncWithUrl(this.router.url);
         this.router.events
             .pipe(
@@ -58,9 +61,22 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         }
     }
 
-    goToNotifications(): void {
-        this.friendState.loadPendingRequests().subscribe();
-        this.router.navigate(['/home/friends'], { queryParams: { tab: 'requests' } });
+    openNotifications(): void {
+        this.notificationsOpen = true;
+    }
+
+    closeNotifications(): void {
+        this.notificationsOpen = false;
+    }
+
+    markAllNotificationsAsRead(): void {
+        this.notificationCenter.markAllAsRead();
+    }
+
+    async onNotificationClick(notification: AppNotification): Promise<void> {
+        this.notificationCenter.markAsRead(notification.id);
+        this.notificationsOpen = false;
+        await this.pushNotificationsService.openNotificationData(notification.data as PushRouteData | undefined);
     }
 
     private syncWithUrl(url: string): void {

@@ -22,11 +22,11 @@ export function formatLastSeenLabel(value: Date | string | null | undefined, now
     }).format(date);
 
     if (sameDay) {
-        return `Ultimo momento conectado: ${time}`;
+        return `Ultimo vez: ${time}`;
     }
 
     if (isYesterday) {
-        return `Ultimo momento conectado: Ayer a las ${time}`;
+        return `Ultimo vez: Ayer a las ${time}`;
     }
 
     const fullDate = new Intl.DateTimeFormat('en-GB', {
@@ -35,5 +35,5 @@ export function formatLastSeenLabel(value: Date | string | null | undefined, now
         year: 'numeric',
     }).format(date);
 
-    return `Ultimo momento conectado: ${fullDate} - ${time}`;
+    return `Ultimo vez: ${fullDate} - ${time}`;
 }

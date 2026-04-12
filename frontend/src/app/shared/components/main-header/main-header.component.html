@@ -5,13 +5,13 @@
       <ion-buttons slot="end">
       <ion-button
         class="app-header-button notifications-action"
-        (click)="goToNotifications()"
+        (click)="openNotifications()"
         aria-label="Ver notificaciones"
       >
         <ion-icon name="notifications-outline" slot="icon-only"></ion-icon>
-        @if (pendingRequestsCount$ | async; as pendingCount) {
-          @if (pendingCount > 0) {
-            <span class="notification-badge"></span>
+        @if (unreadNotificationsCount$ | async; as unreadCount) {
+          @if (unreadCount > 0) {
+            <span class="notification-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
           }
         }
       </ion-button>
@@ -33,4 +33,48 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
+
+<ion-modal [isOpen]="notificationsOpen" (didDismiss)="closeNotifications()">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <ion-title>Notificaciones</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="markAllNotificationsAsRead()">Marcar leídas</ion-button>
+          <ion-button (click)="closeNotifications()">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      @if (notifications$ | async; as notifications) {
+        @if (notifications.length === 0) {
+          <div class="notifications-empty">
+            <ion-icon name="notifications-off-outline"></ion-icon>
+            <p>No tienes notificaciones todavía.</p>
+          </div>
+        }
+
+        @if (notifications.length > 0) {
+          <ion-list lines="none" class="notifications-list">
+            @for (notification of notifications; track notification.id) {
+              <ion-item
+                button
+                detail="false"
+                class="notifications-item"
+                [class.notifications-item--unread]="!notification.isRead"
+                (click)="onNotificationClick(notification)"
+              >
+                <ion-label>
+                  <h3>{{ notification.title }}</h3>
+                  <p>{{ notification.body || 'Sin contenido' }}</p>
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>
 }
