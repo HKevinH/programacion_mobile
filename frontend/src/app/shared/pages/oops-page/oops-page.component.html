@@ -1,0 +1,36 @@
+<ion-content class="oops-page" [class.oops-page--dark]="isDarkMode" fullscreen="true">
+  <section class="oops-layout">
+    <article class="oops-copy">
+      <h1 class="oops-heading">¡Oops!</h1>
+      <p class="oops-title">{{ title }}</p>
+      <p class="oops-subtitle">{{ subtitle }}</p>
+      <p class="oops-code">{{ codeLabel }}</p>
+
+      <p class="oops-links-title">{{ linksTitle }}</p>
+      <nav class="oops-links">
+        @for (item of helpfulLinks; track item.label) {
+          <a [routerLink]="item.route">{{ item.label }}</a>
+        }
+      </nav>
+
+      <div class="oops-actions">
+        <ion-button class="btn-gradient" (click)="retry()">
+          Reintentar
+        </ion-button>
+        <ion-button fill="clear" routerLink="/home">
+          Inicio
+        </ion-button>
+      </div>
+    </article>
+
+    <figure class="oops-visual" aria-hidden="true">
+      <img
+        class="oops-gif"
+        [src]="gifSrc"
+        alt="Oops error visual"
+        (error)="onGifError($event)"
+      />
+    </figure>
+  </section>
+</ion-content>
+

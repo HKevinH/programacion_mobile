@@ -9,9 +9,10 @@ import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
 import { MessageRepository } from './features/chats/domain/repositories/message.repository';
 import { HttpMessageRepository } from './features/chats/infrastructure/repositories/http-message.repository';
+import { OopsPageComponent } from './shared/pages/oops-page/oops-page.component';
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, OopsPageComponent],
   imports: [
     BrowserModule,
     IonicModule.forRoot(),
