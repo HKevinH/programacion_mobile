@@ -36,6 +36,12 @@ export interface MessageReadPayload {
   messageIds: string[];
 }
 
+export interface MessageDeliveredPayload {
+  senderId: string;
+  receiverId: string;
+  messageIds: string[];
+}
+
 export interface TypingPayload {
   peerId: string;
 }

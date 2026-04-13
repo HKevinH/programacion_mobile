@@ -28,6 +28,7 @@ export class SendMessageUseCase {
             content: normalizedContent,
             createdAt: new Date(),
             read: false,
+            delivered: false,
         };
         const saved = await this.messageRepository.sendMessage(message);
         await this.eventBus.publish(NOTIFICATION_EVENTS.MESSAGE_SENT, {
@@ -45,6 +46,7 @@ export class SendMessageUseCase {
             content: saved.content,
             createdAt: saved.createdAt.toISOString(),
             read: saved.read,
+            delivered: saved.delivered ?? false,
         };
     }
 }

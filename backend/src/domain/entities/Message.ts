@@ -10,9 +10,17 @@ export interface Message {
     content: string;
     createdAt: Date;
     read: boolean;
+    delivered?: boolean;
 }
 
-export function createMessage(data: Omit<Message, 'id' | 'createdAt' | 'read'> & { id?: string; createdAt?: Date; read?: boolean }): Message {
+export function createMessage(
+    data: Omit<Message, 'id' | 'createdAt' | 'read' | 'delivered'> & {
+        id?: string;
+        createdAt?: Date;
+        read?: boolean;
+        delivered?: boolean;
+    },
+): Message {
     return {
         id: data.id ?? '',
         senderId: data.senderId,
@@ -20,5 +28,6 @@ export function createMessage(data: Omit<Message, 'id' | 'createdAt' | 'read'> &
         content: data.content,
         createdAt: data.createdAt ?? new Date(),
         read: data.read ?? false,
+        delivered: data.delivered ?? false,
     };
 }

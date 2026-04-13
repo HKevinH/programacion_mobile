@@ -10,6 +10,7 @@ export interface ActiveChatDTO {
     content: string;
     createdAt: string;
     read: boolean;
+    delivered?: boolean;
   } | null;
   unreadCount: number;
 }

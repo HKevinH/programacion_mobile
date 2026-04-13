@@ -21,6 +21,12 @@ interface MessageReadEvent {
     messageIds: string[];
 }
 
+interface MessageDeliveredEvent {
+    senderId: string;
+    receiverId: string;
+    messageIds: string[];
+}
+
 interface TypingEvent {
     userId: string;
     peerId: string;
@@ -88,6 +94,14 @@ export class ChatState {
             .on<MessageReadEvent>(CHAT_SOCKET_EVENTS.MESSAGE_READ)
             .subscribe((payload) => {
                 this.applyReadReceipt(payload);
+            })
+        );
+
+        this.socketEventsSubscription.add(
+        this.socketService
+            .on<MessageDeliveredEvent>(CHAT_SOCKET_EVENTS.MESSAGE_DELIVERED)
+            .subscribe((payload) => {
+                this.applyDeliveredReceipt(payload);
             })
         );
 
@@ -185,7 +199,7 @@ export class ChatState {
 
         const updatedMessages = this.messagesSubject.value.map((message) => {
             if (!messageIds.has(message.id)) return message;
-            return { ...message, read: true };
+            return { ...message, read: true, delivered: true };
         });
         this.messagesSubject.next(updatedMessages);
 
@@ -193,11 +207,34 @@ export class ChatState {
             if (!messageIds.has(conversation.lastMessage.id)) return conversation;
             return {
                 ...conversation,
-                lastMessage: { ...conversation.lastMessage, read: true },
+                lastMessage: { ...conversation.lastMessage, read: true, delivered: true },
                 unreadCount:
                     payload.readerId === userId
                         ? 0
                         : conversation.unreadCount,
+            };
+        });
+        this.conversationsSubject.next(updatedConversations);
+    }
+
+    private applyDeliveredReceipt(payload: MessageDeliveredEvent): void {
+        const userId = this.currentUserId;
+        if (!userId || !payload?.messageIds?.length) return;
+        if (payload.senderId !== userId) return;
+
+        const messageIds = new Set(payload.messageIds);
+
+        const updatedMessages = this.messagesSubject.value.map((message) => {
+            if (!messageIds.has(message.id)) return message;
+            return { ...message, delivered: true };
+        });
+        this.messagesSubject.next(updatedMessages);
+
+        const updatedConversations = this.conversationsSubject.value.map((conversation) => {
+            if (!messageIds.has(conversation.lastMessage.id)) return conversation;
+            return {
+                ...conversation,
+                lastMessage: { ...conversation.lastMessage, delivered: true },
             };
         });
         this.conversationsSubject.next(updatedConversations);
