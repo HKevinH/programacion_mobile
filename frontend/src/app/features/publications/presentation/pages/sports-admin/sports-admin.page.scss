@@ -1,0 +1,88 @@
+.sports-admin {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.sports-admin__header {
+  h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--app-text-secondary);
+    font-size: 13px;
+  }
+}
+
+.sports-admin__form {
+  display: grid;
+  gap: 12px;
+}
+
+.sports-admin__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.sports-admin__icon-btn {
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &--selected {
+    border-color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+  }
+}
+
+.sports-admin__list {
+  display: grid;
+  gap: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.sports-admin__sport-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.sports-admin__error,
+.sports-admin__success {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.sports-admin__error {
+  color: var(--ion-color-danger);
+  background: rgba(var(--ion-color-danger-rgb), 0.08);
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.16);
+}
+
+.sports-admin__success {
+  color: var(--ion-color-success);
+  background: rgba(var(--ion-color-success-rgb), 0.08);
+  border: 1px solid rgba(var(--ion-color-success-rgb), 0.2);
+}

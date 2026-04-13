@@ -50,4 +50,15 @@
       </ion-fab>
     </div>
   }
+
+  @if (showAdminSportFab$ | async) {
+    <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin para deportes" [style.display]="showTabs() ? 'block' : 'none'">
+      <ion-fab class="admin-fab__fab">
+        <ion-fab-button class="admin-fab__trigger" routerLink="/home/publications/sports/admin"
+          aria-label="Administrar deportes">
+          <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+    </div>
+  }
 </ion-tabs>

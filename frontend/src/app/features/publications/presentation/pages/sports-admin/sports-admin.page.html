@@ -1,0 +1,56 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content">
+  <div class="app-page-container">
+    <section class="sports-admin app-card">
+      <header class="sports-admin__header">
+        <h2>Admin de Deportes</h2>
+        <p>Crea nuevos deportes y define su icono para publicarlos en la app.</p>
+      </header>
+
+      @if (error$ | async; as error) {
+        <ion-note class="sports-admin__error">{{ error }}</ion-note>
+      }
+
+      @if (successMessage$ | async; as success) {
+        <ion-note class="sports-admin__success">{{ success }}</ion-note>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="sports-admin__form">
+        <ion-item lines="none">
+          <ion-label position="stacked">Nombre del deporte</ion-label>
+          <ion-input formControlName="name" placeholder="Ej: Pickleball"></ion-input>
+        </ion-item>
+
+        <div class="sports-admin__icons">
+          @if (icons$ | async; as icons) {
+            @for (icon of icons; track trackByIcon($index, icon)) {
+              <button type="button" class="sports-admin__icon-btn"
+                [class.sports-admin__icon-btn--selected]="isIconSelected(icon)"
+                (click)="selectIcon(icon)">
+                <ion-icon [name]="icon.key"></ion-icon>
+                <span>{{ icon.label }}</span>
+              </button>
+            }
+          }
+        </div>
+
+        <ion-button type="submit" [disabled]="(isLoading$ | async) ?? false">
+          {{ (isLoading$ | async) ? 'Creando...' : 'Crear deporte' }}
+        </ion-button>
+      </form>
+
+      <div class="sports-admin__list">
+        <h3>Deportes actuales</h3>
+        @if (sports$ | async; as sports) {
+          @for (sport of sports; track trackBySport($index, sport)) {
+            <article class="sports-admin__sport-row">
+              <ion-icon [name]="sport.iconKey"></ion-icon>
+              <span>{{ sport.name }}</span>
+            </article>
+          }
+        }
+      </div>
+    </section>
+  </div>
+</ion-content>
