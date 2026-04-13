@@ -27,13 +27,20 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.authState.state$
       .pipe(
-        map((state) => state.isAuthenticated),
-        distinctUntilChanged(),
+        map((state) => ({
+          isAuthenticated: state.isAuthenticated,
+          userId: state.user?.id,
+        })),
+        distinctUntilChanged(
+          (prev, curr) =>
+            prev.isAuthenticated === curr.isAuthenticated &&
+            prev.userId === curr.userId,
+        ),
         takeUntil(this.destroy$),
       )
-      .subscribe((isAuthenticated) => {
+      .subscribe(({ isAuthenticated, userId }) => {
         if (!isAuthenticated) return;
-        void this.pushNotificationsService.initializeForAuthenticatedUser();
+        void this.pushNotificationsService.initializeForAuthenticatedUser(userId);
       });
   }
 

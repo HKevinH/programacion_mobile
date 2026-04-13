@@ -55,11 +55,17 @@ interface PushNotificationsPlugin {
 }
 
 const PushNotifications = registerPlugin<PushNotificationsPlugin>('PushNotifications');
-const TOKEN_STORAGE_KEY = 'push_registered_token';
+const REGISTRATION_STORAGE_KEY = 'push_registration_snapshot';
+
+interface PushRegistrationSnapshot {
+  token: string;
+  userId?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class PushNotificationsService {
   private initialized = false;
+  private currentAuthenticatedUserId?: string;
 
   constructor(
     private readonly api: ApiService,
@@ -69,10 +75,12 @@ export class PushNotificationsService {
     private readonly notificationCenter: NotificationCenterService,
   ) {}
 
-  async initializeForAuthenticatedUser(): Promise<void> {
+  async initializeForAuthenticatedUser(userId?: string): Promise<void> {
     if (!this.platform.is('capacitor')) return;
     if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
+
+    this.currentAuthenticatedUserId = userId?.trim() || undefined;
 
     if (!this.initialized) {
       await this.setupListeners();
@@ -89,7 +97,7 @@ export class PushNotificationsService {
     if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
 
-    const token = this.getStoredToken();
+    const token = this.getStoredRegistration()?.token ?? null;
     if (!token) return;
 
     try {
@@ -98,7 +106,8 @@ export class PushNotificationsService {
       // ignore backend errors during logout
     }
 
-    this.clearStoredToken();
+    this.clearStoredRegistration();
+    this.currentAuthenticatedUserId = undefined;
   }
 
   private async setupListeners(): Promise<void> {
@@ -106,7 +115,7 @@ export class PushNotificationsService {
 
     await PushNotifications.addListener('registration', async (token) => {
       // alert(`[Push] Registered with token: ${token.value}`);
-      await this.syncToken(token.value);
+      await this.syncToken(token.value, this.currentAuthenticatedUserId);
     });
 
     await PushNotifications.addListener('registrationError', (error: unknown) => {
@@ -144,11 +153,17 @@ export class PushNotificationsService {
     return permission;
   }
 
-  private async syncToken(token: string): Promise<void> {
+  private async syncToken(token: string, userId?: string): Promise<void> {
     const normalizedToken = token.trim();
     if (!normalizedToken) return;
 
-    if (normalizedToken === this.getStoredToken()) {
+    const storedRegistration = this.getStoredRegistration();
+    const normalizedUserId = userId?.trim() || undefined;
+
+    if (
+      storedRegistration?.token === normalizedToken &&
+      storedRegistration?.userId === normalizedUserId
+    ) {
       return;
     }
 
@@ -157,7 +172,10 @@ export class PushNotificationsService {
       platform: this.resolvePlatform(),
     }));
 
-    this.storeToken(normalizedToken);
+    this.storeRegistration({
+      token: normalizedToken,
+      userId: normalizedUserId,
+    });
   }
 
   private async presentForegroundToast(notification: PushNotificationPayload): Promise<void> {
@@ -249,25 +267,37 @@ export class PushNotificationsService {
     return Capacitor.isNativePlatform();
   }
 
-  private getStoredToken(): string | null {
+  private getStoredRegistration(): PushRegistrationSnapshot | null {
     try {
-      return localStorage.getItem(TOKEN_STORAGE_KEY);
+      const rawValue = localStorage.getItem(REGISTRATION_STORAGE_KEY);
+      if (!rawValue) return null;
+
+      const parsed = JSON.parse(rawValue) as Partial<PushRegistrationSnapshot>;
+      const token = typeof parsed.token === 'string' ? parsed.token.trim() : '';
+      if (!token) return null;
+
+      return {
+        token,
+        userId: typeof parsed.userId === 'string' && parsed.userId.trim()
+          ? parsed.userId.trim()
+          : undefined,
+      };
     } catch {
       return null;
     }
   }
 
-  private storeToken(token: string): void {
+  private storeRegistration(snapshot: PushRegistrationSnapshot): void {
     try {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(snapshot));
     } catch {
       // ignore
     }
   }
 
-  private clearStoredToken(): void {
+  private clearStoredRegistration(): void {
     try {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(REGISTRATION_STORAGE_KEY);
     } catch {
       // ignore
     }
