@@ -1,7 +1,8 @@
 import {
   CourtRecommendationAICandidate,
-  CourtRecommendationAISuggestion,
   CourtRecommendationAIService,
+  CourtRecommendationAISuggestion,
+  CourtRecommendationChatResult,
 } from "application/ports/CourtRecommendationAIService";
 import { Logger } from "shared/logger/Logger";
 
@@ -31,8 +32,25 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
     candidates: CourtRecommendationAICandidate[];
     limit: number;
   }): Promise<Map<string, CourtRecommendationAISuggestion>> {
+    const result = await this.chatRecommendations({
+      userPrompt: "Recomiéndame las mejores canchas para reservar ahora.",
+      favoriteSportIds: input.favoriteSportIds,
+      radiusKm: input.radiusKm,
+      candidates: input.candidates,
+      limit: input.limit,
+    });
+    return new Map(result.suggestions.map((item) => [item.courtId, item]));
+  }
+
+  async chatRecommendations(input: {
+    userPrompt: string;
+    favoriteSportIds: string[];
+    radiusKm: number;
+    candidates: CourtRecommendationAICandidate[];
+    limit: number;
+  }): Promise<CourtRecommendationChatResult> {
     if (!this.config.apiKey || input.candidates.length === 0) {
-      return new Map();
+      return { message: null, suggestions: [] };
     }
 
     const baseUrl = (this.config.baseUrl ?? "https://generativelanguage.googleapis.com").replace(/\/+$/, "");
@@ -46,7 +64,7 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
         },
         body: JSON.stringify({
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0.25,
             responseMimeType: "application/json",
           },
           contents: [
@@ -55,10 +73,11 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
               parts: [
                 {
                   text: JSON.stringify({
-                    task: "rank_sports_courts",
+                    task: "chat_recommend_sports_courts",
+                    userPrompt: input.userPrompt,
                     rules: {
                       objective:
-                        "Prioriza canchas cercanas y bien valoradas en resenas reales, manteniendo diversidad",
+                        "Responde como chat y sugiere canchas cercanas, relevantes y bien valoradas en reseñas",
                       scoreRange: "0_to_1",
                       reasonLanguage: "es",
                       maxReasonLength: 120,
@@ -70,6 +89,7 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
                     },
                     candidates: input.candidates,
                     outputSchema: {
+                      message: "string",
                       suggestions: [
                         {
                           courtId: "string",
@@ -92,41 +112,45 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
           status: response.status,
           body: raw.slice(0, 500),
         });
-        return new Map();
+        return { message: null, suggestions: [] };
       }
 
       const json = (await response.json()) as GeminiGenerateContentResponse;
       const textContent = json.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!textContent) {
-        return new Map();
+        return { message: null, suggestions: [] };
       }
 
       const parsed = this.parseJson(textContent);
-      const rawSuggestions = Array.isArray(parsed?.suggestions) ? parsed.suggestions : [];
-      const suggestions = rawSuggestions
-        .map((item) => {
-          const courtId = typeof item?.courtId === "string" ? item.courtId : "";
-          const rawScore = typeof item?.score === "number" ? item.score : Number(item?.score);
-          const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(1, rawScore)) : null;
-          const reason = typeof item?.reason === "string" ? item.reason.trim().slice(0, 120) : "";
-          if (!courtId || score === null) {
-            return null;
-          }
-          return {
-            courtId,
-            score: Number(score.toFixed(3)),
-            reason,
-          } satisfies CourtRecommendationAISuggestion;
-        })
-        .filter((item): item is CourtRecommendationAISuggestion => Boolean(item));
-
-      return new Map(suggestions.map((item) => [item.courtId, item]));
+      const suggestions = this.parseSuggestions(parsed);
+      const message = typeof parsed?.message === "string" ? parsed.message.trim().slice(0, 400) : null;
+      return { message, suggestions };
     } catch (error) {
       this.logger.warn("[GeminiCourtRecommendationService] failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      return new Map();
+      return { message: null, suggestions: [] };
     }
+  }
+
+  private parseSuggestions(parsed: Record<string, unknown> | null): CourtRecommendationAISuggestion[] {
+    const rawSuggestions = Array.isArray(parsed?.suggestions) ? parsed.suggestions : [];
+    return rawSuggestions
+      .map((item) => {
+        const courtId = typeof item?.courtId === "string" ? item.courtId : "";
+        const rawScore = typeof item?.score === "number" ? item.score : Number(item?.score);
+        const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(1, rawScore)) : null;
+        const reason = typeof item?.reason === "string" ? item.reason.trim().slice(0, 120) : "";
+        if (!courtId || score === null) {
+          return null;
+        }
+        return {
+          courtId,
+          score: Number(score.toFixed(3)),
+          reason,
+        } satisfies CourtRecommendationAISuggestion;
+      })
+      .filter((item): item is CourtRecommendationAISuggestion => Boolean(item));
   }
 
   private parseJson(raw: string): Record<string, unknown> | null {

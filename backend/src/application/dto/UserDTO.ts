@@ -16,6 +16,7 @@ export interface AthleteBaseLocationDTO {
 export interface AthletePreferencesDTO {
     favoriteSportIds: string[];
     baseLocation: AthleteBaseLocationDTO | null;
+    preferredRadiusKm: number;
     updatedAt: Date;
 }
 

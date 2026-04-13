@@ -33,7 +33,7 @@ describe('GetDiscoverCourtsUseCase', () => {
         athletePreferences: {
             favoriteSportIds: ['sport-1'],
             baseLocation: { latitude: 0, longitude: 0 },
-
+            preferredRadiusKm: 15,
             updatedAt: new Date()
         }
     });
@@ -84,6 +84,7 @@ describe('GetDiscoverCourtsUseCase', () => {
 
         mockRecommendationAIService = {
             rankCandidates: jest.fn().mockResolvedValue(new Map()),
+            chatRecommendations: jest.fn().mockResolvedValue({ message: null, suggestions: [] }),
         } as any;
 
         getDiscoverCourtsUseCase = new GetDiscoverCourtsUseCase(

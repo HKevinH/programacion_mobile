@@ -37,6 +37,12 @@ export interface DiscoverCourtsResponseDto {
   readonly profileHints: DiscoverProfileHintsDto;
 }
 
+export interface RecommendationChatResponseDto {
+  readonly message: string;
+  readonly courts: CourtResponseDto[];
+  readonly provider: "gemini" | "openrouter" | "none";
+}
+
 export type AvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
 
 export interface CourtAvailabilitySlotDto {

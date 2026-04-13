@@ -29,6 +29,12 @@ export interface DiscoverCourtsResult {
   };
 }
 
+export interface RecommendationChatResult {
+  readonly message: string;
+  readonly courts: Court[];
+  readonly provider: "gemini" | "openrouter" | "none";
+}
+
 export abstract class CourtRepository {
   abstract create(params: CreateCourtParams): Observable<Court>;
   abstract getMyCourts(): Observable<Court[]>;
@@ -39,6 +45,11 @@ export abstract class CourtRepository {
     sort?: "relevance" | "date";
     useAI?: boolean;
   }): Observable<DiscoverCourtsResult>;
+  abstract chatRecommendations(input: {
+    prompt: string;
+    limit?: number;
+    radiusKm?: number;
+  }): Observable<RecommendationChatResult>;
   abstract getAvailability(courtId: string, date: string): Observable<CourtAvailability>;
   abstract reserveCourt(
     courtId: string,

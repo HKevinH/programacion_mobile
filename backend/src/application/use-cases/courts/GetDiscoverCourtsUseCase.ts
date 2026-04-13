@@ -60,12 +60,13 @@ export class GetDiscoverCourtsUseCase {
       Number.isFinite(input.limit) && (input.limit ?? 0) > 0
         ? Math.min(input.limit ?? 15, 30)
         : 15;
+    const preferredRadiusKm = user.athletePreferences?.preferredRadiusKm ?? 15;
     const radiusKm =
       Number.isFinite(input.radiusKm) && (input.radiusKm ?? 0) > 0
-        ? Math.min(input.radiusKm ?? 15, 100)
-        : 15;
+        ? Math.min(input.radiusKm ?? preferredRadiusKm, 100)
+        : preferredRadiusKm;
     const sort = input.sort ?? "relevance";
-    const useAI = input.useAI ?? true;
+    const useAI = input.useAI ?? false;
 
     const preferences = user.athletePreferences;
     const favoriteSportIds = preferences?.favoriteSportIds ?? [];
@@ -78,17 +79,52 @@ export class GetDiscoverCourtsUseCase {
 
     if (!isAthlete || missingSports || missingLocation) {
       const courts = await this.courtRepository.findRecentActive(safeLimit);
-      return {
-        courts: courts.map((court) => ({
+      const reviewSignals = await this.courtReviewRepository.findSignalsByCourtIds(
+        courts.map((court) => court.id),
+      );
+      const aiSuggestions =
+        useAI && sort === "relevance"
+          ? await this.recommendationAIService.rankCandidates({
+              favoriteSportIds,
+              radiusKm,
+              limit: safeLimit,
+              candidates: courts.map((court) => ({
+                courtId: court.id,
+                name: court.name,
+                description: court.description,
+                distanceKm: null,
+                heuristicScore: 0.2 + this.calculateRecencyScore(court.createdAt),
+                averageRating: reviewSignals.get(court.id)?.averageRating ?? null,
+                reviewCount: reviewSignals.get(court.id)?.reviewCount ?? 0,
+              })),
+            })
+          : new Map();
+
+      const fallbackRanked = courts.map((court) => {
+        const reviewSignal = reviewSignals.get(court.id);
+        const reviewScore = reviewSignal?.averageRating ?? null;
+        const reviewCount = reviewSignal?.reviewCount ?? 0;
+        const aiSuggestion = aiSuggestions.get(court.id);
+        const baseScore = 0.2 + this.calculateRecencyScore(court.createdAt);
+        const score = baseScore + this.calculateReviewBoost(reviewScore, reviewCount) + (aiSuggestion?.score ?? 0) * 0.25;
+        return {
           ...court.toPrimitives(),
           distanceKm: null,
-          relevanceScore: 0,
-          matchReason: "fallback_recent",
-          reviewScore: null,
-          reviewCount: 0,
-          aiReason: null,
-          aiScore: null,
-        })),
+          relevanceScore: Number(score.toFixed(3)),
+          matchReason: "fallback_recent" as const,
+          reviewScore,
+          reviewCount,
+          aiReason: aiSuggestion?.reason ?? null,
+          aiScore: aiSuggestion ? Number(aiSuggestion.score.toFixed(3)) : null,
+        };
+      });
+
+      const response = sort === "date"
+        ? fallbackRanked.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        : fallbackRanked.sort((a, b) => b.relevanceScore - a.relevanceScore);
+
+      return {
+        courts: response,
         personalizationApplied: false,
         profileHints: {
           missingSports,
@@ -110,9 +146,6 @@ export class GetDiscoverCourtsUseCase {
     const nearbyRanked = rankedSportCandidates.filter(
       (candidate) => candidate.distanceKm !== null && candidate.distanceKm <= radiusKm,
     );
-    const sportOnlyRanked = rankedSportCandidates.filter(
-      (candidate) => candidate.distanceKm === null || candidate.distanceKm > radiusKm,
-    );
 
     let ranked = nearbyRanked.sort((a, b) => b.relevanceScore - a.relevanceScore);
     if (sort === "date") {
@@ -124,14 +157,6 @@ export class GetDiscoverCourtsUseCase {
     const merged: RankedCourt[] = [...ranked];
 
     if (merged.length < safeLimit) {
-      const sortedSportOnly =
-        sort === "date"
-          ? sportOnlyRanked.sort((a, b) => b.court.createdAt.getTime() - a.court.createdAt.getTime())
-          : sportOnlyRanked.sort((a, b) => b.relevanceScore - a.relevanceScore);
-      merged.push(...sortedSportOnly);
-    }
-
-    if (merged.length < safeLimit) {
       const fallbackCourts = await this.courtRepository.findRecentActive(safeLimit * 2);
       const selectedIds = new Set(merged.map((item) => item.court.id));
       for (const court of fallbackCourts) {
@@ -139,20 +164,25 @@ export class GetDiscoverCourtsUseCase {
           continue;
         }
 
+        const distanceKm = this.calculateDistanceKm(baseLocation, court.location);
+        if (distanceKm > radiusKm) {
+          continue;
+        }
+
         merged.push({
           court,
           relevanceScore: 0,
-          distanceKm: this.calculateDistanceKm(baseLocation, court.location),
+          distanceKm,
           matchReason: "fallback_recent",
         });
         selectedIds.add(court.id);
-        if (merged.length >= safeLimit * 2) {
+        if (merged.length >= safeLimit) {
           break;
         }
       }
     }
 
-    const candidatePool = merged.slice(0, safeLimit * 2);
+    const candidatePool = merged.slice(0, safeLimit);
     const reviewSignals = await this.courtReviewRepository.findSignalsByCourtIds(
       candidatePool.map((item) => item.court.id),
     );

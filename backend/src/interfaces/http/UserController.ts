@@ -335,6 +335,7 @@ export class UserController {
         requesterUserId: userId,
         favoriteSportIds: req.body.favoriteSportIds ?? [],
         baseLocation: req.body.baseLocation ?? null,
+        preferredRadiusKm: req.body.preferredRadiusKm,
       });
 
       res.status(200).json({

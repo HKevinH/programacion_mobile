@@ -10,6 +10,7 @@ import { GetSportIconsUseCase } from '../application/use-cases/get-sport-icons.u
 import { GetMyCourtsUseCase } from '../application/use-cases/get-my-courts.use-case';
 import { GetRecentCourtsUseCase } from '../application/use-cases/get-recent-courts.use-case';
 import { GetDiscoverCourtsUseCase } from '../application/use-cases/get-discover-courts.use-case';
+import { AskCourtRecommendationsUseCase } from '../application/use-cases/ask-court-recommendations.use-case';
 import { GetCourtAvailabilityUseCase } from '../application/use-cases/get-court-availability.use-case';
 import { CreateCourtReservationUseCase } from '../application/use-cases/create-court-reservation.use-case';
 import { CreateCourtReviewUseCase } from '../application/use-cases/create-court-review.use-case';
@@ -66,6 +67,7 @@ const routes: Routes = [
     GetSportIconsUseCase,
     GetRecentCourtsUseCase,
     GetDiscoverCourtsUseCase,
+    AskCourtRecommendationsUseCase,
     GetCourtAvailabilityUseCase,
     CreateCourtReservationUseCase,
     CreateCourtReviewUseCase,

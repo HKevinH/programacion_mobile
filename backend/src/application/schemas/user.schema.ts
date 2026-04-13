@@ -139,6 +139,12 @@ export const updateAthletePreferencesSchema = z.object({
         .max(20, 'No puedes seleccionar mas de 20 deportes')
         .default([]),
     baseLocation: athleteBaseLocationSchema.nullable().optional(),
+    preferredRadiusKm: z.coerce
+        .number({ message: 'El radio preferido es requerido' })
+        .int('El radio preferido debe ser entero')
+        .min(1, 'El radio preferido minimo es 1 km')
+        .max(100, 'El radio preferido maximo es 100 km')
+        .optional(),
 });
 
 export type UpdateAthletePreferencesInput = z.infer<typeof updateAthletePreferencesSchema>;

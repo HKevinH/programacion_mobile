@@ -74,4 +74,5 @@ export interface UpdateAthletePreferencesParams {
         city?: string;
         address?: string;
     } | null;
+    readonly preferredRadiusKm?: number;
 }

@@ -67,6 +67,12 @@ export interface DiscoverCourtsResponseDTO {
   profileHints: DiscoverProfileHintsDTO;
 }
 
+export interface CourtRecommendationChatResponseDTO {
+  message: string;
+  courts: DiscoverCourtResponseDTO[];
+  provider: "gemini" | "openrouter" | "none";
+}
+
 export interface CourtAvailabilityWindowDTO {
   startTime: string;
   endTime: string;

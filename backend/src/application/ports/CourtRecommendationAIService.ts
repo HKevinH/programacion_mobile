@@ -14,6 +14,11 @@ export interface CourtRecommendationAISuggestion {
   reason: string;
 }
 
+export interface CourtRecommendationChatResult {
+  message: string | null;
+  suggestions: CourtRecommendationAISuggestion[];
+}
+
 export interface CourtRecommendationAIService {
   rankCandidates(input: {
     favoriteSportIds: string[];
@@ -21,4 +26,11 @@ export interface CourtRecommendationAIService {
     candidates: CourtRecommendationAICandidate[];
     limit: number;
   }): Promise<Map<string, CourtRecommendationAISuggestion>>;
+  chatRecommendations(input: {
+    userPrompt: string;
+    favoriteSportIds: string[];
+    radiusKm: number;
+    candidates: CourtRecommendationAICandidate[];
+    limit: number;
+  }): Promise<CourtRecommendationChatResult>;
 }

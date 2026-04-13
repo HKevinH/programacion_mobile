@@ -33,6 +33,7 @@ export interface AuthResponseDto {
             city?: string;
             address?: string;
         } | null;
+        preferredRadiusKm: number;
         updatedAt: string;
     } | null;
     readonly isActive?: boolean;
@@ -62,6 +63,7 @@ export interface UserDto {
             city?: string;
             address?: string;
         } | null;
+        preferredRadiusKm: number;
         updatedAt: string;
     } | null;
     readonly isActive?: boolean;

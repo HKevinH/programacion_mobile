@@ -10,6 +10,7 @@ import {
   CourtResponseDto,
   CourtUsageMetricsDto,
   DiscoverCourtsResponseDto,
+  RecommendationChatResponseDto,
 } from "../../application/dtos/court.dto";
 import {
   Court,
@@ -23,6 +24,7 @@ import {
   CourtRepository,
   CreateCourtParams,
   DiscoverCourtsResult,
+  RecommendationChatResult,
 } from "../../domain/repositories/court.repository";
 import { CourtMapper } from "../mappers/court.mapper";
 
@@ -82,6 +84,25 @@ export class HttpCourtRepository extends CourtRepository {
           courts: res.data.courts.map((court) => CourtMapper.toDomainCourt(court)),
           personalizationApplied: res.data.personalizationApplied,
           profileHints: res.data.profileHints,
+        })),
+      );
+  }
+
+  chatRecommendations(input: {
+    prompt: string;
+    limit?: number;
+    radiusKm?: number;
+  }): Observable<RecommendationChatResult> {
+    return this.api
+      .post<ApiResponse<RecommendationChatResponseDto>>(
+        "/courts/recommendations/chat",
+        input,
+      )
+      .pipe(
+        map((res) => ({
+          message: res.data.message,
+          courts: res.data.courts.map((court) => CourtMapper.toDomainCourt(court)),
+          provider: res.data.provider,
         })),
       );
   }
