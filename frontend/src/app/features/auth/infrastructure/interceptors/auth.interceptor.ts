@@ -9,6 +9,7 @@ import {
 import { Observable, throwError, BehaviorSubject, EMPTY } from 'rxjs';
 import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { TokenService } from '../services/token.service';
+import { Router } from '@angular/router';
 
 /**
  * AuthInterceptor — Infrastructure layer.
@@ -20,7 +21,10 @@ export class AuthInterceptor implements HttpInterceptor {
     private isRefreshing = false;
     private readonly refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
-    constructor(private readonly tokenService: TokenService) { }
+    constructor(
+        private readonly tokenService: TokenService,
+        private readonly router: Router,
+    ) { }
 
     intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
         // Saltar endpoints de auth
@@ -33,6 +37,12 @@ export class AuthInterceptor implements HttpInterceptor {
 
         return next.handle(clonedReq).pipe(
             catchError((error: HttpErrorResponse) => {
+                if (error.status === 0) {
+                    void this.router.navigate(['/oops'], {
+                        queryParams: { type: 'offline' },
+                    });
+                }
+
                 if (error.status === 401 && !this.isAuthEndpoint(req.url)) {
                     return this.handle401Error(req, next);
                 }

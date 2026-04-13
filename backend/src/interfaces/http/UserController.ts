@@ -10,10 +10,8 @@ import { LogoutUserUseCase } from "application/use-cases/users/LogoutUser.usecas
 import { SearchUsersUseCase } from "application/use-cases/users/SearchUsers.usecase";
 import { UpdateUserProfileImageUseCase } from "application/use-cases/users/UpdateUserProfileImage.usecase";
 import { UpdateAthletePreferencesUseCase } from "application/use-cases/users/UpdateAthletePreferences.usecase";
-import {
-  LoginWithGoogleUseCase,
-  LoginWithGoogleInput,
-} from "application/use-cases/users/LoginWithGoogle.usecase";
+import { LoginWithGoogleUseCase } from "application/use-cases/users/LoginWithGoogle.usecase";
+import { RefreshTokenUseCase } from "application/use-cases/users/RefreshToken.usecase";
 import { AuthenticatedRequest } from "../../infrastructure/http/middleware/authMiddleware";
 import {
   CreateUserInput,
@@ -21,6 +19,8 @@ import {
   ConnectUserInput,
   SearchUsersQuery,
   UpdateAthletePreferencesInput,
+  LoginWithGoogleInput,
+  RefreshTokenInput,
 } from "../../application/schemas/user.schema";
 import { UserNotAuthorized } from "domain/errors/DomainErrors";
 
@@ -51,6 +51,10 @@ export class UserController {
     private readonly updateUserProfileImageUseCase: UpdateUserProfileImageUseCase,
     @inject(UpdateAthletePreferencesUseCase)
     private readonly updateAthletePreferencesUseCase: UpdateAthletePreferencesUseCase,
+    @inject(LoginWithGoogleUseCase)
+    private readonly loginWithGoogleUseCase: LoginWithGoogleUseCase,
+    @inject(RefreshTokenUseCase)
+    private readonly refreshTokenUseCase: RefreshTokenUseCase,
   ) {}
 
   /**
@@ -193,6 +197,24 @@ export class UserController {
     }
   }
 
+  async refreshToken(
+    req: Request<unknown, unknown, RefreshTokenInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const result = await this.refreshTokenUseCase.execute(req.body);
+
+      res.status(200).json({
+        success: true,
+        message: "Token refrescado correctamente",
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async logout(
     req: AuthenticatedRequest,
     res: Response,
@@ -313,6 +335,7 @@ export class UserController {
         requesterUserId: userId,
         favoriteSportIds: req.body.favoriteSportIds ?? [],
         baseLocation: req.body.baseLocation ?? null,
+        preferredRadiusKm: req.body.preferredRadiusKm,
       });
 
       res.status(200).json({

@@ -6,6 +6,7 @@ import { UserRepository } from '../../../domain/repositories/UserRepository';
 import { User, UserRole } from '../../../domain/entities/User';
 import { Court } from '../../../domain/entities/Court';
 import { CourtReservation, CourtReservationStatus } from '../../../domain/entities/CourtReservation';
+import { CourtReviewWriteRepository } from '../../../domain/repositories/CourtReviewWriteRepository';
 import { UserNotFoundError } from '../../../domain/errors/DomainErrors';
 
 describe('GetMyCourtReservationsUseCase', () => {
@@ -13,6 +14,7 @@ describe('GetMyCourtReservationsUseCase', () => {
     let mockCourtRepository: jest.Mocked<CourtRepository>;
     let mockCourtReservationRepository: jest.Mocked<CourtReservationRepository>;
     let mockUserRepository: jest.Mocked<UserRepository>;
+    let mockCourtReviewWriteRepository: jest.Mocked<CourtReviewWriteRepository>;
 
     const athleteUser = User.create({
         id: 'user-1',
@@ -85,10 +87,15 @@ describe('GetMyCourtReservationsUseCase', () => {
             findById: jest.fn().mockResolvedValue(athleteUser),
         } as any;
 
+        mockCourtReviewWriteRepository = {
+            findByReservationId: jest.fn().mockResolvedValue(null),
+        } as any;
+
         getMyCourtReservationsUseCase = new GetMyCourtReservationsUseCase(
             mockUserRepository,
             mockCourtReservationRepository,
-            mockCourtRepository
+            mockCourtRepository,
+            mockCourtReviewWriteRepository,
         );
     });
 

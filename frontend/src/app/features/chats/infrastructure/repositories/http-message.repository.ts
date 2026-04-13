@@ -13,19 +13,36 @@ export class HttpMessageRepository implements MessageRepository {
 
     getMessagesWithFriend(friendId: string): Observable<Message[]> {
         return this.http.get<any>(`${this.apiUrl}/${friendId}`).pipe(
-            map(res => res.data?.messages ?? [])
+            map((res) => (res.data?.messages ?? []).map((item: Message) => this.normalizeMessage(item)))
         );
     }
 
     getActiveChats(): Observable<ActiveChatItem[]> {
         return this.http.get<any>(`${this.apiUrl}/active`).pipe(
-            map(res => res.data?.chats ?? [])
+            map((res) =>
+                (res.data?.chats ?? []).map((chat: ActiveChatItem) => ({
+                    ...chat,
+                    lastMessage: this.normalizeMessage(chat.lastMessage),
+                }))
+            )
         );
     }
 
     sendMessage(friendId: string, content: string): Observable<Message> {
         return this.http.post<any>(this.apiUrl, { receiverId: friendId, content }).pipe(
-            map(res => res.data)
+            map((res) => this.normalizeMessage(res.data as Message))
         );
+    }
+
+    private normalizeMessage(message: Message | null | undefined): Message {
+        return {
+            id: message?.id ?? '',
+            senderId: message?.senderId ?? '',
+            receiverId: message?.receiverId ?? '',
+            content: message?.content ?? '',
+            createdAt: message?.createdAt ?? new Date().toISOString(),
+            read: !!message?.read,
+            delivered: !!message?.delivered,
+        };
     }
 }

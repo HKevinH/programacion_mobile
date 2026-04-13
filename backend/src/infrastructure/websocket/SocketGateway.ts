@@ -1,8 +1,10 @@
 import { Server } from "socket.io";
 import {
+  FriendRequestSocketPayload,
   getConversationRoom,
   getUserRoom,
   MessageCreatedPayload,
+  MessageDeliveredPayload,
   MessageReadPayload,
   SOCKET_EVENTS,
   TypingEventPayload,
@@ -58,5 +60,32 @@ export class SocketGateway {
         payload.isTyping ? SOCKET_EVENTS.TYPING_START : SOCKET_EVENTS.TYPING_STOP,
         payload
       );
+  }
+
+  static emitMessagesDelivered(payload: MessageDeliveredPayload): void {
+    if (!this.io) return;
+
+    this.io
+      .to(getUserRoom(payload.senderId))
+      .emit(SOCKET_EVENTS.MESSAGE_DELIVERED, payload);
+    this.io
+      .to(getConversationRoom(payload.senderId, payload.receiverId))
+      .emit(SOCKET_EVENTS.MESSAGE_DELIVERED, payload);
+  }
+
+  static emitFriendRequestSent(payload: FriendRequestSocketPayload): void {
+    if (!this.io) return;
+
+    this.io
+      .to(getUserRoom(payload.receiverId))
+      .emit(SOCKET_EVENTS.FRIEND_REQUEST_SENT, payload);
+  }
+
+  static emitFriendRequestAccepted(payload: FriendRequestSocketPayload): void {
+    if (!this.io) return;
+
+    this.io
+      .to(getUserRoom(payload.senderId))
+      .emit(SOCKET_EVENTS.FRIEND_REQUEST_ACCEPTED, payload);
   }
 }

@@ -8,6 +8,7 @@ import { MessageRepository } from '../../domain/repositories/MessageRepository';
 import {
     ConversationRoomPayload,
     getConversationRoom,
+    getUserRoom,
     MarkReadPayload,
     MessageCreatedPayload,
     SOCKET_EVENTS,
@@ -24,7 +25,7 @@ export class MessageSocketController {
         @inject('Logger') private readonly logger: Logger
     ) {}
 
-    register(socket: Socket, _io: Server): void {
+    register(socket: Socket, io: Server): void {
         socket.on(SOCKET_EVENTS.CONVERSATION_JOIN, (payload: ConversationRoomPayload) => {
             const userId = socket.data.userId as string | undefined;
             if (!userId || !payload?.peerId) return;
@@ -80,9 +81,21 @@ export class MessageSocketController {
                 const eventPayload: MessageCreatedPayload = { data: message };
                 SocketGateway.emitMessageCreated(senderId, payload.receiverId, eventPayload);
 
+                const receiverSockets = await io.in(getUserRoom(payload.receiverId)).fetchSockets();
+                const isDelivered = receiverSockets.length > 0;
+                if (isDelivered) {
+                    await this.messageRepository.markAsDelivered(senderId, payload.receiverId, message.id);
+                    message.delivered = true;
+                    SocketGateway.emitMessagesDelivered({
+                        senderId,
+                        receiverId: payload.receiverId,
+                        messageIds: [message.id],
+                    });
+                }
+
                 callback?.({
                     success: true,
-                    event: SOCKET_EVENTS.MESSAGE_DELIVERED,
+                    event: message.delivered ? SOCKET_EVENTS.MESSAGE_DELIVERED : SOCKET_EVENTS.MESSAGE_CREATED,
                     data: message,
                 });
             } catch (error) {

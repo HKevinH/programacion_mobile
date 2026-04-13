@@ -5,8 +5,9 @@ import { Platform, ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { environment } from 'src/environments/environment';
+import { NotificationCenterService } from './notification-center.service';
 
-interface PushRouteData {
+export interface PushRouteData {
   route?: string;
   senderId?: string;
   type?: string;
@@ -54,23 +55,32 @@ interface PushNotificationsPlugin {
 }
 
 const PushNotifications = registerPlugin<PushNotificationsPlugin>('PushNotifications');
-const TOKEN_STORAGE_KEY = 'push_registered_token';
+const REGISTRATION_STORAGE_KEY = 'push_registration_snapshot';
+
+interface PushRegistrationSnapshot {
+  token: string;
+  userId?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class PushNotificationsService {
   private initialized = false;
+  private currentAuthenticatedUserId?: string;
 
   constructor(
     private readonly api: ApiService,
     private readonly router: Router,
     private readonly toastController: ToastController,
     private readonly platform: Platform,
+    private readonly notificationCenter: NotificationCenterService,
   ) {}
 
-  async initializeForAuthenticatedUser(): Promise<void> {
+  async initializeForAuthenticatedUser(userId?: string): Promise<void> {
     if (!this.platform.is('capacitor')) return;
     if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
+
+    this.currentAuthenticatedUserId = userId?.trim() || undefined;
 
     if (!this.initialized) {
       await this.setupListeners();
@@ -87,7 +97,7 @@ export class PushNotificationsService {
     if (!environment.pushNotificationsEnabled) return;
     if (!this.isNativePlatform()) return;
 
-    const token = this.getStoredToken();
+    const token = this.getStoredRegistration()?.token ?? null;
     if (!token) return;
 
     try {
@@ -96,7 +106,8 @@ export class PushNotificationsService {
       // ignore backend errors during logout
     }
 
-    this.clearStoredToken();
+    this.clearStoredRegistration();
+    this.currentAuthenticatedUserId = undefined;
   }
 
   private async setupListeners(): Promise<void> {
@@ -104,7 +115,7 @@ export class PushNotificationsService {
 
     await PushNotifications.addListener('registration', async (token) => {
       // alert(`[Push] Registered with token: ${token.value}`);
-      await this.syncToken(token.value);
+      await this.syncToken(token.value, this.currentAuthenticatedUserId);
     });
 
     await PushNotifications.addListener('registrationError', (error: unknown) => {
@@ -112,11 +123,23 @@ export class PushNotificationsService {
     });
 
     await PushNotifications.addListener('pushNotificationReceived', async (notification) => {
-      await this.presentForegroundToast(notification);
+      const normalized = this.normalizeNotificationPayload(notification);
+      this.notificationCenter.add({
+        title: normalized.title,
+        body: normalized.body,
+        data: normalized.data,
+      });
+      await this.presentForegroundToast(normalized);
     });
 
     await PushNotifications.addListener('pushNotificationActionPerformed', async (action) => {
-      await this.navigateFromNotificationData(action.notification.data as PushRouteData);
+      const normalized = this.normalizeNotificationPayload(action.notification);
+      this.notificationCenter.add({
+        title: normalized.title,
+        body: normalized.body,
+        data: normalized.data,
+      });
+      await this.navigateFromNotificationData(normalized.data as PushRouteData);
     });
   }
 
@@ -130,11 +153,17 @@ export class PushNotificationsService {
     return permission;
   }
 
-  private async syncToken(token: string): Promise<void> {
+  private async syncToken(token: string, userId?: string): Promise<void> {
     const normalizedToken = token.trim();
     if (!normalizedToken) return;
 
-    if (normalizedToken === this.getStoredToken()) {
+    const storedRegistration = this.getStoredRegistration();
+    const normalizedUserId = userId?.trim() || undefined;
+
+    if (
+      storedRegistration?.token === normalizedToken &&
+      storedRegistration?.userId === normalizedUserId
+    ) {
       return;
     }
 
@@ -143,28 +172,51 @@ export class PushNotificationsService {
       platform: this.resolvePlatform(),
     }));
 
-    this.storeToken(normalizedToken);
+    this.storeRegistration({
+      token: normalizedToken,
+      userId: normalizedUserId,
+    });
   }
 
   private async presentForegroundToast(notification: PushNotificationPayload): Promise<void> {
+    const title = notification.title?.trim() || 'Nueva notificacion';
+    const body = notification.body?.trim() || 'Tienes una actualizacion nueva.';
+
     const toast = await this.toastController.create({
-      message: notification.title
-        ? `${notification.title}: ${notification.body ?? ''}`
-        : notification.body ?? 'Nueva notificación',
-      duration: 3500,
+      header: title,
+      message: body,
+      icon: 'notifications-outline',
+      duration: 5000,
       position: 'top',
+      cssClass: 'app-push-toast',
       buttons: [
         {
-          text: 'Ver',
+          text: 'Abrir',
           role: 'info',
           handler: () => {
             void this.navigateFromNotificationData(notification.data as PushRouteData);
           },
         },
+        {
+          text: 'Cerrar',
+          role: 'cancel',
+        },
       ],
     });
 
     await toast.present();
+  }
+
+  private normalizeNotificationPayload(notification: PushNotificationPayload): PushNotificationPayload {
+    const data = notification.data ?? {};
+    const title = notification.title?.trim() || data['title']?.trim() || data['appName']?.trim() || 'Kancha';
+    const body = notification.body?.trim() || data['body']?.trim() || 'Tienes una nueva notificacion';
+
+    return {
+      title,
+      body,
+      data,
+    };
   }
 
   private async navigateFromNotificationData(data: PushRouteData): Promise<void> {
@@ -179,6 +231,11 @@ export class PushNotificationsService {
     }
 
     await this.router.navigateByUrl(route);
+  }
+
+  async openNotificationData(data?: PushRouteData): Promise<void> {
+    if (!data) return;
+    await this.navigateFromNotificationData(data);
   }
 
   private resolveRoute(data: PushRouteData): string | null {
@@ -210,25 +267,37 @@ export class PushNotificationsService {
     return Capacitor.isNativePlatform();
   }
 
-  private getStoredToken(): string | null {
+  private getStoredRegistration(): PushRegistrationSnapshot | null {
     try {
-      return localStorage.getItem(TOKEN_STORAGE_KEY);
+      const rawValue = localStorage.getItem(REGISTRATION_STORAGE_KEY);
+      if (!rawValue) return null;
+
+      const parsed = JSON.parse(rawValue) as Partial<PushRegistrationSnapshot>;
+      const token = typeof parsed.token === 'string' ? parsed.token.trim() : '';
+      if (!token) return null;
+
+      return {
+        token,
+        userId: typeof parsed.userId === 'string' && parsed.userId.trim()
+          ? parsed.userId.trim()
+          : undefined,
+      };
     } catch {
       return null;
     }
   }
 
-  private storeToken(token: string): void {
+  private storeRegistration(snapshot: PushRegistrationSnapshot): void {
     try {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(snapshot));
     } catch {
       // ignore
     }
   }
 
-  private clearStoredToken(): void {
+  private clearStoredRegistration(): void {
     try {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(REGISTRATION_STORAGE_KEY);
     } catch {
       // ignore
     }

@@ -56,11 +56,12 @@ export class PushNotificationEventHandler {
 
     this.eventBus.subscribe(NOTIFICATION_EVENTS.MESSAGE_SENT, async (payload) => {
       const event = payload as unknown as MessageSentEventPayload;
+      const normalizedMessage = event.content?.trim() || "Te enviaron un mensaje";
       await this.pushNotificationService.sendToUser(event.receiverId, {
         title: "Nuevo mensaje",
-        body: event.content.length > 120
-          ? `${event.content.slice(0, 117)}...`
-          : event.content,
+        body: normalizedMessage.length > 120
+          ? `${normalizedMessage.slice(0, 117)}...`
+          : normalizedMessage,
         data: {
           type: NOTIFICATION_EVENTS.MESSAGE_SENT,
           senderId: event.senderId,

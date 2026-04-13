@@ -69,6 +69,10 @@
   &.context-action {
     --color: var(--app-text-muted);
   }
+
+  &.notifications-action {
+    position: relative;
+  }
   
   &.profile-action {
     --padding-start: 4px;
@@ -106,14 +110,59 @@
 // ─── Notification Badge ───
 .notification-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 10px;
-  height: 10px;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   background: var(--ion-color-danger);
-  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 999px;
   border: 2px solid var(--app-background);
   animation: pulse 2s infinite;
+}
+
+.notifications-list {
+  padding: 8px 0;
+}
+
+.notifications-item {
+  --border-radius: 12px;
+  margin: 4px 10px;
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+
+  p {
+    font-size: 13px;
+    margin: 0;
+    color: var(--app-text-secondary);
+  }
+}
+
+.notifications-item--unread {
+  --background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.notifications-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 45vh;
+  color: var(--app-text-secondary);
+  gap: 8px;
+
+  ion-icon {
+    font-size: 32px;
+    color: var(--app-text-muted);
+  }
 }
 
 @keyframes pulse {

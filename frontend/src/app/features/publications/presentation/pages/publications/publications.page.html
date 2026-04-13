@@ -7,6 +7,10 @@
         <header class="discover__header">
           <h2>Descubrir</h2>
           <p>Explora canchas segun tus preferencias y ubicacion.</p>
+          <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
+            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+            <span>Pedir recomendaciones</span>
+          </button>
         </header>
 
         <div class="discover__status-stack">
@@ -43,6 +47,7 @@
         <div #discoverCarousel class="discover__carousel" (scroll)="onCarouselScroll($event, courts)">
           @for (court of courts; track trackByCourtId($index, court)) {
           <article class="discover-card" [class.discover-card--selected]="isCourtSelected(court.id)"
+            [class.discover-card--recommended]="isRecommendedCourt(court.id)"
             (click)="onCourtSelect(court)">
             <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
               @if (getPrimaryImage(court); as image) {
@@ -58,6 +63,10 @@
                 <h3>{{ court.name }}</h3>
 
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+                <p class="discover-card__rating">
+                  <ion-icon name="star"></ion-icon>
+                  <span>{{ reviewBadge(court) }}</span>
+                </p>
 
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">
@@ -97,7 +106,7 @@
             </div>
             <button type="button" class="discover-detail__map-btn" (click)="openMaps(court)">
               <ion-icon name="navigate-outline"></ion-icon>
-              <span>Cómo llegar</span>
+              <span>CÃ³mo llegar</span>
             </button>
           </header>
 
@@ -159,4 +168,38 @@
       }
     </section>
   </div>
+
+  <ion-modal [isOpen]="isRecommendationModalOpen" (didDismiss)="closeRecommendationAssistant()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Asistente de Canchas</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeRecommendationAssistant()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="assistant-box">
+          <ion-item lines="none">
+            <ion-label position="stacked">Que estas buscando?</ion-label>
+            <ion-textarea
+              rows="4"
+              placeholder="Ej: Quiero canchas cerca y baratas para futbol"
+              [(ngModel)]="recommendationPrompt"
+            ></ion-textarea>
+          </ion-item>
+          <ion-button expand="block" [disabled]="isRecommendationLoading" (click)="askForRecommendations()">
+            {{ isRecommendationLoading ? 'Consultando IA...' : 'Buscar recomendaciones' }}
+          </ion-button>
+          @if (recommendationProvider) {
+          <ion-note color="medium">Proveedor IA: {{ recommendationProvider }}</ion-note>
+          }
+          @if (recommendationAnswer) {
+          <p class="assistant-box__answer">{{ recommendationAnswer }}</p>
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

@@ -16,6 +16,7 @@ export interface MessageResponseDTO {
     content: string;
     createdAt: string;
     read: boolean;
+    delivered?: boolean;
 }
 
 /**

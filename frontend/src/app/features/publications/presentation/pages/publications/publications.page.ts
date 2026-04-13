@@ -3,6 +3,7 @@ import { Platform } from "@ionic/angular";
 import { Observable, Subject, finalize, switchMap, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
+import { AskCourtRecommendationsUseCase } from "../../../application/use-cases/ask-court-recommendations.use-case";
 import { CreateCourtReservationUseCase } from "../../../application/use-cases/create-court-reservation.use-case";
 import { GetCourtAvailabilityUseCase } from "../../../application/use-cases/get-court-availability.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
@@ -40,6 +41,12 @@ export class PublicationsPage implements OnInit, OnDestroy {
   selectedCourtId: string | null = null;
   expandedCourtId: string | null = null;
   selectedSlotStartByCourt: Record<string, string | undefined> = {};
+  isRecommendationModalOpen = false;
+  isRecommendationLoading = false;
+  recommendationPrompt = "";
+  recommendationAnswer = "";
+  recommendationProvider: "gemini" | "openrouter" | "none" | null = null;
+  recommendedCourtIds = new Set<string>();
 
   private readonly destroy$ = new Subject<void>();
 
@@ -48,6 +55,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly authState: AuthState,
     private readonly geolocationService: GeolocationService,
     private readonly getSportsUseCase: GetSportsUseCase,
+    private readonly askCourtRecommendationsUseCase: AskCourtRecommendationsUseCase,
     private readonly courtDiscoverState: CourtDiscoverState,
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
@@ -120,6 +128,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return `${court.distanceKm.toFixed(1)} km de ti`;
     }
     return `${court.location.latitude.toFixed(3)}, ${court.location.longitude.toFixed(3)}`;
+  }
+
+  hasReviewScore(court: Court): boolean {
+    return typeof court.reviewScore === "number" && court.reviewScore > 0;
+  }
+
+  reviewBadge(court: Court): string {
+    if (!this.hasReviewScore(court)) {
+      return "Sin reseñas";
+    }
+    return `${court.reviewScore?.toFixed(1)} (${court.reviewCount ?? 0})`;
   }
 
   onDateChange(courtId: string, value: string | null | undefined): void {
@@ -242,12 +261,12 @@ export class PublicationsPage implements OnInit, OnDestroy {
     const todayDate = new Date(`${todayStr}T00:00:00`);
     const selectedDate = new Date(`${selected}T00:00:00`);
 
-    // Calcular la diferencia en días para extender la lista si es necesario
+    // Calcular la diferencia en dÃ­as para extender la lista si es necesario
     const diffMs = selectedDate.getTime() - todayDate.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-    // Mostramos al menos 7 días desde hoy, o hasta 4 días después del seleccionado
-    // Esto permite que el usuario "avance" en la lista al seleccionar los últimos días
+    // Mostramos al menos 7 dÃ­as desde hoy, o hasta 4 dÃ­as despuÃ©s del seleccionado
+    // Esto permite que el usuario "avance" en la lista al seleccionar los Ãºltimos dÃ­as
     const count = Math.min(30, Math.max(7, diffDays + 8));
 
     return Array.from({ length: count }, (_unused, index) => {
@@ -380,11 +399,75 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
+    const preferredRadiusKm = this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15;
     return this.courtDiscoverState.loadDiscoverCourts({
       limit: 20,
-      radiusKm: 15,
+      radiusKm: preferredRadiusKm,
       sort: "relevance",
+      useAI: false,
     });
+  }
+
+  openRecommendationAssistant(): void {
+    this.isRecommendationModalOpen = true;
+    this.isRecommendationLoading = false;
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+  }
+
+  closeRecommendationAssistant(): void {
+    this.isRecommendationModalOpen = false;
+    this.isRecommendationLoading = false;
+    this.recommendationPrompt = "";
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+    this.recommendedCourtIds.clear();
+  }
+
+  askForRecommendations(): void {
+    const prompt = this.recommendationPrompt.trim();
+    if (prompt.length < 3) {
+      this.recommendationAnswer = "Cuentame mas. Ejemplo: canchas cerca y baratas para futbol.";
+      return;
+    }
+
+    this.isRecommendationLoading = true;
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+    this.recommendedCourtIds.clear();
+
+    this.askCourtRecommendationsUseCase
+      .execute({
+        prompt,
+        limit: 3,
+        radiusKm: this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15,
+      })
+      .pipe(
+        finalize(() => {
+          this.isRecommendationLoading = false;
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (result) => {
+          this.recommendationAnswer = result.message;
+          this.recommendationProvider = result.provider;
+          this.recommendedCourtIds = new Set(result.courts.map((court) => court.id));
+          if (result.courts.length > 0) {
+            this.selectedCourtId = result.courts[0].id;
+          }
+        },
+        error: (error: unknown) => {
+          this.recommendationProvider = null;
+          this.recommendationAnswer =
+            error instanceof Error
+              ? error.message
+              : "No se pudo consultar recomendaciones con IA.";
+        },
+      });
+  }
+  isRecommendedCourt(courtId: string): boolean {
+    return this.recommendedCourtIds.has(courtId);
   }
 
   private triggerDiscoverLoad(): void {

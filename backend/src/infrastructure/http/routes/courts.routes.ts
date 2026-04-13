@@ -5,10 +5,12 @@ import {
   courtMetricsQuerySchema,
   courtIdParamSchema,
   createCourtReservationSchema,
+  createCourtReviewSchema,
   createCourtSchema,
   discoverCourtsQuerySchema,
   getMyCourtReservationsQuerySchema,
   getCourtAvailabilityQuerySchema,
+  recommendationChatSchema,
   updateCourtAvailabilitySchema,
   updateCourtSchema,
 } from "application/schemas/court.schema";
@@ -139,6 +141,13 @@ export function createCourtRoutes(): Router {
     (req, res, next) => courtController.discover(req, res, next),
   );
 
+  router.post(
+    "/courts/recommendations/chat",
+    firebaseAuthMiddleware(),
+    validateBody(recommendationChatSchema),
+    (req, res, next) => courtController.recommendationsChat(req as never, res, next),
+  );
+
   router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>
     courtController.getMine(req, res, next),
   );
@@ -182,6 +191,13 @@ export function createCourtRoutes(): Router {
     validateParams(courtIdParamSchema),
     validateBody(createCourtReservationSchema),
     (req, res, next) => courtController.createReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/review",
+    firebaseAuthMiddleware(),
+    validateBody(createCourtReviewSchema),
+    (req, res, next) => courtController.createReview(req as never, res, next),
   );
 
   router.post(

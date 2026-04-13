@@ -33,6 +33,7 @@ export class AuthMapper {
                 ? {
                     favoriteSportIds: dto.athletePreferences.favoriteSportIds ?? [],
                     baseLocation: dto.athletePreferences.baseLocation ?? null,
+                    preferredRadiusKm: dto.athletePreferences.preferredRadiusKm ?? 15,
                     updatedAt: dto.athletePreferences.updatedAt
                         ? new Date(dto.athletePreferences.updatedAt)
                         : new Date(),

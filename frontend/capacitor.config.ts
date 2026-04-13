@@ -13,7 +13,7 @@ const iosPresentationOptions = appEnvironment.iosPushPresentationEnabled
 
 const config: CapacitorConfig = {
   appId: 'app.mobile.starter',
-  appName: 'frontend',
+  appName: 'Kancha',
   webDir: 'www',
   "plugins": {
     "Keyboard": {
@@ -26,3 +26,4 @@ const config: CapacitorConfig = {
 };
 
 export default config;
+

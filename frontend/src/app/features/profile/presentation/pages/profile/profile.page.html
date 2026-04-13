@@ -140,6 +140,11 @@
                   <span>Ubicacion base</span>
                   <p>{{ athleteLocationSummary() }}</p>
                 </div>
+
+                <div class="athlete-preferences__summary-block">
+                  <span>Radio de busqueda</span>
+                  <p>{{ preferredRadiusKm }} km</p>
+                </div>
               </div>
             } @else {
               <div class="athlete-preferences__sports">
@@ -171,6 +176,14 @@
                 [(ngModel)]="baseAddress"
                 placeholder="Av. Principal y calle secundaria"
               ></ion-textarea>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-label position="stacked">Radio maximo para descubrir canchas</ion-label>
+              <ion-select [(ngModel)]="preferredRadiusKm" interface="popover" placeholder="Selecciona radio">
+                @for (radius of radiusOptions; track radius) {
+                  <ion-select-option [value]="radius">{{ radius }} km</ion-select-option>
+                }
+              </ion-select>
             </ion-item>
             <ion-button
               expand="block"

@@ -27,6 +27,24 @@
     gap: 10px;
 }
 
+.discover__assistant-btn {
+    margin-top: 12px;
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+    border-radius: 999px;
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+    color: var(--ion-color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+
+    ion-icon {
+        font-size: 16px;
+    }
+}
+
 // ─── Section Headers ───
 .discover__header,
 .my-reservations__header {
@@ -209,6 +227,10 @@
 
     &--selected {
         box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.18), 0 10px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    &--recommended {
+        box-shadow: 0 0 0 2px rgba(var(--ion-color-success-rgb), 0.28), 0 10px 28px rgba(15, 23, 42, 0.10);
     }
 }
 
@@ -734,4 +756,45 @@ body.dark {
     .my-reservations__item {
         background: var(--app-surface);
     }
+}
+
+.discover-card__rating {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.92);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+
+    ion-icon {
+        font-size: 12px;
+        color: #fbbf24;
+    }
+}
+
+.discover-card__reason {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 90%;
+}
+
+.assistant-box {
+    display: grid;
+    gap: 12px;
+}
+
+.assistant-box__answer {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--app-text-primary);
+    background: rgba(var(--ion-color-success-rgb), 0.08);
+    border: 1px solid rgba(var(--ion-color-success-rgb), 0.25);
 }

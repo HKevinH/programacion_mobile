@@ -173,6 +173,7 @@ export class AuthState {
             city?: string;
             address?: string;
         } | null;
+        preferredRadiusKm?: number;
     }): Observable<User> {
         this.patchState({ isLoading: true, error: null });
         return this.updateAthletePreferencesUseCase.execute(params).pipe(

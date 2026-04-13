@@ -38,4 +38,8 @@ export class RolePermissionService {
   canSeeAthleteReservationsFab(role: UserRole | null | undefined): boolean {
     return role === "athlete";
   }
+
+  canSeeAdminSportFab(role: UserRole | null | undefined): boolean {
+    return role === "admin";
+  }
 }

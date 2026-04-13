@@ -242,7 +242,7 @@
 .athlete-fab__trigger {
   --background: var(--app-gradient-primary);
   --color: var(--ion-color-primary-contrast, #fff);
-  --box-shadow: var(--app-shadow-lg);
+  // --box-shadow: var(--app-shadow-lg);
   --border-radius: 100%;
 
   width: 56px;
@@ -260,6 +260,42 @@
 
   ion-icon {
     font-size: 26px;
+  }
+}
+
+.admin-fab-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
+  z-index: 90;
+  display: block;
+}
+
+.admin-fab__fab {
+  position: relative;
+  z-index: 92;
+}
+
+.admin-fab__trigger {
+  --background: linear-gradient(135deg, #0f766e, #14b8a6);
+  --color: #fff;
+  --border-radius: 100%;
+
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  box-shadow: var(--app-shadow-xl);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease;
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  ion-icon {
+    font-size: 24px;
   }
 }
 

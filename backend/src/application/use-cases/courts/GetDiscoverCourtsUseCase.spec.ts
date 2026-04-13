@@ -6,12 +6,16 @@ import { Logger } from '../../../shared/logger/Logger';
 import { Court } from '../../../domain/entities/Court';
 import { User, UserRole } from '../../../domain/entities/User';
 import { UserNotFoundError } from '../../../domain/errors/DomainErrors';
+import { CourtReviewRepository } from '../../../domain/repositories/CourtReviewRepository';
+import { CourtRecommendationAIService } from '../../../application/ports/CourtRecommendationAIService';
 
 describe('GetDiscoverCourtsUseCase', () => {
     let getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase;
     let mockCourtRepository: jest.Mocked<CourtRepository>;
     let mockUserRepository: jest.Mocked<UserRepository>;
     let mockLogger: jest.Mocked<Logger>;
+    let mockCourtReviewRepository: jest.Mocked<CourtReviewRepository>;
+    let mockRecommendationAIService: jest.Mocked<CourtRecommendationAIService>;
 
     const athleteWithoutPreferences = User.create({
         id: 'user-1',
@@ -29,7 +33,7 @@ describe('GetDiscoverCourtsUseCase', () => {
         athletePreferences: {
             favoriteSportIds: ['sport-1'],
             baseLocation: { latitude: 0, longitude: 0 },
-
+            preferredRadiusKm: 15,
             updatedAt: new Date()
         }
     });
@@ -74,9 +78,20 @@ describe('GetDiscoverCourtsUseCase', () => {
             info: jest.fn(), error: jest.fn(), warn: jest.fn(), debug: jest.fn(),
         } as any;
 
+        mockCourtReviewRepository = {
+            findSignalsByCourtIds: jest.fn().mockResolvedValue(new Map()),
+        } as any;
+
+        mockRecommendationAIService = {
+            rankCandidates: jest.fn().mockResolvedValue(new Map()),
+            chatRecommendations: jest.fn().mockResolvedValue({ message: null, suggestions: [] }),
+        } as any;
+
         getDiscoverCourtsUseCase = new GetDiscoverCourtsUseCase(
             mockUserRepository,
             mockCourtRepository,
+            mockCourtReviewRepository,
+            mockRecommendationAIService,
             mockLogger
         );
     });

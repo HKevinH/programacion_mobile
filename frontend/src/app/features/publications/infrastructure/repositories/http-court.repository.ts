@@ -5,15 +5,18 @@ import { ApiResponse } from "../../application/dtos/sport.dto";
 import {
   CourtAvailabilityConfigDto,
   CourtAvailabilityResponseDto,
+  CourtReviewResponseDto,
   CourtReservationResponseDto,
   CourtResponseDto,
   CourtUsageMetricsDto,
   DiscoverCourtsResponseDto,
+  RecommendationChatResponseDto,
 } from "../../application/dtos/court.dto";
 import {
   Court,
   CourtAvailability,
   CourtAvailabilityConfig,
+  CourtReview,
   CourtReservation,
   CourtUsageMetrics,
 } from "../../domain/entities/court.entity";
@@ -21,6 +24,7 @@ import {
   CourtRepository,
   CreateCourtParams,
   DiscoverCourtsResult,
+  RecommendationChatResult,
 } from "../../domain/repositories/court.repository";
 import { CourtMapper } from "../mappers/court.mapper";
 
@@ -61,11 +65,13 @@ export class HttpCourtRepository extends CourtRepository {
     limit?: number;
     radiusKm?: number;
     sort?: "relevance" | "date";
+    useAI?: boolean;
   }): Observable<DiscoverCourtsResult> {
     const query = new URLSearchParams();
     if (params?.limit) query.set("limit", String(params.limit));
     if (params?.radiusKm) query.set("radiusKm", String(params.radiusKm));
     if (params?.sort) query.set("sort", params.sort);
+    if (typeof params?.useAI === "boolean") query.set("useAI", String(params.useAI));
     const queryString = query.toString();
     const endpoint = queryString.length > 0
       ? `/courts/discover?${queryString}`
@@ -78,6 +84,25 @@ export class HttpCourtRepository extends CourtRepository {
           courts: res.data.courts.map((court) => CourtMapper.toDomainCourt(court)),
           personalizationApplied: res.data.personalizationApplied,
           profileHints: res.data.profileHints,
+        })),
+      );
+  }
+
+  chatRecommendations(input: {
+    prompt: string;
+    limit?: number;
+    radiusKm?: number;
+  }): Observable<RecommendationChatResult> {
+    return this.api
+      .post<ApiResponse<RecommendationChatResponseDto>>(
+        "/courts/recommendations/chat",
+        input,
+      )
+      .pipe(
+        map((res) => ({
+          message: res.data.message,
+          courts: res.data.courts.map((court) => CourtMapper.toDomainCourt(court)),
+          provider: res.data.provider,
         })),
       );
   }
@@ -119,6 +144,18 @@ export class HttpCourtRepository extends CourtRepository {
         {},
       )
       .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
+  submitReview(
+    reservationId: string,
+    input: { rating: number; comment?: string },
+  ): Observable<CourtReview> {
+    return this.api
+      .post<ApiResponse<CourtReviewResponseDto>>(
+        `/reservations/${reservationId}/review`,
+        input,
+      )
+      .pipe(map((res) => CourtMapper.toDomainReview(res.data)));
   }
 
   updateAvailabilityConfig(

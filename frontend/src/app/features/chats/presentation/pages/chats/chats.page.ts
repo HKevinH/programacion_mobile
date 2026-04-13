@@ -124,11 +124,14 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     getMessageCheckIcon(message: Message): string {
-        return message.read ? 'checkmark-done-outline' : 'checkmark-outline';
+        if (message.read) return 'checkmark-done-outline';
+        if (message.delivered) return 'checkmark-done-outline';
+        return 'checkmark-outline';
     }
 
     getMessageCheckColor(message: Message): string {
-        return message.read ? 'primary' : 'medium';
+        if (message.read) return 'primary';
+        return 'medium';
     }
 
     goBackToChats(): void {
