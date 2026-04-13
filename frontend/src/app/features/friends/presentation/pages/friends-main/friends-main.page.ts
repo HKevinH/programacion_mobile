@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ToastController } from '@ionic/angular';
+import { ToastController, AlertController } from '@ionic/angular';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FriendState } from '../../state/friend.state';
@@ -31,6 +31,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     userSearchResults: UserCardData[] = [];
     userSearching = false;
     userSearchError = '';
+    activeUserActionId: string | null = null;
     private userSearchSubject = new Subject<string>();
     private friendIds = new Set<string>();
     private sentRequestReceiverIds = new Set<string>();
@@ -42,6 +43,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         private readonly friendState: FriendState,
         private readonly userSearchService: UserSearchService,
         private readonly toastController: ToastController,
+        private readonly alertController: AlertController,
         private readonly router: Router,
         private readonly route: ActivatedRoute,
     ) {}
@@ -190,20 +192,39 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         }
         if (event.actionId !== 'send-request') return;
         if (this.getRelationshipStatus(event.user.id) !== 'none') return;
+        if (this.activeUserActionId) return;
+
+        this.activeUserActionId = event.user.id;
 
         this.friendState.sendFriendRequest(event.user.id).subscribe({
             next: async () => {
+                this.activeUserActionId = null;
                 this.sentRequestReceiverIds.add(event.user.id);
                 this.applySearchRelationshipStatuses();
-                const toast = await this.toastController.create({
-                    message: 'Solicitud de amistad enviada',
-                    duration: 2000,
-                    color: 'success',
-                    position: 'top',
+                
+                const alert = await this.alertController.create({
+                    header: '¡Solicitud Enviada!',
+                    message: `Se ha enviado una solicitud de amistad a ${event.user.name}.`,
+                    buttons: [
+                        {
+                            text: 'Ver solicitudes enviadas',
+                            handler: () => {
+                                this.activeTab = 'requests';
+                                // Forzamos el scroll o refresco si es necesario
+                                this.friendState.refreshAll().subscribe();
+                            }
+                        },
+                        {
+                            text: 'Cerrar',
+                            role: 'cancel'
+                        }
+                    ],
+                    cssClass: 'app-alert'
                 });
-                await toast.present();
+                await alert.present();
             },
             error: async (err) => {
+                this.activeUserActionId = null;
                 let msg = 'Error al enviar solicitud';
                 if (err && err.error && err.error.message) {
                     if (err.error.message.includes('pendiente')) {
