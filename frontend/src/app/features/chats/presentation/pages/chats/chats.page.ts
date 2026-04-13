@@ -146,7 +146,7 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     ngOnDestroy(): void {
         this.emitTypingStop();
-        // this.tabState.show();
+        this.tabState.show();
         this.chatState.clearActiveConversation();
         this.destroy$.next();
         this.destroy$.complete();

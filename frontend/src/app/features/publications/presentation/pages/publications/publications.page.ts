@@ -261,12 +261,12 @@ export class PublicationsPage implements OnInit, OnDestroy {
     const todayDate = new Date(`${todayStr}T00:00:00`);
     const selectedDate = new Date(`${selected}T00:00:00`);
 
-    // Calcular la diferencia en dÃ­as para extender la lista si es necesario
+    // Calcular la diferencia en días para extender la lista si es necesario
     const diffMs = selectedDate.getTime() - todayDate.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-    // Mostramos al menos 7 dÃ­as desde hoy, o hasta 4 dÃ­as despuÃ©s del seleccionado
-    // Esto permite que el usuario "avance" en la lista al seleccionar los Ãºltimos dÃ­as
+    // Mostramos al menos 7 días desde hoy, o hasta 4 días después del seleccionado
+    // Esto permite que el usuario "avance" en la lista al seleccionar los últimos días
     const count = Math.min(30, Math.max(7, diffDays + 8));
 
     return Array.from({ length: count }, (_unused, index) => {
@@ -313,7 +313,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       (slot) => slot.startAt.toISOString() === selectedStartAt,
     );
     if (!selectedSlot || selectedSlot.status !== "AVAILABLE") {
-      this.reservationMessageByCourt[court.id] = "El horario ya no esta disponible";
+      this.reservationMessageByCourt[court.id] = "El horario ya no está disponible";
       return;
     }
     this.reserveSlot(court, selectedSlot);
@@ -427,7 +427,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   askForRecommendations(): void {
     const prompt = this.recommendationPrompt.trim();
     if (prompt.length < 3) {
-      this.recommendationAnswer = "Cuentame mas. Ejemplo: canchas cerca y baratas para futbol.";
+      this.recommendationAnswer = "Cuéntame más. Ejemplo: canchas cerca y baratas para fútbol.";
       return;
     }
 

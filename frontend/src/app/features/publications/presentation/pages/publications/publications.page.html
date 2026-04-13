@@ -6,7 +6,7 @@
       <div class="discover__intro">
         <header class="discover__header">
           <h2>Descubrir</h2>
-          <p>Explora canchas segun tus preferencias y ubicacion.</p>
+          <p>Explora canchas según tus preferencias y ubicación.</p>
           <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
             <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
             <span>Pedir recomendaciones</span>
@@ -16,7 +16,7 @@
         <div class="discover__status-stack">
           @if ((profileHints$ | async)?.shouldSuggestProfileCompletion) {
           <ion-note class="discover__hint">
-            Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+            Completa tus deportes favoritos y ubicación en tu perfil para mejorar las recomendaciones.
           </ion-note>
           }
 
@@ -106,7 +106,7 @@
             </div>
             <button type="button" class="discover-detail__map-btn" (click)="openMaps(court)">
               <ion-icon name="navigate-outline"></ion-icon>
-              <span>CÃ³mo llegar</span>
+              <span>Cómo llegar</span>
             </button>
           </header>
 
@@ -161,7 +161,7 @@
 
       @if (courts.length === 0) {
       <p class="discover__empty">
-        Aun no hay canchas publicadas.
+        Aún no hay canchas publicadas.
       </p>
       }
       }
@@ -182,10 +182,10 @@
       <ion-content class="ion-padding">
         <div class="assistant-box">
           <ion-item lines="none">
-            <ion-label position="stacked">Que estas buscando?</ion-label>
+            <ion-label position="stacked">¿Qué estás buscando?</ion-label>
             <ion-textarea
               rows="4"
-              placeholder="Ej: Quiero canchas cerca y baratas para futbol"
+              placeholder="Ej: Quiero canchas cerca y baratas para fútbol"
               [(ngModel)]="recommendationPrompt"
             ></ion-textarea>
           </ion-item>

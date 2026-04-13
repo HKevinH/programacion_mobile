@@ -35,11 +35,17 @@
     box-sizing: border-box;
 }
 
+html, 
+body, 
+ion-app {
+    background: var(--app-background) !important;
+    height: 100%;
+}
+
 body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: var(--app-font-family);
-    background: var(--app-background);
+    font-family: 'Poppins';
     color: var(--app-text-primary);
 }
 
