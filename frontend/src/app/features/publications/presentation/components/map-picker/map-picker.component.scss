@@ -59,6 +59,30 @@
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
+:host ::ng-deep .map-picker-pin {
+  background: transparent;
+  border: none;
+}
+
+:host ::ng-deep .map-picker-pin__dot {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+}
+
+:host ::ng-deep .map-picker-pin__tip {
+  width: 0;
+  height: 0;
+  margin: -2px auto 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 12px solid #ef4444;
+}
+
 .map-picker--fullscreen {
   height: min(68vh, 720px);
   border-radius: 16px;
