@@ -8,7 +8,7 @@ import { ChatsListPage } from './pages/chats-list/chats-list.page';
 import { SharedModule } from '../../../shared/shared.module';
 const routes: Routes = [
     { path: '', component: ChatsListPage },
-    { path: 'chat', component: ChatsPage },
+    { path: 'chat', component: ChatsPage, data: { hideTabs: true } },
 ];
 
 @NgModule({

@@ -35,7 +35,7 @@ export class RegisterPage implements OnInit, OnDestroy {
             displayName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
             lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
             email: ['', [Validators.required, Validators.email]],
-            password: ['', [Validators.required, Validators.minLength(Password.MIN_LENGTH), this.passwordStrengthValidator]],
+            password: ['', [Validators.required, this.passwordStrengthValidator]],
             confirmPassword: ['', [Validators.required]],
             birthDate: ['', [Validators.required]],
             role: ['', [Validators.required]],

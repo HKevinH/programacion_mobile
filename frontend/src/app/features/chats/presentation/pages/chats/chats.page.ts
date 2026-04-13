@@ -5,7 +5,6 @@ import { Message } from '../../../domain/entities/message.entity';
 import { IonContent } from '@ionic/angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TabsService } from 'src/app/core/services/tabs.service';
 
 @Component({
     selector: 'app-chats',
@@ -31,7 +30,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
         private readonly route: ActivatedRoute,
         private readonly chatState: ChatState,
         private readonly router: Router,
-        private tabState: TabsService
     ) { }
 
     ngOnInit(): void {
@@ -66,9 +64,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
                     this.pendingScroll = true;
                 }
             });
-
-        this.tabState.hide();
-
     }
 
     ngAfterViewChecked(): void {
@@ -136,7 +131,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     goBackToChats(): void {
         this.chatState.clearActiveConversation();
-        this.tabState.show();
         this.router.navigateByUrl('/home/chats');
     }
 
@@ -146,7 +140,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     ngOnDestroy(): void {
         this.emitTypingStop();
-        this.tabState.show();
         this.chatState.clearActiveConversation();
         this.destroy$.next();
         this.destroy$.complete();

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { map } from 'rxjs';
+import { Component, OnInit } from '@angular/core';
+import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
 import { AuthState } from '../../../features/auth/presentation/state/auth.state';
 import { AppTabConfig, RolePermissionService } from '../../../core/services/role-permission.service';
@@ -15,7 +16,7 @@ import { AppTabConfig, RolePermissionService } from '../../../core/services/role
     styleUrls: ['./main-tabs.component.scss'],
     standalone: false,
 })
-export class MainTabsComponent {
+export class MainTabsComponent implements OnInit {
 
     showTabs = this.tabState._showTabs.asReadonly();
     readonly tabs$ = this.authState.user$.pipe(
@@ -36,7 +37,36 @@ export class MainTabsComponent {
         private tabState: TabsService,
         private readonly authState: AuthState,
         private readonly rolePermissionService: RolePermissionService,
+        private readonly router: Router,
     ) { }
+
+    ngOnInit(): void {
+        this.router.events.pipe(
+            filter(event => event instanceof NavigationEnd)
+        ).subscribe(() => {
+            const root = this.router.routerState.snapshot.root;
+            const shouldHide = this.checkHideTabs(root);
+            if (shouldHide) {
+                this.tabState.hide();
+            } else {
+                this.tabState.show();
+            }
+        });
+    }
+
+    private checkHideTabs(route: ActivatedRouteSnapshot): boolean {
+        if (route.data && route.data['hideTabs']) {
+            return true;
+        }
+        if (route.children) {
+            for (const child of route.children) {
+                if (this.checkHideTabs(child)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     trackByTab(_index: number, tab: AppTabConfig): string {
         return tab.tab;
