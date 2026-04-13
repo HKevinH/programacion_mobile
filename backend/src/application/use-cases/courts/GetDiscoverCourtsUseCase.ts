@@ -3,11 +3,13 @@ import {
   DiscoverCourtResponseDTO,
   DiscoverCourtsResponseDTO,
 } from "application/dto/CourtDTO";
-import { UserRole } from "domain/entities/User";
+import { CourtRecommendationAIService } from "application/ports/CourtRecommendationAIService";
 import { Court } from "domain/entities/Court";
-import { UserRepository } from "domain/repositories/UserRepository";
-import { CourtRepository } from "domain/repositories/CourtRepository";
 import { UserNotFoundError } from "domain/errors/DomainErrors";
+import { CourtRepository } from "domain/repositories/CourtRepository";
+import { CourtReviewRepository, CourtReviewSignal } from "domain/repositories/CourtReviewRepository";
+import { UserRepository } from "domain/repositories/UserRepository";
+import { UserRole } from "domain/entities/User";
 import { Logger } from "shared/logger/Logger";
 
 export interface GetDiscoverCourtsInput {
@@ -15,6 +17,7 @@ export interface GetDiscoverCourtsInput {
   limit?: number;
   radiusKm?: number;
   sort?: "relevance" | "date";
+  useAI?: boolean;
 }
 
 interface RankedCourt {
@@ -24,6 +27,14 @@ interface RankedCourt {
   matchReason: DiscoverCourtResponseDTO["matchReason"];
 }
 
+interface EnrichedRankedCourt extends RankedCourt {
+  reviewScore: number | null;
+  reviewCount: number;
+  aiReason: string | null;
+  aiScore: number | null;
+  finalScore: number;
+}
+
 @injectable()
 export class GetDiscoverCourtsUseCase {
   constructor(
@@ -31,6 +42,10 @@ export class GetDiscoverCourtsUseCase {
     private readonly userRepository: UserRepository,
     @inject("CourtRepository")
     private readonly courtRepository: CourtRepository,
+    @inject("CourtReviewRepository")
+    private readonly courtReviewRepository: CourtReviewRepository,
+    @inject("CourtRecommendationAIService")
+    private readonly recommendationAIService: CourtRecommendationAIService,
     @inject("Logger")
     private readonly logger: Logger,
   ) {}
@@ -50,6 +65,7 @@ export class GetDiscoverCourtsUseCase {
         ? Math.min(input.radiusKm ?? 15, 100)
         : 15;
     const sort = input.sort ?? "relevance";
+    const useAI = input.useAI ?? true;
 
     const preferences = user.athletePreferences;
     const favoriteSportIds = preferences?.favoriteSportIds ?? [];
@@ -68,6 +84,10 @@ export class GetDiscoverCourtsUseCase {
           distanceKm: null,
           relevanceScore: 0,
           matchReason: "fallback_recent",
+          reviewScore: null,
+          reviewCount: 0,
+          aiReason: null,
+          aiScore: null,
         })),
         personalizationApplied: false,
         profileHints: {
@@ -126,21 +146,62 @@ export class GetDiscoverCourtsUseCase {
           matchReason: "fallback_recent",
         });
         selectedIds.add(court.id);
-        if (merged.length >= safeLimit) {
+        if (merged.length >= safeLimit * 2) {
           break;
         }
       }
     }
 
-    const responseCourts = merged.slice(0, safeLimit).map((item) => ({
+    const candidatePool = merged.slice(0, safeLimit * 2);
+    const reviewSignals = await this.courtReviewRepository.findSignalsByCourtIds(
+      candidatePool.map((item) => item.court.id),
+    );
+
+    const aiSuggestions =
+      sort === "relevance" && useAI
+        ? await this.recommendationAIService.rankCandidates({
+            favoriteSportIds,
+            radiusKm,
+            limit: safeLimit,
+            candidates: candidatePool.map((item) => {
+              const reviewSignal = reviewSignals.get(item.court.id);
+              return {
+                courtId: item.court.id,
+                name: item.court.name,
+                description: item.court.description,
+                distanceKm: item.distanceKm,
+                heuristicScore: Number(item.relevanceScore.toFixed(3)),
+                averageRating: reviewSignal?.averageRating ?? null,
+                reviewCount: reviewSignal?.reviewCount ?? 0,
+              };
+            }),
+          })
+        : new Map();
+
+    const enriched = candidatePool.map((item) =>
+      this.enrichRankedCourt(item, reviewSignals.get(item.court.id), aiSuggestions.get(item.court.id)),
+    );
+
+    let selected: EnrichedRankedCourt[] = enriched;
+    if (sort === "date") {
+      selected = enriched.sort((a, b) => b.court.createdAt.getTime() - a.court.createdAt.getTime());
+    } else {
+      selected = enriched.sort((a, b) => b.finalScore - a.finalScore);
+    }
+
+    const responseCourts = selected.slice(0, safeLimit).map((item) => ({
       ...item.court.toPrimitives(),
       distanceKm: item.distanceKm,
-      relevanceScore: Number(item.relevanceScore.toFixed(3)),
+      relevanceScore: Number(item.finalScore.toFixed(3)),
       matchReason: item.matchReason,
+      reviewScore: item.reviewScore,
+      reviewCount: item.reviewCount,
+      aiReason: item.aiReason,
+      aiScore: item.aiScore,
     }));
 
     this.logger.info(
-      `[GetDiscoverCourts] user=${input.requesterUserId} personalized=${responseCourts.length}`,
+      `[GetDiscoverCourts] user=${input.requesterUserId} personalized=${responseCourts.length} ai=${aiSuggestions.size > 0}`,
     );
 
     return {
@@ -152,6 +213,37 @@ export class GetDiscoverCourtsUseCase {
         shouldSuggestProfileCompletion: false,
       },
     };
+  }
+
+  private enrichRankedCourt(
+    item: RankedCourt,
+    reviewSignal?: CourtReviewSignal,
+    aiSuggestion?: { score: number; reason: string },
+  ): EnrichedRankedCourt {
+    const reviewAverage = reviewSignal?.averageRating ?? null;
+    const reviewCount = reviewSignal?.reviewCount ?? 0;
+    const reviewBoost = this.calculateReviewBoost(reviewAverage, reviewCount);
+    const aiBoost = aiSuggestion ? aiSuggestion.score * 0.25 : 0;
+    const finalScore = item.relevanceScore + reviewBoost + aiBoost;
+
+    return {
+      ...item,
+      reviewScore: reviewAverage,
+      reviewCount,
+      aiReason: aiSuggestion?.reason ?? null,
+      aiScore: aiSuggestion ? Number(aiSuggestion.score.toFixed(3)) : null,
+      finalScore: Number(finalScore.toFixed(3)),
+    };
+  }
+
+  private calculateReviewBoost(averageRating: number | null, reviewCount: number): number {
+    if (averageRating === null || reviewCount <= 0) {
+      return 0;
+    }
+
+    const normalizedRating = Math.max(0, Math.min(1, averageRating / 5));
+    const confidence = Math.min(1, reviewCount / 20);
+    return Number((normalizedRating * confidence * 0.25).toFixed(3));
   }
 
   private rankCourt(
@@ -168,8 +260,7 @@ export class GetDiscoverCourtsUseCase {
     const recencyScore = this.calculateRecencyScore(court.createdAt);
 
     const relevanceScore = sportMatchScore + distanceScore + recencyScore;
-    const matchReason =
-      distanceKm <= radiusKm ? "sport_and_distance" : "sport_only";
+    const matchReason = distanceKm <= radiusKm ? "sport_and_distance" : "sport_only";
 
     return {
       court,

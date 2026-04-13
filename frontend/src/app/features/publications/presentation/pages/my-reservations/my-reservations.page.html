@@ -56,6 +56,56 @@
                     {{ reservation.startAt | date:'shortTime' }} - {{ reservation.endAt | date:'shortTime' }}
                   </p>
                 </div>
+
+                @if (reservation.hasReview) {
+                  <div class="my-reservations-page__review-readonly">
+                    <p>
+                      <strong>Tu reseña:</strong> {{ reservation.reviewRating || 0 }}/5
+                    </p>
+                    @if (reservation.reviewComment) {
+                      <p class="my-reservations-page__review-comment">{{ reservation.reviewComment }}</p>
+                    }
+                  </div>
+                }
+
+                @if (canReview(reservation)) {
+                  <div class="my-reservations-page__review-form">
+                    <ion-item lines="none">
+                      <ion-label position="stacked">Calificación</ion-label>
+                      <ion-select [(ngModel)]="getReviewDraft(reservation.id).rating" interface="popover">
+                        <ion-select-option [value]="5">5 - Excelente</ion-select-option>
+                        <ion-select-option [value]="4">4 - Muy buena</ion-select-option>
+                        <ion-select-option [value]="3">3 - Buena</ion-select-option>
+                        <ion-select-option [value]="2">2 - Regular</ion-select-option>
+                        <ion-select-option [value]="1">1 - Mala</ion-select-option>
+                      </ion-select>
+                    </ion-item>
+
+                    <ion-item lines="none">
+                      <ion-label position="stacked">Comentario (opcional)</ion-label>
+                      <ion-textarea
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Cuenta tu experiencia en esta cancha"
+                        [(ngModel)]="getReviewDraft(reservation.id).comment"
+                      ></ion-textarea>
+                    </ion-item>
+
+                    <ion-button
+                      size="small"
+                      (click)="submitReview(reservation)"
+                      [disabled]="reviewSubmittingByReservationId[reservation.id]"
+                    >
+                      {{ reviewSubmittingByReservationId[reservation.id] ? 'Enviando...' : 'Enviar reseña' }}
+                    </ion-button>
+
+                    @if (reviewMessageByReservationId[reservation.id]) {
+                      <small class="my-reservations-page__review-message">
+                        {{ reviewMessageByReservationId[reservation.id] }}
+                      </small>
+                    }
+                  </div>
+                }
               </div>
             </article>
           }

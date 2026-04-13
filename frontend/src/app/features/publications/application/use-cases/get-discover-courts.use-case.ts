@@ -10,6 +10,7 @@ export class GetDiscoverCourtsUseCase {
     limit?: number;
     radiusKm?: number;
     sort?: "relevance" | "date";
+    useAI?: boolean;
   }): Observable<DiscoverCourtsResult> {
     return this.repository.getDiscover(params);
   }

@@ -59,6 +59,7 @@ export class CourtDiscoverState {
     limit?: number;
     radiusKm?: number;
     sort?: "relevance" | "date";
+    useAI?: boolean;
   }): Observable<Court[]> {
     this.patchState({ isLoading: true, error: null });
     return this.getDiscoverCourtsUseCase.execute(params).pipe(

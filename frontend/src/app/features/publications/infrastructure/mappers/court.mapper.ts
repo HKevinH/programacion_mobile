@@ -1,6 +1,7 @@
 import {
   CourtAvailabilityConfigDto,
   CourtAvailabilityResponseDto,
+  CourtReviewResponseDto,
   CourtReservationResponseDto,
   CourtResponseDto,
   CourtUsageMetricsDto,
@@ -9,6 +10,7 @@ import {
   Court,
   CourtAvailability,
   CourtAvailabilityConfig,
+  CourtReview,
   CourtReservation,
   CourtUsageMetrics,
   createCourt,
@@ -33,6 +35,10 @@ export class CourtMapper {
       distanceKm: dto.distanceKm ?? null,
       relevanceScore: dto.relevanceScore ?? 0,
       matchReason: dto.matchReason ?? "fallback_recent",
+      reviewScore: dto.reviewScore ?? null,
+      reviewCount: dto.reviewCount ?? 0,
+      aiReason: dto.aiReason ?? null,
+      aiScore: dto.aiScore ?? null,
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
     });
@@ -62,9 +68,25 @@ export class CourtMapper {
       endAt: new Date(dto.endAt),
       status: dto.status,
       displayStatus: dto.displayStatus,
+      hasReview: dto.hasReview ?? false,
+      reviewRating: dto.reviewRating ?? null,
+      reviewComment: dto.reviewComment ?? null,
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
       cancelledAt: dto.cancelledAt ? new Date(dto.cancelledAt) : null,
+    };
+  }
+
+  static toDomainReview(dto: CourtReviewResponseDto): CourtReview {
+    return {
+      id: dto.id,
+      reservationId: dto.reservationId,
+      courtId: dto.courtId,
+      athleteId: dto.athleteId,
+      rating: dto.rating,
+      comment: dto.comment,
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
     };
   }
 

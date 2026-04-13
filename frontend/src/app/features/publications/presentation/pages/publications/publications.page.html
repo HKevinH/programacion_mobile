@@ -58,6 +58,14 @@
                 <h3>{{ court.name }}</h3>
 
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+                <p class="discover-card__rating">
+                  <ion-icon name="star"></ion-icon>
+                  <span>{{ reviewBadge(court) }}</span>
+                </p>
+
+                @if (recommendationReason(court); as reason) {
+                <p class="discover-card__reason">{{ reason }}</p>
+                }
 
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">

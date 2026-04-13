@@ -55,6 +55,7 @@ export const discoverCourtsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(30).optional(),
   radiusKm: z.coerce.number().min(1).max(100).optional(),
   sort: z.enum(["relevance", "date"]).optional(),
+  useAI: z.coerce.boolean().optional(),
 });
 
 const hhmmSchema = z
@@ -103,6 +104,11 @@ export const createCourtReservationSchema = z.object({
     }),
 });
 
+export const createCourtReviewSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().max(500).optional(),
+});
+
 export const courtMetricsQuerySchema = z
   .object({
     from: z
@@ -132,5 +138,6 @@ export type DiscoverCourtsQuery = z.infer<typeof discoverCourtsQuerySchema>;
 export type UpdateCourtAvailabilityInput = z.infer<typeof updateCourtAvailabilitySchema>;
 export type GetCourtAvailabilityQuery = z.infer<typeof getCourtAvailabilityQuerySchema>;
 export type CreateCourtReservationInput = z.infer<typeof createCourtReservationSchema>;
+export type CreateCourtReviewInput = z.infer<typeof createCourtReviewSchema>;
 export type CourtMetricsQuery = z.infer<typeof courtMetricsQuerySchema>;
 export type GetMyCourtReservationsQuery = z.infer<typeof getMyCourtReservationsQuerySchema>;

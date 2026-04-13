@@ -5,6 +5,7 @@ import { ApiResponse } from "../../application/dtos/sport.dto";
 import {
   CourtAvailabilityConfigDto,
   CourtAvailabilityResponseDto,
+  CourtReviewResponseDto,
   CourtReservationResponseDto,
   CourtResponseDto,
   CourtUsageMetricsDto,
@@ -14,6 +15,7 @@ import {
   Court,
   CourtAvailability,
   CourtAvailabilityConfig,
+  CourtReview,
   CourtReservation,
   CourtUsageMetrics,
 } from "../../domain/entities/court.entity";
@@ -61,11 +63,13 @@ export class HttpCourtRepository extends CourtRepository {
     limit?: number;
     radiusKm?: number;
     sort?: "relevance" | "date";
+    useAI?: boolean;
   }): Observable<DiscoverCourtsResult> {
     const query = new URLSearchParams();
     if (params?.limit) query.set("limit", String(params.limit));
     if (params?.radiusKm) query.set("radiusKm", String(params.radiusKm));
     if (params?.sort) query.set("sort", params.sort);
+    if (typeof params?.useAI === "boolean") query.set("useAI", String(params.useAI));
     const queryString = query.toString();
     const endpoint = queryString.length > 0
       ? `/courts/discover?${queryString}`
@@ -119,6 +123,18 @@ export class HttpCourtRepository extends CourtRepository {
         {},
       )
       .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
+  submitReview(
+    reservationId: string,
+    input: { rating: number; comment?: string },
+  ): Observable<CourtReview> {
+    return this.api
+      .post<ApiResponse<CourtReviewResponseDto>>(
+        `/reservations/${reservationId}/review`,
+        input,
+      )
+      .pipe(map((res) => CourtMapper.toDomainReview(res.data)));
   }
 
   updateAvailabilityConfig(

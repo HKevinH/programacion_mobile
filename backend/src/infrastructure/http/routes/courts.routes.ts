@@ -5,6 +5,7 @@ import {
   courtMetricsQuerySchema,
   courtIdParamSchema,
   createCourtReservationSchema,
+  createCourtReviewSchema,
   createCourtSchema,
   discoverCourtsQuerySchema,
   getMyCourtReservationsQuerySchema,
@@ -182,6 +183,13 @@ export function createCourtRoutes(): Router {
     validateParams(courtIdParamSchema),
     validateBody(createCourtReservationSchema),
     (req, res, next) => courtController.createReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/review",
+    firebaseAuthMiddleware(),
+    validateBody(createCourtReviewSchema),
+    (req, res, next) => courtController.createReview(req as never, res, next),
   );
 
   router.post(

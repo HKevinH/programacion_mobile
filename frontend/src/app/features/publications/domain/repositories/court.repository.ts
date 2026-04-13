@@ -3,6 +3,7 @@ import {
   Court,
   CourtAvailability,
   CourtAvailabilityConfig,
+  CourtReview,
   CourtLocation,
   CourtReservation,
   CourtUsageMetrics,
@@ -36,6 +37,7 @@ export abstract class CourtRepository {
     limit?: number;
     radiusKm?: number;
     sort?: "relevance" | "date";
+    useAI?: boolean;
   }): Observable<DiscoverCourtsResult>;
   abstract getAvailability(courtId: string, date: string): Observable<CourtAvailability>;
   abstract reserveCourt(
@@ -44,6 +46,10 @@ export abstract class CourtRepository {
   ): Observable<CourtReservation>;
   abstract getMyReservations(courtId?: string): Observable<CourtReservation[]>;
   abstract cancelReservation(reservationId: string): Observable<CourtReservation>;
+  abstract submitReview(
+    reservationId: string,
+    input: { rating: number; comment?: string },
+  ): Observable<CourtReview>;
   abstract updateAvailabilityConfig(
     courtId: string,
     input: {

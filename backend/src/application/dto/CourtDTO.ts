@@ -49,6 +49,10 @@ export interface DiscoverCourtResponseDTO extends CourtResponseDTO {
   distanceKm: number | null;
   relevanceScore: number;
   matchReason: "sport_and_distance" | "sport_only" | "fallback_recent";
+  reviewScore: number | null;
+  reviewCount: number;
+  aiReason: string | null;
+  aiScore: number | null;
 }
 
 export interface DiscoverProfileHintsDTO {
@@ -126,6 +130,9 @@ export interface MyCourtReservationItemDTO {
   endAt: string;
   status: string;
   displayStatus: "confirmed" | "pending" | "cancelled" | "finished";
+  hasReview: boolean;
+  reviewRating: number | null;
+  reviewComment: string | null;
   createdAt: string;
   updatedAt: string;
   cancelledAt: string | null;

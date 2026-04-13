@@ -122,6 +122,24 @@ export class PublicationsPage implements OnInit, OnDestroy {
     return `${court.location.latitude.toFixed(3)}, ${court.location.longitude.toFixed(3)}`;
   }
 
+  hasReviewScore(court: Court): boolean {
+    return typeof court.reviewScore === "number" && court.reviewScore > 0;
+  }
+
+  reviewBadge(court: Court): string {
+    if (!this.hasReviewScore(court)) {
+      return "Sin reseñas";
+    }
+    return `${court.reviewScore?.toFixed(1)} (${court.reviewCount ?? 0})`;
+  }
+
+  recommendationReason(court: Court): string | null {
+    if (court.aiReason && court.aiReason.trim().length > 0) {
+      return court.aiReason;
+    }
+    return null;
+  }
+
   onDateChange(courtId: string, value: string | null | undefined): void {
     if (!value) {
       return;
@@ -384,6 +402,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       limit: 20,
       radiusKm: 15,
       sort: "relevance",
+      useAI: true,
     });
   }
 

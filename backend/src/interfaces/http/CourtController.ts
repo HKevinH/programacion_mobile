@@ -1,4 +1,5 @@
 import {
+  CreateCourtReviewInput,
   CreateCourtReservationInput,
   CreateCourtInput,
   CourtMetricsQuery,
@@ -8,6 +9,7 @@ import {
   UpdateCourtAvailabilityInput,
   UpdateCourtInput,
 } from "application/schemas/court.schema";
+import { CreateCourtReviewUseCase } from "application/use-cases/courts/CreateCourtReviewUseCase";
 import { CancelCourtReservationUseCase } from "application/use-cases/courts/CancelCourtReservationUseCase";
 import { CreateCourtReservationUseCase } from "application/use-cases/courts/CreateCourtReservationUseCase";
 import { GetCourtAvailabilityUseCase } from "application/use-cases/courts/GetCourtAvailabilityUseCase";
@@ -47,6 +49,8 @@ export class CourtController {
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     @inject(CreateCourtReservationUseCase)
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
+    @inject(CreateCourtReviewUseCase)
+    private readonly createCourtReviewUseCase: CreateCourtReviewUseCase,
     @inject(CancelCourtReservationUseCase)
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
     @inject(GetCourtUsageMetricsUseCase)
@@ -122,6 +126,7 @@ export class CourtController {
         limit: req.query.limit,
         radiusKm: req.query.radiusKm,
         sort: req.query.sort,
+        useAI: req.query.useAI,
       });
       res.status(200).json({ success: true, data: result });
     } catch (error) {
@@ -233,6 +238,30 @@ export class CourtController {
         courtId: String(req.params.id),
         startAt: req.body.startAt,
         endAt: req.body.endAt,
+      });
+      res.status(201).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async createReview(
+    req: AuthenticatedRequest &
+      Request<{ reservationId: string }, unknown, CreateCourtReviewInput>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
+
+      const result = await this.createCourtReviewUseCase.execute({
+        requesterUserId,
+        reservationId: String(req.params.reservationId),
+        rating: req.body.rating,
+        comment: req.body.comment,
       });
       res.status(201).json({ success: true, data: result });
     } catch (error) {
