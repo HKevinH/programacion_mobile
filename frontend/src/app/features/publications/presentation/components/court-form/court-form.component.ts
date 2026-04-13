@@ -163,4 +163,19 @@ export class CourtFormComponent implements OnChanges {
   get hasImageValidationError(): boolean {
     return this.showImageValidationError && this.selectedImages.length < 1;
   }
+
+  reset(): void {
+    this.form.reset({
+      name: "",
+      description: "",
+      latitude: null,
+      longitude: null,
+      sportIds: [],
+      rentalPrice: null,
+      allowsOnlinePayment: false,
+    });
+    this.selectedImages = [];
+    this.imagePreviews = [];
+    this.showImageValidationError = false;
+  }
 }

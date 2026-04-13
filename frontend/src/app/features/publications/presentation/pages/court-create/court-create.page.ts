@@ -1,9 +1,9 @@
-import { Component, OnDestroy } from "@angular/core";
+import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { Observable, Subject, takeUntil } from "rxjs";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import { CourtManagementState } from "../../state/court-management.state";
-import { CourtFormValue } from "../../components/court-form/court-form.component";
+import { CourtFormComponent, CourtFormValue } from "../../components/court-form/court-form.component";
 
 @Component({
   selector: "app-court-create",
@@ -11,7 +11,9 @@ import { CourtFormValue } from "../../components/court-form/court-form.component
   styleUrls: ["./court-create.page.scss"],
   standalone: false,
 })
-export class CourtCreatePage implements OnDestroy {
+export class CourtCreatePage implements OnInit, OnDestroy {
+  @ViewChild(CourtFormComponent) private courtForm?: CourtFormComponent;
+
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
@@ -24,7 +26,13 @@ export class CourtCreatePage implements OnDestroy {
     private readonly courtManagementState: CourtManagementState,
   ) {}
 
+  ngOnInit(): void {
+    // Asegurar que entramos con un estado limpio
+    this.courtManagementState.clearMessages();
+  }
+
   ngOnDestroy(): void {
+    this.courtManagementState.clearMessages();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -34,6 +42,10 @@ export class CourtCreatePage implements OnDestroy {
       .createCourt(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
+        next: () => {
+          // Si fue exitoso, reseteamos el componente hijo
+          this.courtForm?.reset();
+        },
         error: () => {
           // handled by state
         },
