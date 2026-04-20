@@ -186,16 +186,14 @@
 .landlord-fab__trigger {
   --background: var(--app-gradient-primary);
   --color: var(--ion-color-primary-contrast, #fff);
-  --box-shadow: var(--app-shadow-lg);
-  --border-radius: 100%;
+  --box-shadow: var(--app-shadow-xl);
+  --border-radius: 50%;
   
   width: 56px;
   height: 56px;
   min-width: 56px;
   min-height: 56px;
-  box-shadow: var(--app-shadow-xl);
-  display: grid;
-  place-items: center;
+  border-radius: 50%;
   position: relative;
   z-index: 92;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -242,16 +240,14 @@
 .athlete-fab__trigger {
   --background: var(--app-gradient-primary);
   --color: var(--ion-color-primary-contrast, #fff);
-  // --box-shadow: var(--app-shadow-lg);
-  --border-radius: 100%;
+  --box-shadow: var(--app-shadow-xl);
+  --border-radius: 50%;
 
   width: 56px;
   height: 56px;
   min-width: 56px;
   min-height: 56px;
-  box-shadow: var(--app-shadow-xl);
-  display: grid;
-  place-items: center;
+  border-radius: 50%;
   transition: transform 0.2s ease;
 
   &:active {
@@ -279,15 +275,14 @@
 .admin-fab__trigger {
   --background: linear-gradient(135deg, #0f766e, #14b8a6);
   --color: #fff;
-  --border-radius: 100%;
+  --box-shadow: var(--app-shadow-xl);
+  --border-radius: 50%;
 
   width: 56px;
   height: 56px;
   min-width: 56px;
   min-height: 56px;
-  box-shadow: var(--app-shadow-xl);
-  display: grid;
-  place-items: center;
+  border-radius: 50%;
   transition: transform 0.2s ease;
 
   &:active {

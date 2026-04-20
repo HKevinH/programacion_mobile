@@ -1,7 +1,7 @@
 .group-detail-content {
     --background:
         radial-gradient(circle at 10% 0%, rgba(var(--ion-color-primary-rgb), 0.05) 0%, transparent 45%),
-        linear-gradient(180deg, var(--ion-color-light) 0%, #ffffff 48%, var(--ion-color-light) 100%);
+        linear-gradient(180deg, var(--app-background) 0%, var(--app-background) 100%);
 }
 
 .group-detail-page {
@@ -37,7 +37,7 @@
 .group-section {
     border: 1px solid var(--app-border);
     border-radius: calc(var(--app-radius-lg) - 2px);
-    background: rgba(255, 255, 255, 0.96);
+    background: var(--app-surface);
     box-shadow: var(--app-shadow-soft);
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     padding: 18px;
@@ -136,8 +136,8 @@
 }
 
 .group-info-card {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    background: rgba(var(--ion-text-color-rgb), 0.03);
+    border: 1px solid var(--app-border-light);
     border-radius: var(--app-radius-md);
     padding: 14px;
     display: grid;
@@ -285,14 +285,14 @@
     border-radius: var(--app-radius-full);
     padding: 7px 12px;
     font-weight: 600;
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--app-border);
     white-space: nowrap;
 }
 
 .court-card {
     border-radius: var(--app-radius-md);
     padding: 16px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(249, 250, 251, 0.98));
+    background: rgba(var(--ion-text-color-rgb), 0.02);
     border: 1px solid var(--app-border);
     display: grid;
     gap: 12px;
@@ -392,8 +392,8 @@
 
 .reservation-editor__panel {
     border-radius: 16px;
-    background: rgba(248, 250, 252, 0.95);
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(var(--ion-text-color-rgb), 0.04);
+    border: 1px solid var(--app-border);
     padding: 16px;
     display: grid;
     gap: 12px;
@@ -412,7 +412,7 @@
 
 .member-row {
     border-radius: var(--app-radius-md);
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--app-surface);
     border: 1px solid var(--app-border);
     padding: 14px 16px;
     display: flex;
@@ -425,14 +425,14 @@
 .group-hero:hover,
 .group-section:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(34, 34, 34, 0.06);
-    border-color: rgba(var(--ion-color-primary-rgb), 0.12);
+    box-shadow: var(--app-shadow-lg);
+    border-color: rgba(var(--ion-color-primary-rgb), 0.15);
 }
 
 .member-row:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(34, 34, 34, 0.05);
-    border-color: rgba(var(--ion-color-primary-rgb), 0.12);
+    box-shadow: var(--app-shadow);
+    border-color: rgba(var(--ion-color-primary-rgb), 0.15);
 }
 
 .member-row__identity {

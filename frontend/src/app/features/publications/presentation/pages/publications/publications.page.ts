@@ -32,6 +32,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly profileHints$ = this.courtDiscoverState.profileHints$;
   readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
   readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
+  readonly isLandlord = this.authState.snapshot.user?.role === "court_landlord";
 
   selectedDateByCourt: Record<string, string> = {};
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};
@@ -492,9 +493,6 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private ensureAvailabilityLoaded(courtId: string): void {
-    if (!this.isAthlete) {
-      return;
-    }
     const selectedDate = this.selectedDateByCourt[courtId] ?? this.today();
     this.selectedDateByCourt[courtId] = selectedDate;
     const hasAvailability = Boolean(this.availabilityByCourt[courtId]);
