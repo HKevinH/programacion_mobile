@@ -206,8 +206,8 @@ export class FirebaseAuthService {
                 accessToken: data.idToken,
                 refreshToken: data.refreshToken,
                 expiresIn: data.expiresIn,
-                localId: data.localId,
-                email: data.email,
+                localId: uid,
+                email: email,
                 displayName,
                 photoUrl,
             };
