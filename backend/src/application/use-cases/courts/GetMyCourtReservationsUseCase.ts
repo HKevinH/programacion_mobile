@@ -23,6 +23,8 @@ export class GetMyCourtReservationsUseCase {
     private readonly courtRepository: CourtRepository,
     @inject("CourtReviewWriteRepository")
     private readonly courtReviewWriteRepository: CourtReviewWriteRepository,
+    @inject("CourtAvailabilityRepository")
+    private readonly courtAvailabilityRepository: any,
   ) {}
 
   async execute(input: GetMyCourtReservationsInput): Promise<MyCourtReservationItemDTO[]> {
@@ -57,6 +59,16 @@ export class GetMyCourtReservationsUseCase {
         .filter((review): review is NonNullable<typeof review> => Boolean(review))
         .map((review) => [review.reservationId, review]),
     );
+    const availabilities = await Promise.all(
+      courtIds.map(async (courtId) => this.courtAvailabilityRepository.findByCourtId(courtId)),
+    );
+    const cancellationPolicyByCourtId = new Map<string, number>();
+    availabilities.forEach((config) => {
+      if (config) {
+        cancellationPolicyByCourtId.set(config.courtId, config.minCancellationHoursBefore);
+      }
+    });
+
     const courtNameById = new Map<string, string>();
     courts.forEach((court) => {
       if (court) {
@@ -87,6 +99,7 @@ export class GetMyCourtReservationsUseCase {
         hasReview: reviewByReservationId.has(reservation.id),
         reviewRating: reviewByReservationId.get(reservation.id)?.rating ?? null,
         reviewComment: reviewByReservationId.get(reservation.id)?.comment ?? null,
+        minCancellationHoursBefore: cancellationPolicyByCourtId.get(reservation.courtId) ?? 24,
         createdAt: reservation.createdAt.toISOString(),
         updatedAt: reservation.updatedAt.toISOString(),
         cancelledAt: reservation.cancelledAt ? reservation.cancelledAt.toISOString() : null,

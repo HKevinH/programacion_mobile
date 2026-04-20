@@ -43,7 +43,8 @@ export class CreateCourtReservationUseCase {
     if (!requester) {
       throw new UserNotFoundError(requesterUserId);
     }
-    if (requester.role !== UserRole.ATHLETE) {
+    const allowedRoles = [UserRole.ATHLETE, UserRole.COURT_LANDLORD];
+    if (!allowedRoles.includes(requester.role)) {
       throw new UserNotAuthorized(requesterUserId);
     }
 

@@ -69,6 +69,7 @@ export class UpdateCourtAvailabilityUseCase {
       minReservationDurationMinutes: input.minReservationDurationMinutes,
       timezone: input.timezone,
       weeklyRules: input.weeklyRules,
+      minCancellationHoursBefore: input.minCancellationHoursBefore,
       updatedAt: new Date(),
     });
     await this.courtAvailabilityRepository.save(config);
