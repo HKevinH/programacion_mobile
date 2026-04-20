@@ -15,6 +15,7 @@ import { GetCourtAvailabilityUseCase } from '../application/use-cases/get-court-
 import { CreateCourtReservationUseCase } from '../application/use-cases/create-court-reservation.use-case';
 import { CreateCourtReviewUseCase } from '../application/use-cases/create-court-review.use-case';
 import { UpdateCourtAvailabilityUseCase } from '../application/use-cases/update-court-availability.use-case';
+import { GetCourtAvailabilityConfigUseCase } from '../application/use-cases/get-court-availability-config.use-case';
 import { GetCourtUsageMetricsUseCase } from '../application/use-cases/get-court-usage-metrics.use-case';
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { GetMyReservationsUseCase } from '../application/use-cases/get-my-reservations.use-case';
@@ -69,6 +70,7 @@ const routes: Routes = [
     GetDiscoverCourtsUseCase,
     AskCourtRecommendationsUseCase,
     GetCourtAvailabilityUseCase,
+    GetCourtAvailabilityConfigUseCase,
     CreateCourtReservationUseCase,
     CreateCourtReviewUseCase,
     UpdateCourtAvailabilityUseCase,

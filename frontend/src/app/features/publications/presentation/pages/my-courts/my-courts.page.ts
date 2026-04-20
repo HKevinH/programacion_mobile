@@ -8,6 +8,7 @@ import {
 import { GetCourtUsageMetricsUseCase } from "../../../application/use-cases/get-court-usage-metrics.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { UpdateCourtAvailabilityUseCase } from "../../../application/use-cases/update-court-availability.use-case";
+import { GetCourtAvailabilityConfigUseCase } from "../../../application/use-cases/get-court-availability-config.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import { CourtManagementState } from "../../state/court-management.state";
 
@@ -23,23 +24,26 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
   readonly weekdays = [
-    { dayOfWeek: 0, label: "Domingo" },
-    { dayOfWeek: 1, label: "Lunes" },
-    { dayOfWeek: 2, label: "Martes" },
-    { dayOfWeek: 3, label: "Miercoles" },
-    { dayOfWeek: 4, label: "Jueves" },
-    { dayOfWeek: 5, label: "Viernes" },
-    { dayOfWeek: 6, label: "Sabado" },
-  ] as const;
+    { dayOfWeek: 0, label: "Domingo", shortLabel: "Dom" },
+    { dayOfWeek: 1, label: "Lunes", shortLabel: "Lun" },
+    { dayOfWeek: 2, label: "Martes", shortLabel: "Mar" },
+    { dayOfWeek: 3, label: "Miercoles", shortLabel: "Mie" },
+    { dayOfWeek: 4, label: "Jueves", shortLabel: "Jue" },
+    { dayOfWeek: 5, label: "Viernes", shortLabel: "Vie" },
+    { dayOfWeek: 6, label: "Sabado", shortLabel: "Sab" },
+  ];
   availabilityRulesByCourt: Record<string, CourtAvailabilityDayRule[]> = {};
   metricsByCourt: Record<string, CourtUsageMetrics | undefined> = {};
   metricsRangeByCourt: Record<string, "week" | "month"> = {};
   loadingByCourt: Record<string, boolean> = {};
   messageByCourt: Record<string, string | undefined> = {};
   collapsedDetailsByCourt: Record<string, boolean> = {};
-  slotDurationMinutes = 60;
-  minReservationDurationMinutes = 60;
-  timezone = "UTC";
+  configsByCourt: Record<string, {
+    slotDurationMinutes: number;
+    minReservationDurationMinutes: number;
+    minCancellationHoursBefore: number;
+    timezone: string;
+  }> = {};
   selectedCourtForModal: Court | null = null;
   courtModalMode: "details" | "config" = "details";
   isCourtModalOpen = false;
@@ -50,6 +54,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     private readonly courtManagementState: CourtManagementState,
     private readonly getSportsUseCase: GetSportsUseCase,
     private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
+    private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
   ) {}
 
@@ -87,6 +92,18 @@ export class MyCourtsPage implements OnInit, OnDestroy {
       }));
     }
     return this.availabilityRulesByCourt[courtId];
+  }
+
+  getCourtConfig(courtId: string) {
+    if (!this.configsByCourt[courtId]) {
+        this.configsByCourt[courtId] = {
+            slotDurationMinutes: 60,
+            minReservationDurationMinutes: 60,
+            minCancellationHoursBefore: 24,
+            timezone: "America/Bogota",
+        };
+    }
+    return this.configsByCourt[courtId];
   }
 
   toggleDay(courtId: string, dayOfWeek: number, enabled: boolean): void {
@@ -146,10 +163,12 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   saveAvailability(court: Court): void {
     this.loadingByCourt[court.id] = true;
     this.messageByCourt[court.id] = undefined;
+    const config = this.getCourtConfig(court.id);
     this.updateCourtAvailabilityUseCase.execute(court.id, {
-      slotDurationMinutes: this.slotDurationMinutes,
-      minReservationDurationMinutes: this.minReservationDurationMinutes,
-      timezone: this.timezone,
+      slotDurationMinutes: config.slotDurationMinutes,
+      minReservationDurationMinutes: config.minReservationDurationMinutes,
+      minCancellationHoursBefore: config.minCancellationHoursBefore,
+      timezone: config.timezone,
       weeklyRules: this.getCourtRules(court.id),
     }).pipe(
       finalize(() => {
@@ -215,11 +234,37 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   }
 
   toggleCourtDetails(courtId: string): void {
+    const isExpanding = this.isCourtDetailsCollapsed(courtId);
     this.collapsedDetailsByCourt[courtId] = !this.isCourtDetailsCollapsed(courtId);
+
+    if (isExpanding) {
+        this.loadCourtAvailabilityConfig(courtId);
+    }
+  }
+
+  private loadCourtAvailabilityConfig(courtId: string): void {
+    this.loadingByCourt[courtId] = true;
+    this.getCourtAvailabilityConfigUseCase.execute(courtId).pipe(
+        finalize(() => this.loadingByCourt[courtId] = false),
+        takeUntil(this.destroy$)
+    ).subscribe({
+        next: (config) => {
+            this.availabilityRulesByCourt[courtId] = config.weeklyRules;
+            this.configsByCourt[courtId] = {
+                slotDurationMinutes: config.slotDurationMinutes,
+                minReservationDurationMinutes: config.minReservationDurationMinutes,
+                minCancellationHoursBefore: config.minCancellationHoursBefore,
+                timezone: config.timezone,
+            };
+        },
+        error: (err) => {
+            console.error('Error loading config', err);
+        }
+    });
   }
 
   isCourtDetailsCollapsed(courtId: string): boolean {
-    return this.collapsedDetailsByCourt[courtId] ?? false;
+    return this.collapsedDetailsByCourt[courtId] ?? true;
   }
 
   openCourtModal(court: Court, mode: "details" | "config" = "details"): void {
@@ -250,5 +295,13 @@ export class MyCourtsPage implements OnInit, OnDestroy {
 
   activeDaysCount(courtId: string): number {
     return this.getCourtRules(courtId).filter((rule) => rule.isEnabled).length;
+  }
+
+  formatTimeTo12h(time: string): string {
+    if (!time) return "";
+    const [hours, minutes] = time.split(":").map(Number);
+    const period = hours >= 12 ? "PM" : "AM";
+    const hours12 = hours % 12 || 12;
+    return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
   }
 }

@@ -141,7 +141,7 @@
           </div>
           }
 
-          @if (isAthlete) {
+          @if (isAthlete || isLandlord) {
           <button type="button" class="discover-detail__reserve-btn"
             [disabled]="!selectedSlotStartByCourt[court.id] || reservingByCourt[court.id]"
             (click)="reserveSelectedSlot(court)">

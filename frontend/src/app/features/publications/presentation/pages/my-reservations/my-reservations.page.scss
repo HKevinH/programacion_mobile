@@ -142,6 +142,32 @@
   }
 }
 
+.my-reservations-page__item-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .cancel-btn {
+    --padding-start: 12px;
+    --padding-end: 14px;
+    --border-radius: 999px;
+    --background: rgba(var(--ion-color-danger-rgb), 0.08);
+    --color: var(--ion-color-danger);
+    --background-hover: rgba(var(--ion-color-danger-rgb), 0.15);
+    margin: 0;
+    height: 34px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+    border: 1px solid rgba(var(--ion-color-danger-rgb), 0.16);
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
 .my-reservations-page__item-meta {
   display: grid;
   gap: 4px;
@@ -248,10 +274,16 @@
 
   .my-reservations-page__item-headline {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+  }
+
+  .my-reservations-page__item-actions {
+    margin-top: 4px;
+    justify-content: space-between;
+    width: 100%;
   }
 
   .my-reservations-page__item ion-badge {
-    align-self: flex-start;
+    align-self: center;
   }
 }

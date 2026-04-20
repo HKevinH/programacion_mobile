@@ -176,6 +176,12 @@ export class HttpCourtRepository extends CourtRepository {
       .pipe(map((res) => CourtMapper.toDomainAvailabilityConfig(res.data)));
   }
 
+  getAvailabilityConfig(courtId: string): Observable<CourtAvailabilityConfig> {
+    return this.api
+      .get<ApiResponse<CourtAvailabilityConfigDto>>(`/courts/${courtId}/availability-config`)
+      .pipe(map((res) => CourtMapper.toDomainAvailabilityConfig(res.data)));
+  }
+
   getUsageMetrics(
     courtId: string,
     input: { from: string; to: string; groupBy?: "week" | "month" },

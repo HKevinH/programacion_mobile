@@ -185,6 +185,13 @@ export function createCourtRoutes(): Router {
     (req, res, next) => courtController.getAvailability(req as never, res, next),
   );
 
+  router.get(
+    "/courts/:id/availability-config",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    (req, res, next) => courtController.getAvailabilityConfig(req, res, next),
+  );
+
   router.post(
     "/courts/:id/reservations",
     firebaseAuthMiddleware(),

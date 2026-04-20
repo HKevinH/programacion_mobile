@@ -12,6 +12,7 @@ export class UpdateCourtAvailabilityUseCase {
     input: {
       slotDurationMinutes: number;
       minReservationDurationMinutes: number;
+      minCancellationHoursBefore: number;
       timezone: string;
       weeklyRules: {
         dayOfWeek: number;
