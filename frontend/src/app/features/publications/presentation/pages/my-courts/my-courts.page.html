@@ -60,35 +60,24 @@
                       <h4>Disponibilidad semanal</h4>
                       <small>Configura horarios y dias habilitados.</small>
                     </div>
-                    <div class="availability-meta">
-                      <article class="meta-tile">
-                        <span>Franja horaria</span>
-                        <strong>{{ getCourtConfig(court.id).slotDurationMinutes }} min</strong>
-                      </article>
-                      <article class="meta-tile">
-                        <span>Min reserva</span>
-                        <strong>{{ getCourtConfig(court.id).minReservationDurationMinutes }} min</strong>
-                      </article>
-                    </div>
-                    <p class="availability-timezone">Timezone: {{ getCourtConfig(court.id).timezone }}</p>
-                    <div class="availability-controls">
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Franja (min)</ion-label>
+                    <div class="availability-controls-unified">
+                      <div class="config-tile">
+                        <label>Franja (min)</label>
                         <ion-input type="number" [(ngModel)]="getCourtConfig(court.id).slotDurationMinutes"></ion-input>
-                      </ion-item>
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Min reserva (min)</ion-label>
+                      </div>
+                      <div class="config-tile">
+                        <label>Min reserva (min)</label>
                         <ion-input type="number" [(ngModel)]="getCourtConfig(court.id).minReservationDurationMinutes"></ion-input>
-                      </ion-item>
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Antelación cancelación (horas)</ion-label>
-                        <ion-input type="number" min="0" placeholder="Ej: 24"
+                      </div>
+                      <div class="config-tile">
+                        <label>Antelación (h)</label>
+                        <ion-input type="number" min="0" 
                           [(ngModel)]="getCourtConfig(court.id).minCancellationHoursBefore"></ion-input>
-                      </ion-item>
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Timezone (ej. America/Bogota)</ion-label>
-                        <ion-input [(ngModel)]="getCourtConfig(court.id).timezone"></ion-input>
-                      </ion-item>
+                      </div>
+                      <div class="config-tile config-tile--wide">
+                        <label>Zona Horaria</label>
+                        <ion-input [(ngModel)]="getCourtConfig(court.id).timezone" placeholder="America/Bogota"></ion-input>
+                      </div>
                     </div>
                     <div class="days-chips">
                       @for (day of weekdays; track day) {
@@ -102,28 +91,36 @@
                         </button>
                       }
                     </div>
-                    <div class="day-windows">
+                    <div class="day-windows-compact">
                       @for (day of weekdays; track day) {
-                        <article class="day-window" [class.day-window--active]="isDayEnabled(court.id, day.dayOfWeek)">
-                          <div class="day-window__header">
-                            <strong>{{ day.label }}</strong>
-                            <small>{{ isDayEnabled(court.id, day.dayOfWeek) ? 'Activo' : 'Inactivo' }}</small>
-                          </div>
-                          @if (isDayEnabled(court.id, day.dayOfWeek)) {
-                            <div class="day-window__inputs">
-                              <ion-input
-                                type="time"
-                                [value]="getDayWindowValue(court.id, day.dayOfWeek, 'startTime')"
-                                (ionChange)="updateWindow(court.id, day.dayOfWeek, 'startTime', $any($event.detail.value))"
-                              ></ion-input>
-                              <ion-input
-                                type="time"
-                                [value]="getDayWindowValue(court.id, day.dayOfWeek, 'endTime')"
-                                (ionChange)="updateWindow(court.id, day.dayOfWeek, 'endTime', $any($event.detail.value))"
-                              ></ion-input>
+                        @if (isDayEnabled(court.id, day.dayOfWeek)) {
+                          <article class="day-window-row">
+                            <div class="day-window-row__info">
+                              <strong>{{ day.shortLabel }}</strong>
                             </div>
-                          }
-                        </article>
+                            <div class="day-window-row__inputs">
+                              <div class="time-input-group">
+                                <ion-input
+                                  type="time"
+                                  class="compact-time-input"
+                                  [value]="getDayWindowValue(court.id, day.dayOfWeek, 'startTime')"
+                                  (ionChange)="updateWindow(court.id, day.dayOfWeek, 'startTime', $any($event.detail.value))"
+                                ></ion-input>
+                                <span class="time-preview">{{ formatTimeTo12h(getDayWindowValue(court.id, day.dayOfWeek, 'startTime')) }}</span>
+                              </div>
+                              <span class="input-divider">-</span>
+                              <div class="time-input-group">
+                                <ion-input
+                                  type="time"
+                                  class="compact-time-input"
+                                  [value]="getDayWindowValue(court.id, day.dayOfWeek, 'endTime')"
+                                  (ionChange)="updateWindow(court.id, day.dayOfWeek, 'endTime', $any($event.detail.value))"
+                                ></ion-input>
+                                <span class="time-preview">{{ formatTimeTo12h(getDayWindowValue(court.id, day.dayOfWeek, 'endTime')) }}</span>
+                              </div>
+                            </div>
+                          </article>
+                        }
                       }
                     </div>
                     <ion-button class="save-btn" (click)="saveAvailability(court)" [disabled]="loadingByCourt[court.id]">

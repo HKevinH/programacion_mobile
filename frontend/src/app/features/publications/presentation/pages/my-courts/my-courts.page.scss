@@ -201,63 +201,51 @@
     }
 }
 
-// ─── Meta Tiles ───
-.availability-meta {
-    margin-top: 16px;
+.availability-controls-unified {
+    margin-top: 14px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
 }
 
-.meta-tile {
-    padding: 16px;
+.config-tile {
+    padding: 10px;
     border-radius: var(--app-radius-lg);
     background: var(--app-surface-hover);
     border: 1px solid var(--app-border);
-    
-    span {
-        display: block;
-        font-size: 12px;
-        color: var(--app-text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: all 0.2s ease;
+
+    &:focus-within {
+        border-color: var(--ion-color-primary);
+        background: var(--app-surface);
     }
-    
-    strong {
-        display: block;
-        font-size: 20px;
+
+    label {
+        font-size: 10px;
+        color: var(--app-text-muted);
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    ion-input {
+        --padding-start: 0;
+        --padding-end: 0;
+        --padding-top: 0;
+        --padding-bottom: 0;
+        margin: 0;
+        font-size: 16px;
         font-weight: 700;
         color: var(--app-text-primary);
+        min-height: 24px;
     }
 }
 
-.availability-timezone {
-    margin: 14px 0 0;
-    font-size: 13px;
-    color: var(--app-text-muted);
-}
-
-// ─── Availability Controls ───
-.availability-controls {
-    margin-top: 16px;
-    display: grid;
-    gap: 10px;
-}
-
-.availability-controls ion-item {
-    --background: var(--app-surface);
-    --padding-start: 14px;
-    --inner-padding-end: 14px;
-    --min-height: 56px;
-    border-radius: var(--app-radius-md);
-    border: 1px solid var(--app-border);
-    
-    ion-label {
-        font-size: 12px;
-        color: var(--app-text-secondary);
-        margin-bottom: 4px;
-    }
+.config-tile--wide {
+    grid-column: span 3;
 }
 
 // ─── Days Chips ───
@@ -289,72 +277,91 @@
     box-shadow: var(--app-shadow-brand);
 }
 
-// ─── Day Windows ───
-.day-windows {
-    margin-top: 16px;
+// ─── Compact Day Windows ───
+.day-windows-compact {
+    margin-top: 14px;
     display: grid;
-    gap: 10px;
+    gap: 6px;
 }
 
-.day-window {
-    padding: 14px;
-    border-radius: var(--app-radius-lg);
-    background: var(--app-surface-hover);
-    border: 1px solid var(--app-border);
-    transition: all 0.2s ease;
-}
-
-.day-window--active {
-    background: var(--app-surface);
-    border-color: var(--ion-color-primary);
-    box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.1);
-}
-
-.day-window__header {
+.day-window-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--app-surface-hover);
+    border: 1px solid var(--app-border);
+    transition: all 0.2s ease;
+
+    &:hover {
+        border-color: rgba(var(--ion-color-primary-rgb), 0.3);
+        background: var(--app-surface);
+    }
+}
+
+.day-window-row__info {
+    flex: 0 0 35px;
     strong {
-        font-size: 14px;
+        font-size: 13px;
+        font-weight: 700;
         color: var(--app-text-primary);
     }
-    
-    small {
-        font-size: 12px;
+}
+
+.day-window-row__inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    justify-content: flex-end;
+
+    .input-divider {
         color: var(--app-text-muted);
+        font-weight: 700;
+        font-size: 12px;
     }
 }
 
-.day-window__active small {
-    color: var(--ion-color-success);
+.time-input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+    max-width: 110px;
 }
 
-.day-window__inputs {
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+.time-preview {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ion-color-primary);
+    letter-spacing: 0.02em;
 }
 
-.day-window__inputs ion-input {
+.compact-time-input {
     --background: var(--app-surface);
-    --padding-start: 12px;
-    --padding-end: 12px;
-    border-radius: var(--app-radius-md);
+    --padding-start: 2px;
+    --padding-end: 2px;
+    border-radius: 6px;
     border: 1px solid var(--app-border);
-    font-size: 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    width: 100%;
+    height: 34px;
+    text-align: center;
 }
 
 // ─── Save Button ───
 .save-btn {
-    margin-top: 20px;
+    margin-top: 16px;
     --border-radius: var(--app-radius-md);
-    --background: var(--ion-color-primary);
+    --background: var(--app-gradient-primary);
     --color: #fff;
-    min-height: 50px;
-    font-size: 15px;
-    font-weight: 600;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
     text-transform: none;
     box-shadow: var(--app-shadow-brand);
     transition: all 0.2s ease;
@@ -495,6 +502,14 @@
         padding: 16px;
     }
     
+    .availability-controls-unified {
+        grid-template-columns: 1fr;
+    }
+
+    .config-tile--wide {
+        grid-column: span 1;
+    }
+
     .metrics-grid {
         grid-template-columns: 1fr;
     }

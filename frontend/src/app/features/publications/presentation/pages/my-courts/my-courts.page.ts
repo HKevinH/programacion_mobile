@@ -24,14 +24,14 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
   readonly weekdays = [
-    { dayOfWeek: 0, label: "Domingo" },
-    { dayOfWeek: 1, label: "Lunes" },
-    { dayOfWeek: 2, label: "Martes" },
-    { dayOfWeek: 3, label: "Miercoles" },
-    { dayOfWeek: 4, label: "Jueves" },
-    { dayOfWeek: 5, label: "Viernes" },
-    { dayOfWeek: 6, label: "Sabado" },
-  ] as const;
+    { dayOfWeek: 0, label: "Domingo", shortLabel: "Dom" },
+    { dayOfWeek: 1, label: "Lunes", shortLabel: "Lun" },
+    { dayOfWeek: 2, label: "Martes", shortLabel: "Mar" },
+    { dayOfWeek: 3, label: "Miercoles", shortLabel: "Mie" },
+    { dayOfWeek: 4, label: "Jueves", shortLabel: "Jue" },
+    { dayOfWeek: 5, label: "Viernes", shortLabel: "Vie" },
+    { dayOfWeek: 6, label: "Sabado", shortLabel: "Sab" },
+  ];
   availabilityRulesByCourt: Record<string, CourtAvailabilityDayRule[]> = {};
   metricsByCourt: Record<string, CourtUsageMetrics | undefined> = {};
   metricsRangeByCourt: Record<string, "week" | "month"> = {};
@@ -264,7 +264,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   }
 
   isCourtDetailsCollapsed(courtId: string): boolean {
-    return this.collapsedDetailsByCourt[courtId] ?? false;
+    return this.collapsedDetailsByCourt[courtId] ?? true;
   }
 
   openCourtModal(court: Court, mode: "details" | "config" = "details"): void {
@@ -295,5 +295,13 @@ export class MyCourtsPage implements OnInit, OnDestroy {
 
   activeDaysCount(courtId: string): number {
     return this.getCourtRules(courtId).filter((rule) => rule.isEnabled).length;
+  }
+
+  formatTimeTo12h(time: string): string {
+    if (!time) return "";
+    const [hours, minutes] = time.split(":").map(Number);
+    const period = hours >= 12 ? "PM" : "AM";
+    const hours12 = hours % 12 || 12;
+    return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
   }
 }
