@@ -1,4 +1,4 @@
-﻿<app-main-header></app-main-header>
+<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="app-page-content group-detail-content">
   <div class="app-page-container group-detail-page">
@@ -182,7 +182,7 @@
         </header>
         <app-attendance-status
           [status]="resolveCurrentUserAttendanceStatus()"
-          [editable]="true"
+          [editable]="!isGroupFinalized"
           (statusChange)="onUpdateAttendance($event)"
         ></app-attendance-status>
       </section>

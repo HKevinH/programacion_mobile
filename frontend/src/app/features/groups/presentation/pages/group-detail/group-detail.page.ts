@@ -1,4 +1,4 @@
-﻿import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { GetFriendsUseCase } from '../../../../friends/application/use-cases/get-friends.use-case';
@@ -95,6 +95,10 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     get memberIds(): string[] {
         return this.group?.members.map((member) => member.userId) ?? [];
+    }
+
+    get isGroupFinalized(): boolean {
+        return this.resolveGroupLifecycleLabel() === 'Finalizado';
     }
 
     resolveSportName(sports: Sport[]): string {
@@ -201,7 +205,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
     }
 
     onUpdateAttendance(status: AttendanceStatus): void {
-        if (!this.groupId) return;
+        if (!this.groupId || this.isGroupFinalized) return;
         this.groupState.updateAttendance(this.groupId, status)
             .pipe(takeUntil(this.destroy$))
             .subscribe();
