@@ -41,6 +41,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   configsByCourt: Record<string, {
     slotDurationMinutes: number;
     minReservationDurationMinutes: number;
+    minCancellationHoursBefore: number;
     timezone: string;
   }> = {};
   selectedCourtForModal: Court | null = null;
@@ -98,6 +99,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
         this.configsByCourt[courtId] = {
             slotDurationMinutes: 60,
             minReservationDurationMinutes: 60,
+            minCancellationHoursBefore: 24,
             timezone: "America/Bogota",
         };
     }
@@ -165,6 +167,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     this.updateCourtAvailabilityUseCase.execute(court.id, {
       slotDurationMinutes: config.slotDurationMinutes,
       minReservationDurationMinutes: config.minReservationDurationMinutes,
+      minCancellationHoursBefore: config.minCancellationHoursBefore,
       timezone: config.timezone,
       weeklyRules: this.getCourtRules(court.id),
     }).pipe(
@@ -250,6 +253,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
             this.configsByCourt[courtId] = {
                 slotDurationMinutes: config.slotDurationMinutes,
                 minReservationDurationMinutes: config.minReservationDurationMinutes,
+                minCancellationHoursBefore: config.minCancellationHoursBefore,
                 timezone: config.timezone,
             };
         },

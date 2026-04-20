@@ -81,6 +81,11 @@
                         <ion-input type="number" [(ngModel)]="getCourtConfig(court.id).minReservationDurationMinutes"></ion-input>
                       </ion-item>
                       <ion-item lines="none">
+                        <ion-label position="stacked">Antelación cancelación (horas)</ion-label>
+                        <ion-input type="number" min="0" placeholder="Ej: 24"
+                          [(ngModel)]="getCourtConfig(court.id).minCancellationHoursBefore"></ion-input>
+                      </ion-item>
+                      <ion-item lines="none">
                         <ion-label position="stacked">Timezone (ej. America/Bogota)</ion-label>
                         <ion-input [(ngModel)]="getCourtConfig(court.id).timezone"></ion-input>
                       </ion-item>

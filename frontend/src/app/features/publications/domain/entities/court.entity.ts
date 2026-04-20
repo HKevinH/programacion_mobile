@@ -56,6 +56,7 @@ export interface CourtAvailabilityConfig {
   readonly courtId: string;
   readonly slotDurationMinutes: number;
   readonly minReservationDurationMinutes: number;
+  readonly minCancellationHoursBefore: number;
   readonly timezone: string;
   readonly weeklyRules: CourtAvailabilityDayRule[];
   readonly updatedAt: Date;
@@ -73,6 +74,7 @@ export interface CourtReservation {
   readonly hasReview?: boolean;
   readonly reviewRating?: number | null;
   readonly reviewComment?: string | null;
+  readonly minCancellationHoursBefore?: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly cancelledAt: Date | null;

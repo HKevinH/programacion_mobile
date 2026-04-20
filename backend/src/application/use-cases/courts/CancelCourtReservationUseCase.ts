@@ -10,6 +10,7 @@ import {
 import { CourtRepository } from "domain/repositories/CourtRepository";
 import { CourtReservationRepository } from "domain/repositories/CourtReservationRepository";
 import { UserRepository } from "domain/repositories/UserRepository";
+import { CourtAvailabilityRepository } from "domain/repositories/CourtAvailabilityRepository";
 
 @injectable()
 export class CancelCourtReservationUseCase {
@@ -20,6 +21,8 @@ export class CancelCourtReservationUseCase {
     private readonly courtRepository: CourtRepository,
     @inject("UserRepository")
     private readonly userRepository: UserRepository,
+    @inject("CourtAvailabilityRepository")
+    private readonly courtAvailabilityRepository: CourtAvailabilityRepository,
   ) {}
 
   async execute(
@@ -44,6 +47,20 @@ export class CancelCourtReservationUseCase {
 
     if (!canCancelAsLandlord && !canCancelAsAthlete) {
       throw new UserNotAuthorized(requesterUserId);
+    }
+
+    if (canCancelAsAthlete) {
+      const config = await this.courtAvailabilityRepository.findByCourtId(reservation.courtId);
+      const minHours = config?.minCancellationHoursBefore ?? 24;
+      const now = new Date();
+      const limitDate = new Date(reservation.startAt);
+      limitDate.setHours(limitDate.getHours() - minHours);
+
+      if (now > limitDate) {
+        throw new InvalidUserDataError(
+          `No se puede cancelar esta reserva. El tiempo límite de ${minHours} horas de antelación ha expirado.`,
+        );
+      }
     }
 
     reservation.cancel();
