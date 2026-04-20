@@ -187,7 +187,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         if (this.platform.is('ios')) {
             url = `maps://?q=${query}`;
         } else {
-            url = `https://www.google.com/maps/search/?api=1&query=${query}`;
+            url = `https://maps.google.com/?q=${query}`;
         }
 
         window.open(url, '_system');

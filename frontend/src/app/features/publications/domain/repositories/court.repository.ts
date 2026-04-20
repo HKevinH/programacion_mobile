@@ -74,6 +74,7 @@ export abstract class CourtRepository {
       }[];
     },
   ): Observable<CourtAvailabilityConfig>;
+  abstract getAvailabilityConfig(courtId: string): Observable<CourtAvailabilityConfig>;
   abstract getUsageMetrics(
     courtId: string,
     input: { from: string; to: string; groupBy?: "week" | "month" },

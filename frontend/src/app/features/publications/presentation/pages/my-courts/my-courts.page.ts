@@ -8,6 +8,7 @@ import {
 import { GetCourtUsageMetricsUseCase } from "../../../application/use-cases/get-court-usage-metrics.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { UpdateCourtAvailabilityUseCase } from "../../../application/use-cases/update-court-availability.use-case";
+import { GetCourtAvailabilityConfigUseCase } from "../../../application/use-cases/get-court-availability-config.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
 import { CourtManagementState } from "../../state/court-management.state";
 
@@ -37,9 +38,11 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   loadingByCourt: Record<string, boolean> = {};
   messageByCourt: Record<string, string | undefined> = {};
   collapsedDetailsByCourt: Record<string, boolean> = {};
-  slotDurationMinutes = 60;
-  minReservationDurationMinutes = 60;
-  timezone = "UTC";
+  configsByCourt: Record<string, {
+    slotDurationMinutes: number;
+    minReservationDurationMinutes: number;
+    timezone: string;
+  }> = {};
   selectedCourtForModal: Court | null = null;
   courtModalMode: "details" | "config" = "details";
   isCourtModalOpen = false;
@@ -50,6 +53,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     private readonly courtManagementState: CourtManagementState,
     private readonly getSportsUseCase: GetSportsUseCase,
     private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
+    private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
   ) {}
 
@@ -87,6 +91,17 @@ export class MyCourtsPage implements OnInit, OnDestroy {
       }));
     }
     return this.availabilityRulesByCourt[courtId];
+  }
+
+  getCourtConfig(courtId: string) {
+    if (!this.configsByCourt[courtId]) {
+        this.configsByCourt[courtId] = {
+            slotDurationMinutes: 60,
+            minReservationDurationMinutes: 60,
+            timezone: "America/Bogota",
+        };
+    }
+    return this.configsByCourt[courtId];
   }
 
   toggleDay(courtId: string, dayOfWeek: number, enabled: boolean): void {
@@ -146,10 +161,11 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   saveAvailability(court: Court): void {
     this.loadingByCourt[court.id] = true;
     this.messageByCourt[court.id] = undefined;
+    const config = this.getCourtConfig(court.id);
     this.updateCourtAvailabilityUseCase.execute(court.id, {
-      slotDurationMinutes: this.slotDurationMinutes,
-      minReservationDurationMinutes: this.minReservationDurationMinutes,
-      timezone: this.timezone,
+      slotDurationMinutes: config.slotDurationMinutes,
+      minReservationDurationMinutes: config.minReservationDurationMinutes,
+      timezone: config.timezone,
       weeklyRules: this.getCourtRules(court.id),
     }).pipe(
       finalize(() => {
@@ -215,7 +231,32 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   }
 
   toggleCourtDetails(courtId: string): void {
+    const isExpanding = this.isCourtDetailsCollapsed(courtId);
     this.collapsedDetailsByCourt[courtId] = !this.isCourtDetailsCollapsed(courtId);
+
+    if (isExpanding) {
+        this.loadCourtAvailabilityConfig(courtId);
+    }
+  }
+
+  private loadCourtAvailabilityConfig(courtId: string): void {
+    this.loadingByCourt[courtId] = true;
+    this.getCourtAvailabilityConfigUseCase.execute(courtId).pipe(
+        finalize(() => this.loadingByCourt[courtId] = false),
+        takeUntil(this.destroy$)
+    ).subscribe({
+        next: (config) => {
+            this.availabilityRulesByCourt[courtId] = config.weeklyRules;
+            this.configsByCourt[courtId] = {
+                slotDurationMinutes: config.slotDurationMinutes,
+                minReservationDurationMinutes: config.minReservationDurationMinutes,
+                timezone: config.timezone,
+            };
+        },
+        error: (err) => {
+            console.error('Error loading config', err);
+        }
+    });
   }
 
   isCourtDetailsCollapsed(courtId: string): boolean {

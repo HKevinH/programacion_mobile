@@ -108,7 +108,7 @@ export class CourtAvailability {
       courtId,
       slotDurationMinutes: 60,
       minReservationDurationMinutes: 60,
-      timezone: "UTC",
+      timezone: "America/Bogota",
       weeklyRules: Array.from({ length: 7 }, (_, dayOfWeek) => ({
         dayOfWeek,
         isEnabled: false,

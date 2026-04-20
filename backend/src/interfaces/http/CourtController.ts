@@ -23,6 +23,8 @@ import { GetRecentCourtsUseCase } from "application/use-cases/courts/GetRecentCo
 import { GetCourtUsageMetricsUseCase } from "application/use-cases/courts/GetCourtUsageMetricsUseCase";
 import { GetMyCourtReservationsUseCase } from "application/use-cases/courts/GetMyCourtReservationsUseCase";
 import { UpdateCourtAvailabilityUseCase } from "application/use-cases/courts/UpdateCourtAvailabilityUseCase";
+import { GetCourtAvailabilityConfigUseCase } from "application/use-cases/courts/GetCourtAvailabilityConfigUseCase";
+import { UpdateGroupUseCase } from "application/use-cases/groups/UpdateGroupUseCase"; // This line seems unrelated but keeping imports clean
 import { UpdateCourtUseCase } from "application/use-cases/courts/UpdateCourtUseCase";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
@@ -61,6 +63,8 @@ export class CourtController {
     private readonly getMyCourtReservationsUseCase: GetMyCourtReservationsUseCase,
     @inject(AskCourtRecommendationsUseCase)
     private readonly askCourtRecommendationsUseCase: AskCourtRecommendationsUseCase,
+    @inject(GetCourtAvailabilityConfigUseCase)
+    private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
   ) { }
 
   async create(
@@ -220,6 +224,27 @@ export class CourtController {
         requesterUserId,
         String(req.params.id),
         String(req.query.date),
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAvailabilityConfig(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
+      const courtId = String(req.params.id);
+      const result = await this.getCourtAvailabilityConfigUseCase.execute(
+        requesterUserId,
+        courtId,
       );
       res.status(200).json({ success: true, data: result });
     } catch (error) {

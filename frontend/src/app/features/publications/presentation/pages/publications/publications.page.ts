@@ -170,7 +170,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   getSlots(courtId: string): CourtAvailabilitySlot[] {
-    return this.availabilityByCourt[courtId]?.slots ?? [];
+    const slots = this.availabilityByCourt[courtId]?.slots ?? [];
+    return slots.filter((slot) => slot.status !== "DISABLED");
   }
 
   onCourtSelect(court: Court): void {
