@@ -31,8 +31,12 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly error$ = this.courtDiscoverState.error$;
   readonly profileHints$ = this.courtDiscoverState.profileHints$;
   readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
-  readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
-  readonly isLandlord = this.authState.snapshot.user?.role === "court_landlord";
+  get isAthlete(): boolean {
+    return this.authState.snapshot.user?.role === "athlete";
+  }
+  get isLandlord(): boolean {
+    return this.authState.snapshot.user?.role === "court_landlord";
+  }
 
   selectedDateByCourt: Record<string, string> = {};
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};

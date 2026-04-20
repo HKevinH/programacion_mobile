@@ -61,13 +61,30 @@ function buildDateInTimezone(baseDate: Date, minutesFromStartOfDay: number, time
     }
 }
 
+function getMinutesInTimezone(date: Date, timezone: string): number {
+    try {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: timezone,
+            hour: 'numeric',
+            minute: 'numeric',
+            hour12: false,
+        });
+        const parts = formatter.formatToParts(date);
+        const map: any = {};
+        parts.forEach(p => map[p.type] = p.value);
+        return Number(map.hour) * 60 + Number(map.minute);
+    } catch (e) {
+        return date.getUTCHours() * 60 + date.getUTCMinutes();
+    }
+}
+
 export function generateDailySlots(params: {
   date: Date;
   config: CourtAvailability;
   confirmedReservations: CourtReservation[];
 }): GeneratedSlot[] {
   const { date, config, confirmedReservations } = params;
-  const dayOfWeek = date.getDay();
+  const dayOfWeek = date.getUTCDay();
   const dayRule = config.weeklyRules.find((rule) => rule.dayOfWeek === dayOfWeek);
   const now = new Date();
 
@@ -125,16 +142,17 @@ export function isRangeWithinConfiguredWindows(params: {
   endAt: Date;
 }): boolean {
   const { config, startAt, endAt } = params;
-  if (startAt.toDateString() !== endAt.toDateString()) {
-    return false;
-  }
-  const dayRule = config.weeklyRules.find((rule) => rule.dayOfWeek === startAt.getDay());
+  
+  // We use the start day in the court's timezone
+  const dayOfWeek = startAt.getUTCDay(); 
+  const dayRule = config.weeklyRules.find((rule) => rule.dayOfWeek === dayOfWeek);
   if (!dayRule || !dayRule.isEnabled) {
     return false;
   }
 
-  const startMinutes = startAt.getHours() * 60 + startAt.getMinutes();
-  const endMinutes = endAt.getHours() * 60 + endAt.getMinutes();
+  const startMinutes = getMinutesInTimezone(startAt, config.timezone);
+  const endMinutes = getMinutesInTimezone(endAt, config.timezone);
+  
   return dayRule.windows.some((window) => {
     const windowStart = toMinutes(window.startTime);
     const windowEnd = toMinutes(window.endTime);
