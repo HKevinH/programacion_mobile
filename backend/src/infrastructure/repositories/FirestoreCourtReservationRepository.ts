@@ -46,7 +46,7 @@ export class FirestoreCourtReservationRepository implements CourtReservationRepo
 
     const rangeStartMs = startAt.getTime();
     const queryStart = new Date(startAt);
-    queryStart.setUTCHours(0, 0, 0, 0);
+    queryStart.setHours(0, 0, 0, 0);
     const queryStartTs = admin.firestore.Timestamp.fromDate(queryStart);
     const endTs = admin.firestore.Timestamp.fromDate(endAt);
     let query: admin.firestore.Query = this.reservationsCollection
@@ -69,9 +69,9 @@ export class FirestoreCourtReservationRepository implements CourtReservationRepo
 
   async findByCourtAndDate(courtId: string, date: Date): Promise<CourtReservation[]> {
     const dayStart = new Date(date);
-    dayStart.setUTCHours(0, 0, 0, 0);
+    dayStart.setHours(0, 0, 0, 0);
     const dayEnd = new Date(date);
-    dayEnd.setUTCHours(23, 59, 59, 999);
+    dayEnd.setHours(23, 59, 59, 999);
     return this.findByCourtAndRange(courtId, dayStart, dayEnd, [CourtReservationStatus.CONFIRMED]);
   }
 

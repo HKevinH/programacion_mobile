@@ -43,19 +43,9 @@
               <div class="my-reservations-page__item-content">
                 <div class="my-reservations-page__item-headline">
                   <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
-                  <div class="my-reservations-page__item-actions">
-                    @if (canCancel(reservation)) {
-                      <ion-button fill="clear" color="danger" size="small" class="cancel-btn"
-                        [disabled]="cancellingByReservationId[reservation.id]"
-                        (click)="cancelReservation(reservation)">
-                        <ion-icon name="close-circle-outline" slot="start"></ion-icon>
-                        {{ cancellingByReservationId[reservation.id] ? 'Cancelando...' : 'Cancelar' }}
-                      </ion-button>
-                    }
-                    <ion-badge [color]="reservationStatusColor(reservation)">
-                      {{ reservationStatusLabel(reservation) }}
-                    </ion-badge>
-                  </div>
+                  <ion-badge [color]="reservationStatusColor(reservation)">
+                    {{ reservationStatusLabel(reservation) }}
+                  </ion-badge>
                 </div>
 
                 <div class="my-reservations-page__item-meta">

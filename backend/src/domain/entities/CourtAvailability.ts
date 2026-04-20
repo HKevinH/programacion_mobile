@@ -15,7 +15,6 @@ export interface CourtAvailabilityProps {
   readonly minReservationDurationMinutes: number;
   readonly timezone: string;
   readonly weeklyRules: CourtAvailabilityDayRule[];
-  readonly minCancellationHoursBefore?: number;
   readonly updatedAt?: Date;
 }
 
@@ -25,7 +24,6 @@ export class CourtAvailability {
   private readonly _minReservationDurationMinutes: number;
   private readonly _timezone: string;
   private readonly _weeklyRules: CourtAvailabilityDayRule[];
-  private readonly _minCancellationHoursBefore: number;
   private readonly _updatedAt: Date;
 
   private constructor(props: {
@@ -33,7 +31,6 @@ export class CourtAvailability {
     slotDurationMinutes: number;
     minReservationDurationMinutes: number;
     timezone: string;
-    minCancellationHoursBefore: number;
     weeklyRules: CourtAvailabilityDayRule[];
     updatedAt: Date;
   }) {
@@ -41,7 +38,6 @@ export class CourtAvailability {
     this._slotDurationMinutes = props.slotDurationMinutes;
     this._minReservationDurationMinutes = props.minReservationDurationMinutes;
     this._timezone = props.timezone;
-    this._minCancellationHoursBefore = props.minCancellationHoursBefore;
     this._weeklyRules = props.weeklyRules;
     this._updatedAt = props.updatedAt;
   }
@@ -102,7 +98,6 @@ export class CourtAvailability {
       slotDurationMinutes: props.slotDurationMinutes,
       minReservationDurationMinutes: props.minReservationDurationMinutes,
       timezone: props.timezone.trim(),
-      minCancellationHoursBefore: props.minCancellationHoursBefore ?? 24,
       weeklyRules: weeklyRules.sort((a, b) => a.dayOfWeek - b.dayOfWeek),
       updatedAt: props.updatedAt ?? new Date(),
     });
@@ -113,8 +108,7 @@ export class CourtAvailability {
       courtId,
       slotDurationMinutes: 60,
       minReservationDurationMinutes: 60,
-      minCancellationHoursBefore: 24,
-      timezone: "America/Bogota",
+      timezone: "UTC",
       weeklyRules: Array.from({ length: 7 }, (_, dayOfWeek) => ({
         dayOfWeek,
         isEnabled: false,
@@ -153,10 +147,6 @@ export class CourtAvailability {
     return this._weeklyRules;
   }
 
-  get minCancellationHoursBefore(): number {
-    return this._minCancellationHoursBefore;
-  }
-
   get updatedAt(): Date {
     return this._updatedAt;
   }
@@ -166,7 +156,6 @@ export class CourtAvailability {
       courtId: this._courtId,
       slotDurationMinutes: this._slotDurationMinutes,
       minReservationDurationMinutes: this._minReservationDurationMinutes,
-      minCancellationHoursBefore: this._minCancellationHoursBefore,
       timezone: this._timezone,
       weeklyRules: this._weeklyRules,
       updatedAt: this._updatedAt,

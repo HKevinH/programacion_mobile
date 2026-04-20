@@ -3,10 +3,8 @@ import { Router } from "@angular/router";
 import { finalize, Subject, takeUntil } from "rxjs";
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
 import { CreateCourtReviewUseCase } from "../../../application/use-cases/create-court-review.use-case";
-import { CancelCourtReservationUseCase } from "../../../application/use-cases/cancel-court-reservation.use-case";
 import { GetMyReservationsUseCase } from "../../../application/use-cases/get-my-reservations.use-case";
 import { CourtReservation } from "../../../domain/entities/court.entity";
-import { AlertController } from "@ionic/angular";
 
 @Component({
   selector: "app-my-reservations",
@@ -23,17 +21,14 @@ export class MyReservationsPage implements OnInit, OnDestroy {
   reviewDraftByReservationId: Record<string, { rating: number; comment: string }> = {};
   reviewSubmittingByReservationId: Record<string, boolean> = {};
   reviewMessageByReservationId: Record<string, string | null> = {};
-  cancellingByReservationId: Record<string, boolean> = {};
 
   private readonly destroy$ = new Subject<void>();
 
   constructor(
     private readonly router: Router,
     private readonly authState: AuthState,
-    private readonly alertController: AlertController,
     private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
     private readonly createCourtReviewUseCase: CreateCourtReviewUseCase,
-    private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
   ) { }
 
   ngOnInit(): void {
@@ -96,70 +91,6 @@ export class MyReservationsPage implements OnInit, OnDestroy {
     const isFinished = (reservation.displayStatus ?? this.resolveDisplayStatus(reservation)) === "finished";
     const hasReview = reservation.hasReview ?? false;
     return isFinished && !hasReview;
-  }
-
-  canCancel(reservation: CourtReservation): boolean {
-    const displayStatus = reservation.displayStatus ?? this.resolveDisplayStatus(reservation);
-    if (displayStatus !== "confirmed") {
-      return false;
-    }
-
-    const minHours = reservation.minCancellationHoursBefore ?? 24;
-    const now = new Date();
-    const limitDate = new Date(reservation.startAt);
-    limitDate.setHours(limitDate.getHours() - minHours);
-
-    return now < limitDate;
-  }
-
-  async cancelReservation(reservation: CourtReservation): Promise<void> {
-    if (!this.canCancel(reservation)) {
-      return;
-    }
-
-    const alert = await this.alertController.create({
-      header: "Cancelar Reserva",
-      message: "¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.",
-      buttons: [
-        {
-          text: "Volver",
-          role: "cancel",
-        },
-        {
-          text: "Si, cancelar",
-          role: "destructive",
-          handler: () => {
-            this.executeCancel(reservation);
-          },
-        },
-      ],
-    });
-
-    await alert.present();
-  }
-
-  private executeCancel(reservation: CourtReservation): void {
-    this.cancellingByReservationId[reservation.id] = true;
-
-    this.cancelCourtReservationUseCase
-      .execute(reservation.id)
-      .pipe(
-        finalize(() => {
-          this.cancellingByReservationId[reservation.id] = false;
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe({
-        next: (updated) => {
-          this.myReservations = this.myReservations.map((item) =>
-            item.id === reservation.id ? updated : item,
-          );
-        },
-        error: (error: unknown) => {
-          const message = error instanceof Error ? error.message : "Error al cancelar";
-          this.reviewMessageByReservationId[reservation.id] = message;
-        },
-      });
   }
 
   getReviewDraft(reservationId: string): { rating: number; comment: string } {

@@ -39,7 +39,6 @@ export class FirestoreCourtAvailabilityRepository implements CourtAvailabilityRe
       courtId: String(data.courtId ?? courtId),
       slotDurationMinutes: Number(data.slotDurationMinutes),
       minReservationDurationMinutes: Number(data.minReservationDurationMinutes),
-      minCancellationHoursBefore: Number(data.minCancellationHoursBefore ?? 24),
       timezone: String(data.timezone ?? "UTC"),
       weeklyRules: weeklyRules as CourtAvailabilityDayRule[],
       updatedAt,

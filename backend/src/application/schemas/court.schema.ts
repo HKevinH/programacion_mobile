@@ -92,7 +92,6 @@ export const updateCourtAvailabilitySchema = z.object({
   minReservationDurationMinutes: z.number().int().min(30).max(480),
   timezone: z.string().min(1),
   weeklyRules: z.array(availabilityDayRuleSchema).length(7),
-  minCancellationHoursBefore: z.number().int().min(0).optional(),
 });
 
 export const getCourtAvailabilityQuerySchema = z.object({

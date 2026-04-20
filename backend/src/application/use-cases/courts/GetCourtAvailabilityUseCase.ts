@@ -49,21 +49,14 @@ export class GetCourtAvailabilityUseCase {
       throw new UserNotAuthorized(requesterUserId);
     }
 
-    const date = new Date(`${dateIso}T00:00:00Z`);
+    const date = new Date(`${dateIso}T00:00:00`);
     const config =
       (await this.courtAvailabilityRepository.findByCourtId(courtId)) ??
       CourtAvailability.createDisabledDefault(courtId);
-
-    // We fetch a wider range to avoid timezone boundary issues (e.g. 10 PM Bogota is 3 AM UTC next day)
-    const queryStart = new Date(date);
-    queryStart.setUTCHours(queryStart.getUTCHours() - 12);
-    const queryEnd = new Date(date);
-    queryEnd.setUTCHours(queryEnd.getUTCHours() + 36);
-
     const reservations = await this.courtReservationRepository.findByCourtAndRange(
       courtId,
-      queryStart,
-      queryEnd,
+      new Date(`${dateIso}T00:00:00`),
+      new Date(`${dateIso}T23:59:59.999`),
       [CourtReservationStatus.CONFIRMED],
     );
 

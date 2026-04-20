@@ -31,12 +31,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly error$ = this.courtDiscoverState.error$;
   readonly profileHints$ = this.courtDiscoverState.profileHints$;
   readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
-  get isAthlete(): boolean {
-    return this.authState.snapshot.user?.role === "athlete";
-  }
-  get isLandlord(): boolean {
-    return this.authState.snapshot.user?.role === "court_landlord";
-  }
+  readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
 
   selectedDateByCourt: Record<string, string> = {};
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};
@@ -174,8 +169,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   getSlots(courtId: string): CourtAvailabilitySlot[] {
-    const slots = this.availabilityByCourt[courtId]?.slots ?? [];
-    return slots.filter((slot) => slot.status !== "DISABLED");
+    return this.availabilityByCourt[courtId]?.slots ?? [];
   }
 
   onCourtSelect(court: Court): void {
@@ -498,6 +492,9 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private ensureAvailabilityLoaded(courtId: string): void {
+    if (!this.isAthlete) {
+      return;
+    }
     const selectedDate = this.selectedDateByCourt[courtId] ?? this.today();
     this.selectedDateByCourt[courtId] = selectedDate;
     const hasAvailability = Boolean(this.availabilityByCourt[courtId]);

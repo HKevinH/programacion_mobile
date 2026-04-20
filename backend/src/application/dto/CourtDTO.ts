@@ -88,7 +88,6 @@ export interface CourtAvailabilityConfigDTO {
   courtId: string;
   slotDurationMinutes: number;
   minReservationDurationMinutes: number;
-  minCancellationHoursBefore: number;
   timezone: string;
   weeklyRules: CourtAvailabilityDayRuleDTO[];
   updatedAt: Date;
@@ -140,7 +139,6 @@ export interface MyCourtReservationItemDTO {
   hasReview: boolean;
   reviewRating: number | null;
   reviewComment: string | null;
-  minCancellationHoursBefore: number;
   createdAt: string;
   updatedAt: string;
   cancelledAt: string | null;
