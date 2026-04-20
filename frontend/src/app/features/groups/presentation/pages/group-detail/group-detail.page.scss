@@ -256,14 +256,16 @@
 
 .group-section__header {
     display: flex;
-    align-items: flex-start;
+    flex-wrap: wrap; 
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
 }
 
 .group-section__title-block {
     display: grid;
     gap: 4px;
+    margin-right: auto;
 }
 
 .group-section__header h3 {
@@ -279,6 +281,30 @@
     color: var(--app-text-secondary);
     font-size: 0.82rem;
     line-height: 1.35;
+}
+
+.group-section__map-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    color: var(--ion-color-primary);
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    ion-icon {
+        font-size: 1.1rem;
+    }
+
+    &:active {
+        transform: scale(0.95);
+        background: rgba(var(--ion-color-primary-rgb), 0.15);
+    }
 }
 
 .group-section__state {

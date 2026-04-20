@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Platform } from '@ionic/angular';
 import { Subject, takeUntil } from 'rxjs';
 import { GetFriendsUseCase } from '../../../../friends/application/use-cases/get-friends.use-case';
 import { Friend } from '../../../../friends/domain/entities/friend.entity';
@@ -44,6 +45,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         private readonly getFriendsUseCase: GetFriendsUseCase,
         private readonly getSportsUseCase: GetSportsUseCase,
         private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
+        private readonly platform: Platform,
     ) { }
 
     ngOnInit(): void {
@@ -173,6 +175,22 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     hasReservation(): boolean {
         return Boolean(this.group?.courtReservationId);
+    }
+
+    openMaps(): void {
+        const summary = this.group?.reservationSummary;
+        if (!summary) return;
+
+        const query = encodeURIComponent(`${summary.name}, ${summary.location}`);
+        let url = '';
+
+        if (this.platform.is('ios')) {
+            url = `maps://?q=${query}`;
+        } else {
+            url = `https://www.google.com/maps/search/?api=1&query=${query}`;
+        }
+
+        window.open(url, '_system');
     }
 
     toggleReservationEditor(): void {

@@ -97,6 +97,12 @@
             <h3>Cancha asociada</h3>
             <p>Resumen de la reserva vinculada al grupo</p>
           </div>
+          @if (hasReservation()) {
+            <button type="button" class="group-section__map-btn" (click)="openMaps()">
+              <ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>
+              <span>Cómo llegar</span>
+            </button>
+          }
           <ion-badge [color]="hasReservation() ? 'success' : 'medium'" class="group-section__state">
             {{ hasReservation() ? 'Reserva confirmada' : 'Sin reserva' }}
           </ion-badge>
