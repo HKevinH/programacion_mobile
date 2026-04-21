@@ -59,9 +59,10 @@
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 24px 20px;
+    padding: 24px 20px 80px;
     max-width: 440px;
     margin: 0 auto;
+    overflow-y: auto;
 }
 
 .auth-header {
@@ -286,7 +287,7 @@
     }
 }
 
-submit-btn {
+.submit-btn {
     margin-bottom: 8px;
     --border-radius: var(--app-radius-md);
     height: 54px;
