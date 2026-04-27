@@ -2,6 +2,8 @@ import {
   CourtAvailabilityConfigDto,
   CourtAvailabilityResponseDto,
   CourtReviewResponseDto,
+  CourtReviewDetailDto,
+  CourtReviewsResponseDto,
   CourtReservationResponseDto,
   CourtResponseDto,
   CourtUsageMetricsDto,
@@ -11,6 +13,8 @@ import {
   CourtAvailability,
   CourtAvailabilityConfig,
   CourtReview,
+  CourtReviewDetail,
+  CourtReviewsResult,
   CourtReservation,
   CourtUsageMetrics,
   createCourt,
@@ -88,6 +92,26 @@ export class CourtMapper {
       comment: dto.comment,
       createdAt: new Date(dto.createdAt),
       updatedAt: new Date(dto.updatedAt),
+    };
+  }
+
+  static toDomainReviewDetail(dto: CourtReviewDetailDto): CourtReviewDetail {
+    return {
+      id: dto.id,
+      courtId: dto.courtId,
+      athleteId: dto.athleteId,
+      athleteName: dto.athleteName,
+      rating: dto.rating,
+      comment: dto.comment,
+      createdAt: new Date(dto.createdAt),
+    };
+  }
+
+  static toDomainReviewsResult(dto: CourtReviewsResponseDto): CourtReviewsResult {
+    return {
+      reviews: dto.reviews.map((review) => this.toDomainReviewDetail(review)),
+      averageRating: dto.averageRating,
+      reviewCount: dto.reviewCount,
     };
   }
 

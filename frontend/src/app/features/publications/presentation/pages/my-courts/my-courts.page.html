@@ -74,9 +74,9 @@
                         <ion-input type="number" min="0" 
                           [(ngModel)]="getCourtConfig(court.id).minCancellationHoursBefore"></ion-input>
                       </div>
-                      <div class="config-tile config-tile--wide">
+                      <div class="config-tile config-tile--wide is-readonly">
                         <label>Zona Horaria</label>
-                        <ion-input [(ngModel)]="getCourtConfig(court.id).timezone" placeholder="America/Bogota"></ion-input>
+                        <div class="config-tile__value">{{ getCourtConfig(court.id).timezone || 'America/Bogota' }}</div>
                       </div>
                     </div>
                     <div class="days-chips">
@@ -165,6 +165,48 @@
                       </div>
                     } @else {
                       <p class="metrics-empty">Selecciona un rango para cargar la trazabilidad.</p>
+                    }
+                  </section>
+                  <section class="reviews-block">
+                    <div class="section-header">
+                      <h4>Reseñas de usuarios</h4>
+                      <small>Lo que dicen los atletas de tu cancha.</small>
+                    </div>
+                    @if (loadingReviewsByCourt[court.id]) {
+                      <div class="reviews-block__loading">
+                        <ion-spinner name="crescent"></ion-spinner>
+                      </div>
+                    } @else if (reviewsByCourt[court.id]; as reviewsData) {
+                      <div class="reviews-block__summary">
+                        <div class="reviews-block__score">
+                          <app-star-rating [rating]="reviewsData.averageRating" [readonly]="true" size="md"></app-star-rating>
+                          <strong>{{ reviewsData.averageRating ? reviewsData.averageRating.toFixed(1) : '0.0' }}</strong>
+                          <span>({{ reviewsData.reviewCount }})</span>
+                        </div>
+                        @if (reviewsData.reviews.length > 0) {
+                          <button type="button" class="reviews-block__view-all" (click)="openReviewsModal(court.id)">
+                            Ver todas
+                          </button>
+                        }
+                      </div>
+                      
+                      @if (reviewsData.reviews.length > 0) {
+                        <div class="reviews-block__list">
+                          @for (review of reviewsData.reviews.slice(0, 3); track review.id) {
+                            <article class="reviews-block__item">
+                              <div class="reviews-block__item-header">
+                                <strong>{{ review.athleteName }}</strong>
+                                <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+                              </div>
+                              @if (review.comment) {
+                                <p class="reviews-block__comment">{{ review.comment }}</p>
+                              }
+                            </article>
+                          }
+                        </div>
+                      } @else {
+                        <p class="reviews-empty">Aún no hay reseñas para esta cancha.</p>
+                      }
                     }
                   </section>
                   @if (messageByCourt[court.id]) {
@@ -265,4 +307,37 @@
       }
     </section>
   </div>
+
+  <app-shell-modal
+    [isOpen]="isReviewsModalOpen"
+    title="Todas las Reseñas"
+    [fullscreen]="false"
+    (isOpenChange)="isReviewsModalOpen = $event"
+    (dismissed)="closeReviewsModal()"
+  >
+    <div class="reviews-modal">
+      @if (reviewsModalCourtId && reviewsByCourt[reviewsModalCourtId]; as modalData) {
+        <div class="reviews-modal__list">
+          @for (review of modalData.reviews; track review.id) {
+            <div class="reviews-modal__item">
+              <div class="reviews-modal__item-header">
+                <div class="reviews-modal__avatar">
+                  {{ review.athleteName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="reviews-modal__author">
+                  <strong>{{ review.athleteName }}</strong>
+                  <span>{{ review.createdAt | date:'mediumDate' }}</span>
+                </div>
+              </div>
+              <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+              @if (review.comment) {
+                <p class="reviews-modal__comment">{{ review.comment }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </app-shell-modal>
+
 </ion-content>

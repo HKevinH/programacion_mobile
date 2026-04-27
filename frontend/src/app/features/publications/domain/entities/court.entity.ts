@@ -91,6 +91,22 @@ export interface CourtReview {
   readonly updatedAt: Date;
 }
 
+export interface CourtReviewDetail {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly athleteName: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: Date;
+}
+
+export interface CourtReviewsResult {
+  readonly reviews: CourtReviewDetail[];
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
+}
+
 export interface CourtUsageMetrics {
   readonly courtId: string;
   readonly from: string;

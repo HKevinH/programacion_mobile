@@ -4,8 +4,10 @@ import {
   Court,
   CourtAvailabilityDayRule,
   CourtUsageMetrics,
+  CourtReviewsResult,
 } from "../../../domain/entities/court.entity";
 import { GetCourtUsageMetricsUseCase } from "../../../application/use-cases/get-court-usage-metrics.use-case";
+import { GetCourtReviewsUseCase } from "../../../application/use-cases/get-court-reviews.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { UpdateCourtAvailabilityUseCase } from "../../../application/use-cases/update-court-availability.use-case";
 import { GetCourtAvailabilityConfigUseCase } from "../../../application/use-cases/get-court-availability-config.use-case";
@@ -48,6 +50,11 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   courtModalMode: "details" | "config" = "details";
   isCourtModalOpen = false;
 
+  reviewsByCourt: Record<string, CourtReviewsResult | undefined> = {};
+  loadingReviewsByCourt: Record<string, boolean> = {};
+  isReviewsModalOpen = false;
+  reviewsModalCourtId: string | null = null;
+
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -56,6 +63,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
     private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
+    private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
   ) {}
 
   ngOnInit(): void {
@@ -239,7 +247,26 @@ export class MyCourtsPage implements OnInit, OnDestroy {
 
     if (isExpanding) {
         this.loadCourtAvailabilityConfig(courtId);
+        this.loadCourtReviews(courtId);
     }
+  }
+
+  private loadCourtReviews(courtId: string): void {
+    if (this.reviewsByCourt[courtId]) {
+      return;
+    }
+    this.loadingReviewsByCourt[courtId] = true;
+    this.getCourtReviewsUseCase.execute(courtId).pipe(
+      finalize(() => this.loadingReviewsByCourt[courtId] = false),
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (result) => {
+        this.reviewsByCourt[courtId] = result;
+      },
+      error: (err) => {
+        console.error('Error loading reviews', err);
+      }
+    });
   }
 
   private loadCourtAvailabilityConfig(courtId: string): void {
@@ -287,6 +314,16 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   onCourtModalDismissed(): void {
     this.isCourtModalOpen = false;
     this.selectedCourtForModal = null;
+  }
+
+  openReviewsModal(courtId: string): void {
+    this.reviewsModalCourtId = courtId;
+    this.isReviewsModalOpen = true;
+  }
+
+  closeReviewsModal(): void {
+    this.isReviewsModalOpen = false;
+    this.reviewsModalCourtId = null;
   }
 
   ensureCourtDetailsVisible(courtId: string): void {

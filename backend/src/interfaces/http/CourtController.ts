@@ -9,9 +9,11 @@ import {
   GetCourtAvailabilityQuery,
   UpdateCourtAvailabilityInput,
   UpdateCourtInput,
+  GetCourtReviewsQuery,
 } from "application/schemas/court.schema";
 import { AskCourtRecommendationsUseCase } from "application/use-cases/courts/AskCourtRecommendationsUseCase";
 import { CreateCourtReviewUseCase } from "application/use-cases/courts/CreateCourtReviewUseCase";
+import { GetCourtReviewsUseCase } from "application/use-cases/courts/GetCourtReviewsUseCase";
 import { CancelCourtReservationUseCase } from "application/use-cases/courts/CancelCourtReservationUseCase";
 import { CreateCourtReservationUseCase } from "application/use-cases/courts/CreateCourtReservationUseCase";
 import { GetCourtAvailabilityUseCase } from "application/use-cases/courts/GetCourtAvailabilityUseCase";
@@ -55,6 +57,8 @@ export class CourtController {
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
     @inject(CreateCourtReviewUseCase)
     private readonly createCourtReviewUseCase: CreateCourtReviewUseCase,
+    @inject(GetCourtReviewsUseCase)
+    private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
     @inject(CancelCourtReservationUseCase)
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
     @inject(GetCourtUsageMetricsUseCase)
@@ -293,6 +297,28 @@ export class CourtController {
         comment: req.body.comment,
       });
       res.status(201).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getReviews(
+    req: AuthenticatedRequest & Request<{ id: string }, unknown, unknown, GetCourtReviewsQuery>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
+
+      const limit = req.query.limit ? Number(req.query.limit) : 20;
+      const result = await this.getCourtReviewsUseCase.execute(
+        String(req.params.id),
+        limit
+      );
+      res.status(200).json({ success: true, data: result });
     } catch (error) {
       next(error);
     }

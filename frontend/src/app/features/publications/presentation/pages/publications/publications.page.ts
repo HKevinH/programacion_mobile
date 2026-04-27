@@ -11,7 +11,9 @@ import {
   Court,
   CourtAvailability,
   CourtAvailabilitySlot,
+  CourtReviewsResult,
 } from "../../../domain/entities/court.entity";
+import { GetCourtReviewsUseCase } from "../../../application/use-cases/get-court-reviews.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { CourtDiscoverState } from "../../state/court-discover.state";
 
@@ -53,6 +55,11 @@ export class PublicationsPage implements OnInit, OnDestroy {
   recommendationProvider: "gemini" | "openrouter" | "none" | null = null;
   recommendedCourtIds = new Set<string>();
 
+  isReviewModalOpen = false;
+  loadingReviews = false;
+  reviewModalCourt: Court | null = null;
+  reviewModalData: CourtReviewsResult | null = null;
+
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -64,6 +71,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly courtDiscoverState: CourtDiscoverState,
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
+    private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
   ) { }
 
   ngOnInit(): void {
@@ -495,6 +503,38 @@ export class PublicationsPage implements OnInit, OnDestroy {
         this.expandedCourtId = null;
       }
     });
+  }
+
+  openReviewsModal(court: Court): void {
+    this.reviewModalCourt = court;
+    this.isReviewModalOpen = true;
+    this.loadingReviews = true;
+    this.reviewModalData = null;
+
+    this.getCourtReviewsUseCase.execute(court.id)
+      .pipe(
+        finalize(() => this.loadingReviews = false),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (data) => {
+          this.reviewModalData = data;
+        },
+        error: (err) => {
+          console.error('Error fetching reviews:', err);
+          this.reviewModalData = {
+            reviews: [],
+            averageRating: court.reviewScore ?? null,
+            reviewCount: court.reviewCount ?? 0
+          };
+        }
+      });
+  }
+
+  closeReviewsModal(): void {
+    this.isReviewModalOpen = false;
+    this.reviewModalCourt = null;
+    this.reviewModalData = null;
   }
 
   private ensureAvailabilityLoaded(courtId: string): void {

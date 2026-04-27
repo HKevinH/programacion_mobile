@@ -7,6 +7,7 @@ import {
   CourtLocation,
   CourtReservation,
   CourtUsageMetrics,
+  CourtReviewsResult,
 } from "../entities/court.entity";
 
 export interface CreateCourtParams {
@@ -61,6 +62,7 @@ export abstract class CourtRepository {
     reservationId: string,
     input: { rating: number; comment?: string },
   ): Observable<CourtReview>;
+  abstract getCourtReviews(courtId: string): Observable<CourtReviewsResult>;
   abstract updateAvailabilityConfig(
     courtId: string,
     input: {

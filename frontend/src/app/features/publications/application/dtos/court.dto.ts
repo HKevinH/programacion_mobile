@@ -109,6 +109,22 @@ export interface CourtReviewResponseDto {
   readonly updatedAt: string;
 }
 
+export interface CourtReviewDetailDto {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly athleteName: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: string;
+}
+
+export interface CourtReviewsResponseDto {
+  readonly reviews: CourtReviewDetailDto[];
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
+}
+
 export interface CourtMetricPeriodDto {
   readonly key: string;
   readonly reservationsCount: number;

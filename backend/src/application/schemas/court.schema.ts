@@ -141,6 +141,10 @@ export const getMyCourtReservationsQuerySchema = z.object({
     .optional(),
 });
 
+export const getCourtReviewsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+});
+
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;
 export type UpdateCourtInput = z.infer<typeof updateCourtSchema>;
 export type CourtIdParam = z.infer<typeof courtIdParamSchema>;
@@ -152,3 +156,4 @@ export type CreateCourtReservationInput = z.infer<typeof createCourtReservationS
 export type CreateCourtReviewInput = z.infer<typeof createCourtReviewSchema>;
 export type CourtMetricsQuery = z.infer<typeof courtMetricsQuerySchema>;
 export type GetMyCourtReservationsQuery = z.infer<typeof getMyCourtReservationsQuerySchema>;
+export type GetCourtReviewsQuery = z.infer<typeof getCourtReviewsQuerySchema>;
