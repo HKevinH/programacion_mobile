@@ -94,9 +94,9 @@ export class AuthState {
         );
     }
 
-    login(email: string, password: string): Observable<AuthSession> {
+    login(email: string, password: string, rememberSession = true): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.loginUseCase.execute(email, password).pipe(
+        return this.loginUseCase.execute(email, password, rememberSession).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
@@ -107,9 +107,9 @@ export class AuthState {
         );
     }
 
-    loginWithGoogle(idToken: string): Observable<AuthSession> {
+    loginWithGoogle(idToken: string, rememberSession = true): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.loginWithGoogleUseCase.execute(idToken).pipe(
+        return this.loginWithGoogleUseCase.execute(idToken, rememberSession).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);

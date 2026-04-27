@@ -12,7 +12,7 @@ import { AuthValidators } from '../validators/auth.validators';
 export class LoginUserUseCase {
     constructor(private readonly authRepository: AuthRepository) { }
 
-    execute(email: string, password: string): Observable<AuthSession> {
+    execute(email: string, password: string, rememberSession = true): Observable<AuthSession> {
         const errors = AuthValidators.validateLogin(email, password);
         if (errors.length > 0) {
             return throwError(() => new Error(errors.join('\n')));
@@ -21,6 +21,7 @@ export class LoginUserUseCase {
         const params: LoginParams = {
             email: email.trim().toLowerCase(),
             password,
+            rememberSession,
         };
 
         return this.authRepository.login(params);

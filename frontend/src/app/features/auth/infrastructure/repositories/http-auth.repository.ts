@@ -40,21 +40,24 @@ export class HttpAuthRepository extends AuthRepository {
                 }),
             ),
             map(res => AuthMapper.toDomainSession(res.data)),
-            tap(session => this.persistSession(session)),
+            tap(session => this.persistSession(session, true)),
         );
     }
 
     login(params: LoginParams): Observable<AuthSession> {
-        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', params).pipe(
+        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/login', {
+            email: params.email,
+            password: params.password,
+        }).pipe(
             map(res => AuthMapper.toDomainSession(res.data)),
-            tap(session => this.persistSession(session)),
+            tap(session => this.persistSession(session, params.rememberSession ?? true)),
         );
     }
 
     loginWithGoogle(params: LoginWithGoogleParams): Observable<AuthSession> {
         return this.api.post<ApiResponse<AuthResponseDto>>('/auth/google', { idToken: params.idToken }).pipe(
             map(res => AuthMapper.toDomainSession(res.data)),
-            tap(session => this.persistSession(session)),
+            tap(session => this.persistSession(session, params.rememberSession ?? true)),
         );
     }
 
@@ -74,7 +77,7 @@ export class HttpAuthRepository extends AuthRepository {
     refreshToken(refreshToken: string): Observable<AuthSession> {
         return this.api.post<ApiResponse<AuthResponseDto>>('/auth/refresh', { refreshToken }).pipe(
             map(res => AuthMapper.toDomainSession(res.data)),
-            tap(session => this.persistSession(session)),
+            tap(session => this.persistSession(session, this.tokenService.isPersistentSession())),
         );
     }
 
@@ -95,7 +98,7 @@ export class HttpAuthRepository extends AuthRepository {
         );
     }
 
-    private persistSession(session: AuthSession): void {
-        this.tokenService.setTokens(session.accessToken, session.refreshToken);
+    private persistSession(session: AuthSession, rememberSession: boolean): void {
+        this.tokenService.setTokens(session.accessToken, session.refreshToken, rememberSession);
     }
 }
