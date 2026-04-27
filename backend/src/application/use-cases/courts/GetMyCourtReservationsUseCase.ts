@@ -52,7 +52,7 @@ export class GetMyCourtReservationsUseCase {
     const courts = await Promise.all(courtIds.map(async (courtId) => this.courtRepository.findById(courtId)));
     const reviews = await Promise.all(
       filteredReservations.map((reservation) =>
-        this.courtReviewWriteRepository.findByReservationId(reservation.id),
+        this.courtReviewWriteRepository.findByReservationAndCourt(reservation.id, reservation.courtId),
       ),
     );
     const reviewByReservationId = new Map(

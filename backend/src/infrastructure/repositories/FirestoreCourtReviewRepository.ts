@@ -89,6 +89,24 @@ export class FirestoreCourtReviewRepository
     return this.toReviewRecord(snapshots.docs[0]);
   }
 
+  async findByReservationAndCourt(
+    reservationId: string,
+    courtId: string,
+  ): Promise<CourtReviewRecord | null> {
+    const doc = await this.courts
+      .doc(courtId)
+      .collection("reviews")
+      .doc(reservationId)
+      .get()
+      .catch(() => null);
+
+    if (!doc || !doc.exists) {
+      return null;
+    }
+
+    return this.toReviewRecord(doc);
+  }
+
   private async readSignal(courtId: string): Promise<CourtReviewSignal> {
     const courtRef = this.courts.doc(courtId);
     const [courtDoc, reviewSnapshot] = await Promise.all([
