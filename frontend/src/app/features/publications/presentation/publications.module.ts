@@ -20,6 +20,7 @@ import { GetCourtUsageMetricsUseCase } from '../application/use-cases/get-court-
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { GetMyReservationsUseCase } from '../application/use-cases/get-my-reservations.use-case';
 import { GetCourtReviewsUseCase } from '../application/use-cases/get-court-reviews.use-case';
+import { GetLandlordReservationsUseCase } from '../application/use-cases/get-landlord-reservations.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
@@ -37,6 +38,7 @@ import { SportsAdminPage } from './pages/sports-admin/sports-admin.page';
 import { CourtDiscoverState } from './state/court-discover.state';
 import { CourtManagementState } from './state/court-management.state';
 import { SportManagementState } from './state/sport-management.state';
+import { LandlordReservationsState } from './state/landlord-reservations.state';
 
 const routes: Routes = [
   { path: '', component: PublicationsPage },
@@ -80,12 +82,14 @@ const routes: Routes = [
     UpdateCourtAvailabilityUseCase,
     GetCourtUsageMetricsUseCase,
     GetMyReservationsUseCase,
+    GetLandlordReservationsUseCase,
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,
     SportManagementState,
     CourtManagementState,
     CourtDiscoverState,
+    LandlordReservationsState,
     AdminGuard,
     AthleteGuard,
     LandlordGuard,

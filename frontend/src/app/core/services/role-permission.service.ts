@@ -19,6 +19,7 @@ export class RolePermissionService {
 
   private readonly landlordTabs: AppTabConfig[] = [
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
+    { tab: "landlord-reservations", icon: "calendar-outline", label: "Reservas" },
     { tab: "publications", icon: "compass-outline", label: "Descubrir" },
     { tab: "friends", icon: "heart-outline", label: "Amigos" },
   ];

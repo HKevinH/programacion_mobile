@@ -57,6 +57,7 @@ export abstract class CourtRepository {
     input: { startAt: string; endAt: string },
   ): Observable<CourtReservation>;
   abstract getMyReservations(courtId?: string): Observable<CourtReservation[]>;
+  abstract getLandlordReservations(): Observable<CourtReservation[]>;
   abstract cancelReservation(reservationId: string): Observable<CourtReservation>;
   abstract submitReview(
     reservationId: string,

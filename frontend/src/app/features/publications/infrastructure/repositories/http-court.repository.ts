@@ -139,6 +139,12 @@ export class HttpCourtRepository extends CourtRepository {
       .pipe(map((res) => res.data.map((reservation) => CourtMapper.toDomainReservation(reservation))));
   }
 
+  getLandlordReservations(): Observable<CourtReservation[]> {
+    return this.api
+      .get<ApiResponse<CourtReservationResponseDto[]>>("/courts/landlord/reservations")
+      .pipe(map((res) => res.data.map((reservation) => CourtMapper.toDomainReservation(reservation))));
+  }
+
   cancelReservation(reservationId: string): Observable<CourtReservation> {
     return this.api
       .post<ApiResponse<CourtReservationResponseDto>>(

@@ -28,6 +28,7 @@ import { UpdateCourtAvailabilityUseCase } from "application/use-cases/courts/Upd
 import { GetCourtAvailabilityConfigUseCase } from "application/use-cases/courts/GetCourtAvailabilityConfigUseCase";
 import { UpdateGroupUseCase } from "application/use-cases/groups/UpdateGroupUseCase"; // This line seems unrelated but keeping imports clean
 import { UpdateCourtUseCase } from "application/use-cases/courts/UpdateCourtUseCase";
+import { GetLandlordReservationsUseCase } from "application/use-cases/courts/GetLandlordReservationsUseCase";
 import { NextFunction, Request, Response } from "express";
 import { AuthenticatedRequest } from "infrastructure/http/middleware/authMiddleware";
 import { inject, injectable } from "tsyringe";
@@ -69,6 +70,8 @@ export class CourtController {
     private readonly askCourtRecommendationsUseCase: AskCourtRecommendationsUseCase,
     @inject(GetCourtAvailabilityConfigUseCase)
     private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
+    @inject(GetLandlordReservationsUseCase)
+    private readonly getLandlordReservationsUseCase: GetLandlordReservationsUseCase,
   ) { }
 
   async create(
@@ -381,6 +384,27 @@ export class CourtController {
       const result = await this.getMyCourtReservationsUseCase.execute({
         requesterUserId,
         courtId: req.query.courtId,
+      });
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getLandlordReservations(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        res.status(401).json({ success: false, message: "User not authenticated" });
+        return;
+      }
+
+      const result = await this.getLandlordReservationsUseCase.execute({
+        requesterUserId,
       });
       res.status(200).json({ success: true, data: result });
     } catch (error) {

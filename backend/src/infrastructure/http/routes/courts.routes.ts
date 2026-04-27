@@ -152,6 +152,9 @@ export function createCourtRoutes(): Router {
   router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>
     courtController.getMine(req, res, next),
   );
+  router.get("/courts/landlord/reservations", firebaseAuthMiddleware(), (req, res, next) =>
+    courtController.getLandlordReservations(req, res, next),
+  );
 
   router.get(
     "/courts/:id/reviews",

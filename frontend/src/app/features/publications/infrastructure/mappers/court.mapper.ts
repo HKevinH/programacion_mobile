@@ -68,6 +68,8 @@ export class CourtMapper {
       courtId: dto.courtId,
       courtName: dto.courtName,
       athleteId: dto.athleteId,
+      athleteName: dto.athleteName,
+      athletePhotoUrl: dto.athletePhotoUrl,
       startAt: new Date(dto.startAt),
       endAt: new Date(dto.endAt),
       status: dto.status,

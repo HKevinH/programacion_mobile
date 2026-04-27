@@ -67,6 +67,8 @@ export interface CourtReservation {
   readonly courtId: string;
   readonly courtName?: string;
   readonly athleteId: string;
+  readonly athleteName?: string;
+  readonly athletePhotoUrl?: string | null;
   readonly startAt: Date;
   readonly endAt: Date;
   readonly status: string;

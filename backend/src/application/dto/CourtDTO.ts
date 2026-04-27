@@ -164,3 +164,8 @@ export interface CourtUsageMetricsDTO {
   occupancyRate: number;
   periods: CourtMetricsPeriodDTO[];
 }
+
+export interface LandlordCourtReservationItemDTO extends MyCourtReservationItemDTO {
+  athleteName: string;
+  athletePhotoUrl: string | null;
+}
