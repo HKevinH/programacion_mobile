@@ -26,6 +26,22 @@ export class FirestoreCourtReviewRepository
     return new Map(entries.map((signal) => [signal.courtId, signal]));
   }
 
+  async findByCourtId(courtId: string, limit = 20): Promise<CourtReviewRecord[]> {
+    const snapshots = await this.courts
+      .doc(courtId)
+      .collection("reviews")
+      .orderBy("createdAt", "desc")
+      .limit(Math.min(limit, 50))
+      .get()
+      .catch(() => null);
+
+    if (!snapshots || snapshots.empty) {
+      return [];
+    }
+
+    return snapshots.docs.map((doc) => this.toReviewRecord(doc));
+  }
+
   async createOrUpdate(input: CreateCourtReviewInput): Promise<CourtReviewRecord> {
     const now = new Date();
     const reviewRef = this.courts

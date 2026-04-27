@@ -6,6 +6,7 @@ import {
   CourtAvailabilityConfigDto,
   CourtAvailabilityResponseDto,
   CourtReviewResponseDto,
+  CourtReviewsResponseDto,
   CourtReservationResponseDto,
   CourtResponseDto,
   CourtUsageMetricsDto,
@@ -17,6 +18,7 @@ import {
   CourtAvailability,
   CourtAvailabilityConfig,
   CourtReview,
+  CourtReviewsResult,
   CourtReservation,
   CourtUsageMetrics,
 } from "../../domain/entities/court.entity";
@@ -137,6 +139,12 @@ export class HttpCourtRepository extends CourtRepository {
       .pipe(map((res) => res.data.map((reservation) => CourtMapper.toDomainReservation(reservation))));
   }
 
+  getLandlordReservations(): Observable<CourtReservation[]> {
+    return this.api
+      .get<ApiResponse<CourtReservationResponseDto[]>>("/courts/landlord/reservations")
+      .pipe(map((res) => res.data.map((reservation) => CourtMapper.toDomainReservation(reservation))));
+  }
+
   cancelReservation(reservationId: string): Observable<CourtReservation> {
     return this.api
       .post<ApiResponse<CourtReservationResponseDto>>(
@@ -156,6 +164,12 @@ export class HttpCourtRepository extends CourtRepository {
         input,
       )
       .pipe(map((res) => CourtMapper.toDomainReview(res.data)));
+  }
+
+  getCourtReviews(courtId: string): Observable<CourtReviewsResult> {
+    return this.api
+      .get<ApiResponse<CourtReviewsResponseDto>>(`/courts/${courtId}/reviews`)
+      .pipe(map((res) => CourtMapper.toDomainReviewsResult(res.data)));
   }
 
   updateAvailabilityConfig(

@@ -19,11 +19,14 @@ import { GetCourtAvailabilityConfigUseCase } from '../application/use-cases/get-
 import { GetCourtUsageMetricsUseCase } from '../application/use-cases/get-court-usage-metrics.use-case';
 import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { GetMyReservationsUseCase } from '../application/use-cases/get-my-reservations.use-case';
+import { GetCourtReviewsUseCase } from '../application/use-cases/get-court-reviews.use-case';
+import { GetLandlordReservationsUseCase } from '../application/use-cases/get-landlord-reservations.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
 import { HttpSportRepository } from '../infrastructure/repositories/http-sport.repository';
 import { CourtFormComponent } from './components/court-form/court-form.component';
+import { StarRatingComponent } from './components/star-rating/star-rating.component';
 import { AthleteGuard } from './guards/athlete.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { LandlordGuard } from './guards/landlord.guard';
@@ -35,6 +38,7 @@ import { SportsAdminPage } from './pages/sports-admin/sports-admin.page';
 import { CourtDiscoverState } from './state/court-discover.state';
 import { CourtManagementState } from './state/court-management.state';
 import { SportManagementState } from './state/sport-management.state';
+import { LandlordReservationsState } from './state/landlord-reservations.state';
 
 const routes: Routes = [
   { path: '', component: PublicationsPage },
@@ -52,6 +56,7 @@ const routes: Routes = [
     MyCourtsPage,
     SportsAdminPage,
     CourtFormComponent,
+    StarRatingComponent,
   ],
   imports: [
     CommonModule,
@@ -73,18 +78,20 @@ const routes: Routes = [
     GetCourtAvailabilityConfigUseCase,
     CreateCourtReservationUseCase,
     CreateCourtReviewUseCase,
+    GetCourtReviewsUseCase,
     UpdateCourtAvailabilityUseCase,
     GetCourtUsageMetricsUseCase,
     GetMyReservationsUseCase,
+    GetLandlordReservationsUseCase,
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,
     SportManagementState,
     CourtManagementState,
     CourtDiscoverState,
+    LandlordReservationsState,
     AdminGuard,
     AthleteGuard,
-    LandlordGuard,
   ],
 })
 export class PublicationsModule {}

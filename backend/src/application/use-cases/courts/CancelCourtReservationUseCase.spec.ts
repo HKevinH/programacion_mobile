@@ -13,6 +13,7 @@ describe('CancelCourtReservationUseCase', () => {
     let mockCourtRepository: jest.Mocked<CourtRepository>;
     let mockCourtReservationRepository: jest.Mocked<CourtReservationRepository>;
     let mockUserRepository: jest.Mocked<UserRepository>;
+    let mockCourtAvailabilityRepository: jest.Mocked<any>;
 
     const athleteUser = User.create({
         id: 'athlete-1',
@@ -70,10 +71,17 @@ describe('CancelCourtReservationUseCase', () => {
             findById: jest.fn().mockResolvedValue(athleteUser),
         } as any;
 
+        mockCourtAvailabilityRepository = {
+            findByCourtId: jest.fn().mockResolvedValue({
+                minCancellationHoursBefore: 24,
+            }),
+        };
+
         cancelCourtReservationUseCase = new CancelCourtReservationUseCase(
             mockCourtReservationRepository,
             mockCourtRepository,
-            mockUserRepository
+            mockUserRepository,
+            mockCourtAvailabilityRepository
         );
     });
 
