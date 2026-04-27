@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { io, Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -11,8 +11,9 @@ import { environment } from '../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class SocketService {
         private socket: Socket | null = null;
+        private socketReady: Promise<void> | null = null;
 
-        connect(token?: string): void {
+        async connect(token?: string): Promise<void> {
                 if (this.socket) {
                         this.socket.auth = token ? { token } : {};
                         if (this.socket.connected) {
@@ -21,6 +22,19 @@ export class SocketService {
                         this.socket.connect();
                         return;
                 }
+
+                if (this.socketReady) {
+                        await this.socketReady;
+                        return this.connect(token);
+                }
+
+                this.socketReady = this.createSocket(token);
+                await this.socketReady;
+                this.socketReady = null;
+        }
+
+        private async createSocket(token?: string): Promise<void> {
+                const { io } = await import('socket.io-client');
 
                 this.socket = io(environment.wsUrl, {
                         transports: ['websocket', 'polling'],
@@ -76,17 +90,24 @@ export class SocketService {
 
         on<T>(event: string): Observable<T> {
                 return new Observable<T>((observer) => {
-                        if (!this.socket) {
-                                observer.error(new Error('[Socket] Not initialized'));
-                                return;
-                        }
+                        let cleanup: (() => void) | undefined;
+                        let cancelled = false;
 
-                        const handler = (data: T) => observer.next(data);
-                        this.socket.on(event, handler as any);
+                        void (this.socketReady ?? Promise.resolve()).then(() => {
+                                if (cancelled) return;
+                                if (!this.socket) {
+                                        observer.error(new Error('[Socket] Not initialized'));
+                                        return;
+                                }
 
-                        // Cleanup on unsubscribe
+                                const handler = (data: T) => observer.next(data);
+                                this.socket.on(event, handler as any);
+                                cleanup = () => this.socket?.off(event, handler as any);
+                        });
+
                         return () => {
-                                this.socket?.off(event, handler as any);
+                                cancelled = true;
+                                cleanup?.();
                         };
                 });
         }
