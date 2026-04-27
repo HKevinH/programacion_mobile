@@ -225,6 +225,18 @@ export function createCourtRoutes(): Router {
     (req, res, next) => courtController.cancelReservation(req as never, res, next),
   );
 
+  router.post(
+    "/reservations/:reservationId/accept",
+    firebaseAuthMiddleware(),
+    (req, res, next) => courtController.acceptReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/reject",
+    firebaseAuthMiddleware(),
+    (req, res, next) => courtController.rejectReservation(req as never, res, next),
+  );
+
   router.get(
     "/reservations/me",
     firebaseAuthMiddleware(),

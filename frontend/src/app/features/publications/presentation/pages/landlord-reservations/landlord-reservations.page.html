@@ -69,7 +69,25 @@
 
             <div class="reservation-card__footer">
               <p class="created-at">Solicitada el {{ reservation.createdAt | date:'short' }}</p>
-              <!-- Future actions like Accept/Reject will go here -->
+              
+              @if (reservation.status === 'pending') {
+                <div class="action-buttons">
+                  <ion-button 
+                    fill="outline" 
+                    color="danger" 
+                    size="small"
+                    (click)="rejectReservation(reservation.id)">
+                    Rechazar
+                  </ion-button>
+                  <ion-button 
+                    fill="solid" 
+                    color="success" 
+                    size="small"
+                    (click)="acceptReservation(reservation.id)">
+                    Aceptar
+                  </ion-button>
+                </div>
+              }
             </div>
           </ion-card-content>
         </ion-card>

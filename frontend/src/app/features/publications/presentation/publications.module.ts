@@ -25,14 +25,10 @@ import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
 import { HttpSportRepository } from '../infrastructure/repositories/http-sport.repository';
-import { CourtFormComponent } from './components/court-form/court-form.component';
-import { StarRatingComponent } from './components/star-rating/star-rating.component';
+import { CourtComponentsModule } from './components/court-components.module';
 import { AthleteGuard } from './guards/athlete.guard';
 import { AdminGuard } from './guards/admin.guard';
-import { LandlordGuard } from './guards/landlord.guard';
-import { CourtCreatePage } from './pages/court-create/court-create.page';
 import { MyReservationsPage } from './pages/my-reservations/my-reservations.page';
-import { MyCourtsPage } from './pages/my-courts/my-courts.page';
 import { PublicationsPage } from './pages/publications/publications.page';
 import { SportsAdminPage } from './pages/sports-admin/sports-admin.page';
 import { CourtDiscoverState } from './state/court-discover.state';
@@ -43,8 +39,6 @@ import { LandlordReservationsState } from './state/landlord-reservations.state';
 const routes: Routes = [
   { path: '', component: PublicationsPage },
   { path: 'reservations/mine', component: MyReservationsPage, canActivate: [AthleteGuard] },
-  { path: 'courts/new', component: CourtCreatePage, canActivate: [LandlordGuard] },
-  { path: 'courts/mine', component: MyCourtsPage, canActivate: [LandlordGuard] },
   { path: 'sports/admin', component: SportsAdminPage, canActivate: [AdminGuard] },
 ];
 
@@ -52,11 +46,7 @@ const routes: Routes = [
   declarations: [
     PublicationsPage,
     MyReservationsPage,
-    CourtCreatePage,
-    MyCourtsPage,
     SportsAdminPage,
-    CourtFormComponent,
-    StarRatingComponent,
   ],
   imports: [
     CommonModule,
@@ -64,6 +54,7 @@ const routes: Routes = [
     FormsModule,
     ReactiveFormsModule,
     SharedModule,
+    CourtComponentsModule,
     RouterModule.forChild(routes),
   ],
   providers: [

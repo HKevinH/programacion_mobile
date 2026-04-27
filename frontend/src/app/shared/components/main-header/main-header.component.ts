@@ -97,10 +97,10 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (url.startsWith('/home/groups')) {
             return { title: 'Grupos', contextIcon: 'layers-outline', hideHeader: false };
         }
-        if (url.startsWith('/home/publications/courts/new')) {
+        if (url.startsWith('/home/create-court')) {
             return { title: 'Nueva Cancha', contextIcon: 'add-circle-outline', hideHeader: false };
         }
-        if (url.startsWith('/home/publications/courts/mine')) {
+        if (url.startsWith('/home/my-courts')) {
             return { title: 'Mis Canchas', contextIcon: 'business-outline', hideHeader: false };
         }
         if (url.startsWith('/home/publications/reservations/mine')) {

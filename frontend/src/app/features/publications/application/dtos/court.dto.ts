@@ -90,7 +90,7 @@ export interface CourtReservationResponseDto {
   readonly startAt: string;
   readonly endAt: string;
   readonly status: string;
-  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
   readonly hasReview?: boolean;
   readonly reviewRating?: number | null;
   readonly reviewComment?: string | null;

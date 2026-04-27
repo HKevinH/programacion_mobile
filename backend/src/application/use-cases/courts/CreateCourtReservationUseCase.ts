@@ -97,7 +97,7 @@ export class CreateCourtReservationUseCase {
       athleteId: requesterUserId,
       startAt,
       endAt,
-      status: CourtReservationStatus.CONFIRMED,
+      status: CourtReservationStatus.PENDING,
     });
     await this.courtReservationRepository.save(reservation);
 
@@ -110,15 +110,7 @@ export class CreateCourtReservationUseCase {
         actorId: requesterUserId,
       }),
     );
-    await this.courtReservationRepository.saveEvent(
-      CourtReservationEvent.create({
-        reservationId: reservation.id,
-        courtId: reservation.courtId,
-        eventType: "confirmed",
-        actorType: "system",
-        actorId: "system",
-      }),
-    );
+
 
     this.logger.info(
       `[CreateCourtReservation] reservation=${reservation.id} court=${reservation.courtId}`,
