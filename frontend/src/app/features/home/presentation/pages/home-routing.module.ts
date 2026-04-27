@@ -32,6 +32,22 @@ const routes: Routes = [
         canActivate: [LandlordGuard],
       },
       {
+        path: 'my-courts',
+        loadChildren: () =>
+          import('../../../publications/presentation/pages/my-courts/my-courts.module').then(
+            (m) => m.MyCourtsPageModule,
+          ),
+        canActivate: [LandlordGuard],
+      },
+      {
+        path: 'create-court',
+        loadChildren: () =>
+          import('../../../publications/presentation/pages/court-create/court-create.module').then(
+            (m) => m.CourtCreatePageModule,
+          ),
+        canActivate: [LandlordGuard],
+      },
+      {
         path: 'groups',
         loadChildren: () =>
           import('../../../groups/presentation/groups.module').then(
