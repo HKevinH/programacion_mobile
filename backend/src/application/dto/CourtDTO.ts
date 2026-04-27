@@ -136,7 +136,7 @@ export interface MyCourtReservationItemDTO {
   startAt: string;
   endAt: string;
   status: string;
-  displayStatus: "confirmed" | "pending" | "cancelled" | "finished";
+  displayStatus: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
   hasReview: boolean;
   reviewRating: number | null;
   reviewComment: string | null;

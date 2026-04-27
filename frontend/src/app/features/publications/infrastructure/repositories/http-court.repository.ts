@@ -154,6 +154,24 @@ export class HttpCourtRepository extends CourtRepository {
       .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
   }
 
+  acceptReservation(reservationId: string): Observable<CourtReservation> {
+    return this.api
+      .post<ApiResponse<CourtReservationResponseDto>>(
+        `/reservations/${reservationId}/accept`,
+        {},
+      )
+      .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
+  rejectReservation(reservationId: string): Observable<CourtReservation> {
+    return this.api
+      .post<ApiResponse<CourtReservationResponseDto>>(
+        `/reservations/${reservationId}/reject`,
+        {},
+      )
+      .pipe(map((res) => CourtMapper.toDomainReservation(res.data)));
+  }
+
   submitReview(
     reservationId: string,
     input: { rating: number; comment?: string },

@@ -63,6 +63,7 @@ export class LandlordReservationsPage implements OnInit, OnDestroy {
       case 'pending': return 'Pendiente';
       case 'confirmed': return 'Confirmada';
       case 'cancelled': return 'Cancelada';
+      case 'rejected': return 'Rechazada';
       case 'expired': return 'Expirada';
       default: return status;
     }
@@ -73,8 +74,17 @@ export class LandlordReservationsPage implements OnInit, OnDestroy {
       case 'pending': return 'warning';
       case 'confirmed': return 'success';
       case 'cancelled': return 'danger';
+      case 'rejected': return 'danger';
       case 'expired': return 'medium';
       default: return 'medium';
     }
+  }
+
+  acceptReservation(id: string): void {
+    this.state.acceptReservation(id);
+  }
+
+  rejectReservation(id: string): void {
+    this.state.rejectReservation(id);
   }
 }

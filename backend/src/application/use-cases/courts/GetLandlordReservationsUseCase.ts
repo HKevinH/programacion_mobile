@@ -72,11 +72,13 @@ export class GetLandlordReservationsUseCase {
       const displayStatus =
         reservation.status === CourtReservationStatus.CANCELLED
           ? "cancelled"
-          : reservation.status === CourtReservationStatus.PENDING
-            ? "pending"
-            : reservation.endAt.getTime() <= now || reservation.status === CourtReservationStatus.EXPIRED
-              ? "finished"
-              : "confirmed";
+          : reservation.status === CourtReservationStatus.REJECTED
+            ? "rejected"
+            : reservation.status === CourtReservationStatus.PENDING
+              ? "pending"
+              : reservation.endAt.getTime() <= now || reservation.status === CourtReservationStatus.EXPIRED
+                ? "finished"
+                : "confirmed";
 
       return {
         id: reservation.id,

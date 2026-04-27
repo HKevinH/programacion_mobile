@@ -14,6 +14,8 @@ import {
 import { AskCourtRecommendationsUseCase } from "application/use-cases/courts/AskCourtRecommendationsUseCase";
 import { CreateCourtReviewUseCase } from "application/use-cases/courts/CreateCourtReviewUseCase";
 import { GetCourtReviewsUseCase } from "application/use-cases/courts/GetCourtReviewsUseCase";
+import { AcceptCourtReservationUseCase } from "application/use-cases/courts/AcceptCourtReservationUseCase";
+import { RejectCourtReservationUseCase } from "application/use-cases/courts/RejectCourtReservationUseCase";
 import { CancelCourtReservationUseCase } from "application/use-cases/courts/CancelCourtReservationUseCase";
 import { CreateCourtReservationUseCase } from "application/use-cases/courts/CreateCourtReservationUseCase";
 import { GetCourtAvailabilityUseCase } from "application/use-cases/courts/GetCourtAvailabilityUseCase";
@@ -62,6 +64,10 @@ export class CourtController {
     private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
     @inject(CancelCourtReservationUseCase)
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
+    @inject(AcceptCourtReservationUseCase)
+    private readonly acceptCourtReservationUseCase: AcceptCourtReservationUseCase,
+    @inject(RejectCourtReservationUseCase)
+    private readonly rejectCourtReservationUseCase: RejectCourtReservationUseCase,
     @inject(GetCourtUsageMetricsUseCase)
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
     @inject(GetMyCourtReservationsUseCase)
@@ -338,6 +344,46 @@ export class CourtController {
         throw new UserNotAuthorized("User not authenticated");
       }
       const result = await this.cancelCourtReservationUseCase.execute(
+        requesterUserId,
+        String(req.params.reservationId),
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async acceptReservation(
+    req: AuthenticatedRequest & Request<{ reservationId: string }>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
+      const result = await this.acceptCourtReservationUseCase.execute(
+        requesterUserId,
+        String(req.params.reservationId),
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async rejectReservation(
+    req: AuthenticatedRequest & Request<{ reservationId: string }>,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const requesterUserId = req?.user?.uid;
+      if (!requesterUserId) {
+        throw new UserNotAuthorized("User not authenticated");
+      }
+      const result = await this.rejectCourtReservationUseCase.execute(
         requesterUserId,
         String(req.params.reservationId),
       );
