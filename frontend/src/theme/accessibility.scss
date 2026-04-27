@@ -129,13 +129,22 @@ body.dark *:focus-visible {
 }
 
 // ─── Error States (WCAG 3.3.1 - Error Identification) ───
-[aria-invalid="true"] {
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
     border-color: var(--ion-color-danger) !important;
     
     &:focus-visible {
         outline-color: var(--ion-color-danger);
         box-shadow: 0 0 0 4px rgba(var(--ion-color-danger-rgb), 0.2);
     }
+}
+
+ion-input[aria-invalid="true"],
+ion-textarea[aria-invalid="true"],
+ion-select[aria-invalid="true"] {
+    --highlight-color: var(--ion-color-danger);
+    --highlight-color-invalid: var(--ion-color-danger);
 }
 
 .error-message {

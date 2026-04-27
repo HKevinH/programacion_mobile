@@ -197,7 +197,7 @@
     }
 
     &.input-error {
-        border-color: var(--ion-color-danger);
+        border-color: none !important;
 
         &:focus-within {
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);

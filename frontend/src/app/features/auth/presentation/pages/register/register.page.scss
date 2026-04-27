@@ -192,7 +192,7 @@
     }
 
     &.input-error {
-        border-color: var(--ion-color-danger);
+        border-color: none !important;
 
         &:focus-within {
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
@@ -257,33 +257,60 @@
 }
 
 .role-selector {
-    display: block;
+    display: grid;
+    gap: 12px;
 }
 
 .role-option {
-    margin-bottom: 16px;
     border: 1.5px solid var(--app-border);
     border-radius: var(--app-radius-md);
     --background: var(--app-surface);
-    --padding-start: 14px;
-    --inner-padding-end: 14px;
-    --min-height: 76px;
-    transition: all 0.25s ease;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    --inner-padding-top: 12px;
+    --inner-padding-bottom: 12px;
+    --min-height: 84px;
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
     &:hover {
         border-color: var(--ion-color-primary);
-        background: var(--app-surface-hover);
+        box-shadow: 0 14px 32px rgba(16, 24, 40, 0.08);
+        transform: translateY(-1px);
     }
 
     &[aria-checked="true"] {
         border-color: var(--ion-color-primary);
         background: rgba(255, 90, 95, 0.06);
+        box-shadow: 0 14px 34px rgba(var(--ion-color-primary-rgb), 0.14);
+    }
+
+    &.role-option--selected {
+        border-color: var(--ion-color-primary);
+        background: rgba(var(--ion-color-primary-rgb), 0.06);
+        box-shadow: 0 14px 34px rgba(var(--ion-color-primary-rgb), 0.14);
+
+        .role-option__icon {
+            color: var(--ion-color-primary);
+            background: rgba(var(--ion-color-primary-rgb), 0.12);
+        }
+    }
+
+    ion-label {
+        margin: 0;
+        white-space: normal;
+    }
+
+    ion-radio {
+        margin-left: 10px;
+        --color: var(--app-border);
+        --color-checked: var(--ion-color-primary);
     }
 
     h3 {
         margin: 0;
-        font-size: 15px;
-        font-weight: 600;
+        font-size: 15.5px;
+        font-weight: 700;
         color: var(--app-text-primary);
     }
 
@@ -292,6 +319,23 @@
         font-size: 13px;
         color: var(--app-text-secondary);
         line-height: 1.4;
+    }
+}
+
+.role-option__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    margin: 0 12px 0 0;
+    color: var(--app-text-muted);
+    background: rgba(148, 163, 184, 0.14);
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    ion-icon {
+        font-size: 24px;
     }
 }
 
