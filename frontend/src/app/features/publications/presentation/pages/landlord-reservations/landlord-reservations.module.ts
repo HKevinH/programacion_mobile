@@ -5,6 +5,10 @@ import { IonicModule } from '@ionic/angular';
 import { RouterModule, Routes } from '@angular/router';
 import { LandlordReservationsPage } from './landlord-reservations.page';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { CourtRepository } from '../../../domain/repositories/court.repository';
+import { HttpCourtRepository } from '../../../infrastructure/repositories/http-court.repository';
+import { GetLandlordReservationsUseCase } from '../../../application/use-cases/get-landlord-reservations.use-case';
+import { LandlordReservationsState } from '../../state/landlord-reservations.state';
 
 const routes: Routes = [
   {
@@ -21,6 +25,11 @@ const routes: Routes = [
     SharedModule,
     RouterModule.forChild(routes)
   ],
-  declarations: [LandlordReservationsPage]
+  declarations: [LandlordReservationsPage],
+  providers: [
+    { provide: CourtRepository, useClass: HttpCourtRepository },
+    GetLandlordReservationsUseCase,
+    LandlordReservationsState
+  ]
 })
 export class LandlordReservationsPageModule {}

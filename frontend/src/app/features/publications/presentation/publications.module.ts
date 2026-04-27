@@ -92,7 +92,6 @@ const routes: Routes = [
     LandlordReservationsState,
     AdminGuard,
     AthleteGuard,
-    LandlordGuard,
   ],
 })
 export class PublicationsModule {}

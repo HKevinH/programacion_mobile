@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { LandlordGuard } from '../../../publications/presentation/guards/landlord.guard';
 
 import { MainTabsComponent } from '../../../../shared/components/main-tabs/main-tabs.component';
 
@@ -21,6 +22,14 @@ const routes: Routes = [
           import('../../../friends/friends.module').then(
             (m) => m.FriendsModule,
           ),
+      },
+      {
+        path: 'landlord-reservations',
+        loadChildren: () =>
+          import('../../../publications/presentation/pages/landlord-reservations/landlord-reservations.module').then(
+            (m) => m.LandlordReservationsPageModule,
+          ),
+        canActivate: [LandlordGuard],
       },
       {
         path: 'groups',

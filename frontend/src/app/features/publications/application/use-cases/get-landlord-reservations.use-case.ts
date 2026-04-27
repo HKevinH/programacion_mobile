@@ -3,9 +3,7 @@ import { Observable } from 'rxjs';
 import { CourtReservation } from '../../domain/entities/court.entity';
 import { CourtRepository } from '../../domain/repositories/court.repository';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class GetLandlordReservationsUseCase {
   constructor(private readonly courtRepository: CourtRepository) {}
 

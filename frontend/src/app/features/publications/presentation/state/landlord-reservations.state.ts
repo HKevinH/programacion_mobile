@@ -15,9 +15,7 @@ const initialState: LandlordReservationsStateModel = {
   error: null,
 };
 
-@Injectable({
-  providedIn: "root",
-})
+@Injectable()
 export class LandlordReservationsState {
   private readonly stateSubject = new BehaviorSubject<LandlordReservationsStateModel>(initialState);
   readonly state$ = this.stateSubject.asObservable();
