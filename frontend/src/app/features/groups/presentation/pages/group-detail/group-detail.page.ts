@@ -1,5 +1,6 @@
-﻿import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Platform } from '@ionic/angular';
 import { Subject, takeUntil } from 'rxjs';
 import { GetFriendsUseCase } from '../../../../friends/application/use-cases/get-friends.use-case';
 import { Friend } from '../../../../friends/domain/entities/friend.entity';
@@ -44,6 +45,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         private readonly getFriendsUseCase: GetFriendsUseCase,
         private readonly getSportsUseCase: GetSportsUseCase,
         private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
+        private readonly platform: Platform,
     ) { }
 
     ngOnInit(): void {
@@ -95,6 +97,10 @@ export class GroupDetailPage implements OnInit, OnDestroy {
 
     get memberIds(): string[] {
         return this.group?.members.map((member) => member.userId) ?? [];
+    }
+
+    get isGroupFinalized(): boolean {
+        return this.resolveGroupLifecycleLabel() === 'Finalizado';
     }
 
     resolveSportName(sports: Sport[]): string {
@@ -171,6 +177,22 @@ export class GroupDetailPage implements OnInit, OnDestroy {
         return Boolean(this.group?.courtReservationId);
     }
 
+    openMaps(): void {
+        const summary = this.group?.reservationSummary;
+        if (!summary) return;
+
+        const query = encodeURIComponent(`${summary.name}, ${summary.location}`);
+        let url = '';
+
+        if (this.platform.is('ios')) {
+            url = `maps://?q=${query}`;
+        } else {
+            url = `https://maps.google.com/?q=${query}`;
+        }
+
+        window.open(url, '_system');
+    }
+
     toggleReservationEditor(): void {
         this.isReservationEditorOpen = !this.isReservationEditorOpen;
         if (!this.isReservationEditorOpen) {
@@ -201,7 +223,7 @@ export class GroupDetailPage implements OnInit, OnDestroy {
     }
 
     onUpdateAttendance(status: AttendanceStatus): void {
-        if (!this.groupId) return;
+        if (!this.groupId || this.isGroupFinalized) return;
         this.groupState.updateAttendance(this.groupId, status)
             .pipe(takeUntil(this.destroy$))
             .subscribe();

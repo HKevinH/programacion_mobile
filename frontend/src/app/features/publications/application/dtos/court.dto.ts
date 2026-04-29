@@ -19,6 +19,10 @@ export interface CourtResponseDto {
   readonly distanceKm?: number | null;
   readonly relevanceScore?: number;
   readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
+  readonly reviewScore?: number | null;
+  readonly reviewCount?: number;
+  readonly aiReason?: string | null;
+  readonly aiScore?: number | null;
 }
 
 export interface DiscoverProfileHintsDto {
@@ -31,6 +35,12 @@ export interface DiscoverCourtsResponseDto {
   readonly courts: CourtResponseDto[];
   readonly personalizationApplied: boolean;
   readonly profileHints: DiscoverProfileHintsDto;
+}
+
+export interface RecommendationChatResponseDto {
+  readonly message: string;
+  readonly courts: CourtResponseDto[];
+  readonly provider: "gemini" | "openrouter" | "none";
 }
 
 export type AvailabilitySlotStatus = "AVAILABLE" | "OCCUPIED" | "DISABLED";
@@ -64,6 +74,7 @@ export interface CourtAvailabilityConfigDto {
   readonly courtId: string;
   readonly slotDurationMinutes: number;
   readonly minReservationDurationMinutes: number;
+  readonly minCancellationHoursBefore: number;
   readonly timezone: string;
   readonly weeklyRules: CourtAvailabilityDayRuleDto[];
   readonly updatedAt: string;
@@ -74,13 +85,46 @@ export interface CourtReservationResponseDto {
   readonly courtId: string;
   readonly courtName?: string;
   readonly athleteId: string;
+  readonly athleteName?: string;
+  readonly athletePhotoUrl?: string | null;
   readonly startAt: string;
   readonly endAt: string;
   readonly status: string;
-  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
+  readonly hasReview?: boolean;
+  readonly reviewRating?: number | null;
+  readonly reviewComment?: string | null;
+  readonly minCancellationHoursBefore?: number;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly cancelledAt: string | null;
+}
+
+export interface CourtReviewResponseDto {
+  readonly id: string;
+  readonly reservationId: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface CourtReviewDetailDto {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly athleteName: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: string;
+}
+
+export interface CourtReviewsResponseDto {
+  readonly reviews: CourtReviewDetailDto[];
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
 }
 
 export interface CourtMetricPeriodDto {

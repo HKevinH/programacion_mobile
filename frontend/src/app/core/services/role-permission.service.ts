@@ -19,9 +19,9 @@ export class RolePermissionService {
 
   private readonly landlordTabs: AppTabConfig[] = [
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
-    { tab: "publications", icon: "business-outline", label: "Canchas" },
-    { tab: "friends", icon: "people-outline", label: "Amigos" },
-    // { tab: "profile", icon: "person-outline", label: "Perfil" },
+    { tab: "landlord-reservations", icon: "calendar-outline", label: "Reservas" },
+    { tab: "publications", icon: "compass-outline", label: "Descubrir" },
+    { tab: "friends", icon: "heart-outline", label: "Amigos" },
   ];
 
   getTabsForRole(role: UserRole | null | undefined): AppTabConfig[] {
@@ -37,5 +37,9 @@ export class RolePermissionService {
 
   canSeeAthleteReservationsFab(role: UserRole | null | undefined): boolean {
     return role === "athlete";
+  }
+
+  canSeeAdminSportFab(role: UserRole | null | undefined): boolean {
+    return role === "admin";
   }
 }

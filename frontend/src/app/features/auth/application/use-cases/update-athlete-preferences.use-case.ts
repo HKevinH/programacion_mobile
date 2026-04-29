@@ -15,6 +15,7 @@ export class UpdateAthletePreferencesUseCase {
             city?: string;
             address?: string;
         } | null;
+        preferredRadiusKm?: number;
     }): Observable<User> {
         return this.repository.updateAthletePreferences(params);
     }

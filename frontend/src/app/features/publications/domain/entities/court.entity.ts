@@ -17,6 +17,10 @@ export interface Court {
   readonly distanceKm?: number | null;
   readonly relevanceScore?: number;
   readonly matchReason?: "sport_and_distance" | "sport_only" | "fallback_recent";
+  readonly reviewScore?: number | null;
+  readonly reviewCount?: number;
+  readonly aiReason?: string | null;
+  readonly aiScore?: number | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -52,6 +56,7 @@ export interface CourtAvailabilityConfig {
   readonly courtId: string;
   readonly slotDurationMinutes: number;
   readonly minReservationDurationMinutes: number;
+  readonly minCancellationHoursBefore: number;
   readonly timezone: string;
   readonly weeklyRules: CourtAvailabilityDayRule[];
   readonly updatedAt: Date;
@@ -62,13 +67,46 @@ export interface CourtReservation {
   readonly courtId: string;
   readonly courtName?: string;
   readonly athleteId: string;
+  readonly athleteName?: string;
+  readonly athletePhotoUrl?: string | null;
   readonly startAt: Date;
   readonly endAt: Date;
   readonly status: string;
-  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
+  readonly hasReview?: boolean;
+  readonly reviewRating?: number | null;
+  readonly reviewComment?: string | null;
+  readonly minCancellationHoursBefore?: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly cancelledAt: Date | null;
+}
+
+export interface CourtReview {
+  readonly id: string;
+  readonly reservationId: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface CourtReviewDetail {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly athleteName: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: Date;
+}
+
+export interface CourtReviewsResult {
+  readonly reviews: CourtReviewDetail[];
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
 }
 
 export interface CourtUsageMetrics {
@@ -117,6 +155,10 @@ export function createCourt(
     distanceKm: data.distanceKm ?? null,
     relevanceScore: data.relevanceScore ?? 0,
     matchReason: data.matchReason ?? "fallback_recent",
+    reviewScore: data.reviewScore ?? null,
+    reviewCount: data.reviewCount ?? 0,
+    aiReason: data.aiReason ?? null,
+    aiScore: data.aiScore ?? null,
     createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
     updatedAt: data.updatedAt ? new Date(data.updatedAt) : new Date(),
   };

@@ -72,4 +72,64 @@
  *     responses:
  *       200:
  *         description: Cancha actualizada
+ *
+ * /courts/recommendations/chat:
+ *   post:
+ *     summary: Chat de recomendaciones de canchas con IA
+ *     description: Recibe un prompt del atleta y devuelve una respuesta en lenguaje natural con canchas sugeridas.
+ *     tags: [Courts]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [prompt]
+ *             properties:
+ *               prompt:
+ *                 type: string
+ *                 minLength: 3
+ *                 maxLength: 400
+ *                 example: Quiero canchas de futbol cerca y bien calificadas
+ *               limit:
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 10
+ *                 example: 3
+ *               radiusKm:
+ *                 type: number
+ *                 minimum: 1
+ *                 maximum: 100
+ *                 example: 15
+ *     responses:
+ *       200:
+ *         description: Recomendaciones generadas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Te recomiendo 3 canchas cercanas con buenas reseñas.
+ *                     provider:
+ *                       type: string
+ *                       enum: [gemini, openrouter, none]
+ *                       example: gemini
+ *                     courts:
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/Court'
+ *       400:
+ *         description: Error de validación del prompt o parámetros
+ *       401:
+ *         description: No autenticado
  */

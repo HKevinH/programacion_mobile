@@ -106,19 +106,22 @@ export class LoginWithGoogleUseCase {
      * Parsea el displayName de Google para obtener firstName y lastName
      */
     private parseDisplayName(displayName?: string): { firstName: string; lastName: string } {
+        //Si no hay nombre, devuelve valores válidos para tu dominio
         if (!displayName) {
-            return { firstName: 'Usuario', lastName: '' };
+            return { firstName: 'Usuario', lastName: 'NA' };
         }
 
         const parts = displayName.trim().split(/\s+/);
 
+        // Si solo tiene un nombre, el apellido debe ser válido
         if (parts.length === 1) {
-            return { firstName: parts[0], lastName: '' };
+            return { firstName: parts[0], lastName: 'NA' };
         }
 
         const lastName = parts.pop();
         const firstName = parts.join(' ');
 
-        return { firstName, lastName: lastName || '' };
+        // Asegurar que lastName nunca sea vacío
+        return { firstName, lastName: lastName || 'NA' };
     }
 }

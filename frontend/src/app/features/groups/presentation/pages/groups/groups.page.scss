@@ -1,5 +1,5 @@
 .groups-content {
-    --background: linear-gradient(180deg, #f7fbff 0%, #f2f5fb 100%);
+    --background: var(--ion-background-color);
 }
 
 .empty-state {
@@ -7,10 +7,10 @@
 }
 
 .groups-panel {
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    border: 1px solid var(--app-border);
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow);
     padding: 20px;
 }
 

@@ -43,7 +43,8 @@ export class CreateCourtReservationUseCase {
     if (!requester) {
       throw new UserNotFoundError(requesterUserId);
     }
-    if (requester.role !== UserRole.ATHLETE) {
+    const allowedRoles = [UserRole.ATHLETE, UserRole.COURT_LANDLORD];
+    if (!allowedRoles.includes(requester.role)) {
       throw new UserNotAuthorized(requesterUserId);
     }
 
@@ -96,7 +97,7 @@ export class CreateCourtReservationUseCase {
       athleteId: requesterUserId,
       startAt,
       endAt,
-      status: CourtReservationStatus.CONFIRMED,
+      status: CourtReservationStatus.PENDING,
     });
     await this.courtReservationRepository.save(reservation);
 
@@ -109,15 +110,7 @@ export class CreateCourtReservationUseCase {
         actorId: requesterUserId,
       }),
     );
-    await this.courtReservationRepository.saveEvent(
-      CourtReservationEvent.create({
-        reservationId: reservation.id,
-        courtId: reservation.courtId,
-        eventType: "confirmed",
-        actorType: "system",
-        actorId: "system",
-      }),
-    );
+
 
     this.logger.info(
       `[CreateCourtReservation] reservation=${reservation.id} court=${reservation.courtId}`,

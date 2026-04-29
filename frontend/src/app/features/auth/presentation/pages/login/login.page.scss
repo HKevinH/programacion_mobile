@@ -1,17 +1,17 @@
 .auth-content {
     --background: var(--app-background);
     position: relative;
-    overflow: hidden;
 }
 
 .auth-background {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
     overflow: hidden;
+    background: var(--app-background);
 }
 
 .bg-shape {
@@ -59,9 +59,10 @@
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 24px 20px;
+    padding: 24px 20px 80px;
     max-width: 440px;
     margin: 0 auto;
+    overflow-y: auto;
 }
 
 .auth-header {
@@ -196,7 +197,7 @@
     }
 
     &.input-error {
-        border-color: var(--ion-color-danger);
+        border-color: none !important;
 
         &:focus-within {
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
@@ -228,18 +229,6 @@
     --box-shadow: none;
     --background: transparent;
     flex: 1;
-
-
-    &::part(native) {
-        -webkit-appearance: none;
-        appearance: none;
-        border: 0 !important;
-        outline: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-        border-radius: 0 !important;
-    }
-
 
     input {
         font-size: 15px;
@@ -298,7 +287,7 @@
     }
 }
 
-submit-btn {
+.submit-btn {
     margin-bottom: 8px;
     --border-radius: var(--app-radius-md);
     height: 54px;
@@ -404,16 +393,16 @@ auth-divider {
             transform: translateY(0);
         }
     }
+}
 
-    // ─── Dark Mode Adjustments ───
-    body.dark {
-        .input-wrapper {
-            background: var(--app-surface);
-            border-color: var(--app-border);
-        }
+// ─── Dark Mode Adjustments ───
+body.dark {
+    .input-wrapper {
+        background: var(--app-surface);
+        border-color: var(--app-border);
+    }
 
-        .bg-shape {
-            opacity: 0.25;
-        }
+    .bg-shape {
+        opacity: 0.25;
     }
 }

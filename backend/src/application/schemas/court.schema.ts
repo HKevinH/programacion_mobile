@@ -55,6 +55,16 @@ export const discoverCourtsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(30).optional(),
   radiusKm: z.coerce.number().min(1).max(100).optional(),
   sort: z.enum(["relevance", "date"]).optional(),
+  useAI: z.coerce.boolean().optional(),
+});
+
+export const recommendationChatSchema = z.object({
+  prompt: z
+    .string({ message: "El prompt es requerido" })
+    .min(3, "Escribe al menos 3 caracteres")
+    .max(400, "El prompt no puede exceder 400 caracteres"),
+  limit: z.coerce.number().int().min(1).max(10).optional(),
+  radiusKm: z.coerce.number().min(1).max(100).optional(),
 });
 
 const hhmmSchema = z
@@ -82,6 +92,7 @@ export const updateCourtAvailabilitySchema = z.object({
   minReservationDurationMinutes: z.number().int().min(30).max(480),
   timezone: z.string().min(1),
   weeklyRules: z.array(availabilityDayRuleSchema).length(7),
+  minCancellationHoursBefore: z.number().int().min(0).optional(),
 });
 
 export const getCourtAvailabilityQuerySchema = z.object({
@@ -101,6 +112,11 @@ export const createCourtReservationSchema = z.object({
     .refine((value) => !Number.isNaN(Date.parse(value)), {
       message: "endAt invalido",
     }),
+});
+
+export const createCourtReviewSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().max(500).optional(),
 });
 
 export const courtMetricsQuerySchema = z
@@ -125,12 +141,19 @@ export const getMyCourtReservationsQuerySchema = z.object({
     .optional(),
 });
 
+export const getCourtReviewsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+});
+
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;
 export type UpdateCourtInput = z.infer<typeof updateCourtSchema>;
 export type CourtIdParam = z.infer<typeof courtIdParamSchema>;
 export type DiscoverCourtsQuery = z.infer<typeof discoverCourtsQuerySchema>;
+export type RecommendationChatInput = z.infer<typeof recommendationChatSchema>;
 export type UpdateCourtAvailabilityInput = z.infer<typeof updateCourtAvailabilitySchema>;
 export type GetCourtAvailabilityQuery = z.infer<typeof getCourtAvailabilityQuerySchema>;
 export type CreateCourtReservationInput = z.infer<typeof createCourtReservationSchema>;
+export type CreateCourtReviewInput = z.infer<typeof createCourtReviewSchema>;
 export type CourtMetricsQuery = z.infer<typeof courtMetricsQuerySchema>;
 export type GetMyCourtReservationsQuery = z.infer<typeof getMyCourtReservationsQuerySchema>;
+export type GetCourtReviewsQuery = z.infer<typeof getCourtReviewsQuerySchema>;

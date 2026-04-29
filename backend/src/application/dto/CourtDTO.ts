@@ -49,6 +49,10 @@ export interface DiscoverCourtResponseDTO extends CourtResponseDTO {
   distanceKm: number | null;
   relevanceScore: number;
   matchReason: "sport_and_distance" | "sport_only" | "fallback_recent";
+  reviewScore: number | null;
+  reviewCount: number;
+  aiReason: string | null;
+  aiScore: number | null;
 }
 
 export interface DiscoverProfileHintsDTO {
@@ -61,6 +65,12 @@ export interface DiscoverCourtsResponseDTO {
   courts: DiscoverCourtResponseDTO[];
   personalizationApplied: boolean;
   profileHints: DiscoverProfileHintsDTO;
+}
+
+export interface CourtRecommendationChatResponseDTO {
+  message: string;
+  courts: DiscoverCourtResponseDTO[];
+  provider: "gemini" | "openrouter" | "none";
 }
 
 export interface CourtAvailabilityWindowDTO {
@@ -78,6 +88,7 @@ export interface CourtAvailabilityConfigDTO {
   courtId: string;
   slotDurationMinutes: number;
   minReservationDurationMinutes: number;
+  minCancellationHoursBefore: number;
   timezone: string;
   weeklyRules: CourtAvailabilityDayRuleDTO[];
   updatedAt: Date;
@@ -125,7 +136,11 @@ export interface MyCourtReservationItemDTO {
   startAt: string;
   endAt: string;
   status: string;
-  displayStatus: "confirmed" | "pending" | "cancelled" | "finished";
+  displayStatus: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
+  hasReview: boolean;
+  reviewRating: number | null;
+  reviewComment: string | null;
+  minCancellationHoursBefore: number;
   createdAt: string;
   updatedAt: string;
   cancelledAt: string | null;
@@ -148,4 +163,9 @@ export interface CourtUsageMetricsDTO {
   mostRequestedSlot: string | null;
   occupancyRate: number;
   periods: CourtMetricsPeriodDTO[];
+}
+
+export interface LandlordCourtReservationItemDTO extends MyCourtReservationItemDTO {
+  athleteName: string;
+  athletePhotoUrl: string | null;
 }

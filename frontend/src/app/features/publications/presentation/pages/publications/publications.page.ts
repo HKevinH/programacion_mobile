@@ -3,6 +3,7 @@ import { Platform } from "@ionic/angular";
 import { Observable, Subject, finalize, switchMap, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { AuthState } from "../../../../auth/presentation/state/auth.state";
+import { AskCourtRecommendationsUseCase } from "../../../application/use-cases/ask-court-recommendations.use-case";
 import { CreateCourtReservationUseCase } from "../../../application/use-cases/create-court-reservation.use-case";
 import { GetCourtAvailabilityUseCase } from "../../../application/use-cases/get-court-availability.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
@@ -10,7 +11,9 @@ import {
   Court,
   CourtAvailability,
   CourtAvailabilitySlot,
+  CourtReviewsResult,
 } from "../../../domain/entities/court.entity";
+import { GetCourtReviewsUseCase } from "../../../application/use-cases/get-court-reviews.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { CourtDiscoverState } from "../../state/court-discover.state";
 
@@ -30,7 +33,12 @@ export class PublicationsPage implements OnInit, OnDestroy {
   readonly error$ = this.courtDiscoverState.error$;
   readonly profileHints$ = this.courtDiscoverState.profileHints$;
   readonly personalizationApplied$ = this.courtDiscoverState.personalizationApplied$;
-  readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
+  get isAthlete(): boolean {
+    return this.authState.snapshot.user?.role === "athlete";
+  }
+  get isLandlord(): boolean {
+    return this.authState.snapshot.user?.role === "court_landlord";
+  }
 
   selectedDateByCourt: Record<string, string> = {};
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};
@@ -40,6 +48,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
   selectedCourtId: string | null = null;
   expandedCourtId: string | null = null;
   selectedSlotStartByCourt: Record<string, string | undefined> = {};
+  isRecommendationModalOpen = false;
+  isRecommendationLoading = false;
+  recommendationPrompt = "";
+  recommendationAnswer = "";
+  recommendationProvider: "gemini" | "openrouter" | "none" | null = null;
+  recommendedCourtIds = new Set<string>();
+
+  isReviewModalOpen = false;
+  loadingReviews = false;
+  reviewModalCourt: Court | null = null;
+  reviewModalData: CourtReviewsResult | null = null;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -48,9 +67,11 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly authState: AuthState,
     private readonly geolocationService: GeolocationService,
     private readonly getSportsUseCase: GetSportsUseCase,
+    private readonly askCourtRecommendationsUseCase: AskCourtRecommendationsUseCase,
     private readonly courtDiscoverState: CourtDiscoverState,
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
+    private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
   ) { }
 
   ngOnInit(): void {
@@ -122,6 +143,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
     return `${court.location.latitude.toFixed(3)}, ${court.location.longitude.toFixed(3)}`;
   }
 
+  hasReviewScore(court: Court): boolean {
+    return typeof court.reviewScore === "number" && court.reviewScore > 0;
+  }
+
+  reviewBadge(court: Court): string {
+    if (!this.hasReviewScore(court)) {
+      return "Sin reseñas";
+    }
+    return `${court.reviewScore?.toFixed(1)} (${court.reviewCount ?? 0})`;
+  }
+
   onDateChange(courtId: string, value: string | null | undefined): void {
     if (!value) {
       return;
@@ -150,7 +182,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   getSlots(courtId: string): CourtAvailabilitySlot[] {
-    return this.availabilityByCourt[courtId]?.slots ?? [];
+    const slots = this.availabilityByCourt[courtId]?.slots ?? [];
+    return slots.filter((slot) => slot.status !== "DISABLED");
   }
 
   onCourtSelect(court: Court): void {
@@ -294,7 +327,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       (slot) => slot.startAt.toISOString() === selectedStartAt,
     );
     if (!selectedSlot || selectedSlot.status !== "AVAILABLE") {
-      this.reservationMessageByCourt[court.id] = "El horario ya no esta disponible";
+      this.reservationMessageByCourt[court.id] = "El horario ya no está disponible";
       return;
     }
     this.reserveSlot(court, selectedSlot);
@@ -380,11 +413,75 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
+    const preferredRadiusKm = this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15;
     return this.courtDiscoverState.loadDiscoverCourts({
       limit: 20,
-      radiusKm: 15,
+      radiusKm: preferredRadiusKm,
       sort: "relevance",
+      useAI: false,
     });
+  }
+
+  openRecommendationAssistant(): void {
+    this.isRecommendationModalOpen = true;
+    this.isRecommendationLoading = false;
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+  }
+
+  closeRecommendationAssistant(): void {
+    this.isRecommendationModalOpen = false;
+    this.isRecommendationLoading = false;
+    this.recommendationPrompt = "";
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+    this.recommendedCourtIds.clear();
+  }
+
+  askForRecommendations(): void {
+    const prompt = this.recommendationPrompt.trim();
+    if (prompt.length < 3) {
+      this.recommendationAnswer = "Cuéntame más. Ejemplo: canchas cerca y baratas para fútbol.";
+      return;
+    }
+
+    this.isRecommendationLoading = true;
+    this.recommendationAnswer = "";
+    this.recommendationProvider = null;
+    this.recommendedCourtIds.clear();
+
+    this.askCourtRecommendationsUseCase
+      .execute({
+        prompt,
+        limit: 3,
+        radiusKm: this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15,
+      })
+      .pipe(
+        finalize(() => {
+          this.isRecommendationLoading = false;
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (result) => {
+          this.recommendationAnswer = result.message;
+          this.recommendationProvider = result.provider;
+          this.recommendedCourtIds = new Set(result.courts.map((court) => court.id));
+          if (result.courts.length > 0) {
+            this.selectedCourtId = result.courts[0].id;
+          }
+        },
+        error: (error: unknown) => {
+          this.recommendationProvider = null;
+          this.recommendationAnswer =
+            error instanceof Error
+              ? error.message
+              : "No se pudo consultar recomendaciones con IA.";
+        },
+      });
+  }
+  isRecommendedCourt(courtId: string): boolean {
+    return this.recommendedCourtIds.has(courtId);
   }
 
   private triggerDiscoverLoad(): void {
@@ -408,10 +505,39 @@ export class PublicationsPage implements OnInit, OnDestroy {
     });
   }
 
+  openReviewsModal(court: Court): void {
+    this.reviewModalCourt = court;
+    this.isReviewModalOpen = true;
+    this.loadingReviews = true;
+    this.reviewModalData = null;
+
+    this.getCourtReviewsUseCase.execute(court.id)
+      .pipe(
+        finalize(() => this.loadingReviews = false),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (data) => {
+          this.reviewModalData = data;
+        },
+        error: (err) => {
+          console.error('Error fetching reviews:', err);
+          this.reviewModalData = {
+            reviews: [],
+            averageRating: court.reviewScore ?? null,
+            reviewCount: court.reviewCount ?? 0
+          };
+        }
+      });
+  }
+
+  closeReviewsModal(): void {
+    this.isReviewModalOpen = false;
+    this.reviewModalCourt = null;
+    this.reviewModalData = null;
+  }
+
   private ensureAvailabilityLoaded(courtId: string): void {
-    if (!this.isAthlete) {
-      return;
-    }
     const selectedDate = this.selectedDateByCourt[courtId] ?? this.today();
     this.selectedDateByCourt[courtId] = selectedDate;
     const hasAvailability = Boolean(this.availabilityByCourt[courtId]);

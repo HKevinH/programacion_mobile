@@ -3,7 +3,7 @@ import { environment as devEnvironment } from './src/environments/environment';
 import { environment as prodEnvironment } from './src/environments/environment.prod';
 
 const appEnvironment =
-  process.env.CAPACITOR_ENV === 'production' || process.env.NODE_ENV === 'production'
+  process.env['CAPACITOR_ENV'] === 'production' || process.env['NODE_ENV'] === 'production'
     ? prodEnvironment
     : devEnvironment;
 
@@ -13,11 +13,12 @@ const iosPresentationOptions = appEnvironment.iosPushPresentationEnabled
 
 const config: CapacitorConfig = {
   appId: 'app.mobile.starter',
-  appName: 'frontend',
+  appName: 'Kancha',
   webDir: 'www',
   "plugins": {
     "Keyboard": {
-      "resizeOnFullScreen": false
+      "resize": "body",
+      "resizeOnFullScreen": true
     },
     "PushNotifications": {
       "presentationOptions": iosPresentationOptions
@@ -26,3 +27,4 @@ const config: CapacitorConfig = {
 };
 
 export default config;
+

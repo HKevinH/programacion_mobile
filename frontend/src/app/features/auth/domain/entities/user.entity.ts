@@ -8,6 +8,7 @@ export interface AthleteBaseLocation {
 export interface AthletePreferences {
     readonly favoriteSportIds: string[];
     readonly baseLocation: AthleteBaseLocation | null;
+    readonly preferredRadiusKm: number;
     readonly updatedAt: Date;
 }
 
@@ -45,6 +46,7 @@ export function createUser(data: Partial<User> & Pick<User, 'id' | 'email'>): Us
             ? {
                 favoriteSportIds: data.athletePreferences.favoriteSportIds ?? [],
                 baseLocation: data.athletePreferences.baseLocation ?? null,
+                preferredRadiusKm: data.athletePreferences.preferredRadiusKm ?? 15,
                 updatedAt: data.athletePreferences.updatedAt
                     ? new Date(data.athletePreferences.updatedAt)
                     : new Date(),

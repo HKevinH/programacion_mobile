@@ -24,6 +24,7 @@ export interface AthleteBaseLocation {
 export interface AthletePreferences {
     favoriteSportIds: string[];
     baseLocation: AthleteBaseLocation | null;
+    preferredRadiusKm: number;
     updatedAt: Date;
 }
 
@@ -147,6 +148,10 @@ export class User {
                 address: rawLocation.address?.trim() || undefined,
             }
             : null;
+        const rawPreferredRadiusKm = Number((rawPreferences as { preferredRadiusKm?: unknown }).preferredRadiusKm);
+        const preferredRadiusKm = Number.isFinite(rawPreferredRadiusKm)
+            ? rawPreferredRadiusKm
+            : 15;
 
         if (baseLocation) {
             if (Number.isNaN(baseLocation.latitude) || baseLocation.latitude < -90 || baseLocation.latitude > 90) {
@@ -156,10 +161,14 @@ export class User {
                 throw new Error('Invalid athlete base longitude');
             }
         }
+        if (Number.isNaN(preferredRadiusKm) || preferredRadiusKm < 1 || preferredRadiusKm > 100) {
+            throw new Error('Invalid preferred radius km');
+        }
 
         return {
             favoriteSportIds: uniqueSportIds,
             baseLocation,
+            preferredRadiusKm: Math.round(preferredRadiusKm),
             updatedAt: rawPreferences.updatedAt instanceof Date
                 ? rawPreferences.updatedAt
                 : new Date(rawPreferences.updatedAt),
@@ -249,10 +258,12 @@ export class User {
     updateAthletePreferences(input: {
         favoriteSportIds: string[];
         baseLocation: AthleteBaseLocation | null;
+        preferredRadiusKm: number;
     }): void {
         this._athletePreferences = User.normalizeAthletePreferences({
             favoriteSportIds: input.favoriteSportIds,
             baseLocation: input.baseLocation,
+            preferredRadiusKm: input.preferredRadiusKm,
             updatedAt: new Date(),
         });
         this._updatedAt = new Date();

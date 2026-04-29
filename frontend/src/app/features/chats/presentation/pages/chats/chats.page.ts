@@ -5,7 +5,6 @@ import { Message } from '../../../domain/entities/message.entity';
 import { IonContent } from '@ionic/angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TabsService } from 'src/app/core/services/tabs.service';
 
 @Component({
     selector: 'app-chats',
@@ -31,7 +30,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
         private readonly route: ActivatedRoute,
         private readonly chatState: ChatState,
         private readonly router: Router,
-        private tabState: TabsService
     ) { }
 
     ngOnInit(): void {
@@ -66,9 +64,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
                     this.pendingScroll = true;
                 }
             });
-
-        this.tabState.hide();
-
     }
 
     ngAfterViewChecked(): void {
@@ -124,16 +119,18 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     getMessageCheckIcon(message: Message): string {
-        return message.read ? 'checkmark-done-outline' : 'checkmark-outline';
+        if (message.read) return 'checkmark-done-outline';
+        if (message.delivered) return 'checkmark-done-outline';
+        return 'checkmark-outline';
     }
 
     getMessageCheckColor(message: Message): string {
-        return message.read ? 'primary' : 'medium';
+        if (message.read) return 'primary';
+        return 'medium';
     }
 
     goBackToChats(): void {
         this.chatState.clearActiveConversation();
-        this.tabState.show();
         this.router.navigateByUrl('/home/chats');
     }
 
@@ -143,7 +140,6 @@ export class ChatsPage implements OnInit, OnDestroy, AfterViewChecked {
 
     ngOnDestroy(): void {
         this.emitTypingStop();
-        // this.tabState.show();
         this.chatState.clearActiveConversation();
         this.destroy$.next();
         this.destroy$.complete();

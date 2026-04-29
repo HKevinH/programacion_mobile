@@ -18,6 +18,10 @@ import { FirestoreCourtReservationRepository } from "../repositories/FirestoreCo
 import { FirebaseCourtImageStorageService } from "../storage/FirebaseCourtImageStorageService";
 import { FirestoreGroupRepository } from "../repositories/FirestoreGroupRepository";
 import { FirestoreGroupMemberRepository } from "../repositories/FirestoreGroupMemberRepository";
+import { FirestoreCourtReviewRepository } from "../repositories/FirestoreCourtReviewRepository";
+import { OpenRouterCourtRecommendationService } from "../ai/OpenRouterCourtRecommendationService";
+import { NoopCourtRecommendationAIService } from "../ai/NoopCourtRecommendationAIService";
+import { GeminiCourtRecommendationService } from "../ai/GeminiCourtRecommendationService";
 
 /**
  * Inyeccion de dependencias
@@ -58,6 +62,13 @@ export function configureDependencies(): void {
     });
     container.register("CourtRepository", {
       useValue: new FirestoreCourtRepository(firestore),
+    });
+    const courtReviewRepo = new FirestoreCourtReviewRepository(firestore);
+    container.register("CourtReviewRepository", {
+      useValue: courtReviewRepo,
+    });
+    container.register("CourtReviewWriteRepository", {
+      useValue: courtReviewRepo,
     });
     container.register("CourtAvailabilityRepository", {
       useValue: new FirestoreCourtAvailabilityRepository(firestore),
@@ -113,6 +124,46 @@ export function configureDependencies(): void {
     container.register("PushNotificationService", {
       useClass: FirebasePushNotificationService,
     });
+
+    const requestedProvider = envConfig.ai.provider;
+    const useOpenRouter =
+      (requestedProvider === "openrouter" && envConfig.hasOpenRouter) ||
+      (requestedProvider !== "gemini" && envConfig.hasOpenRouter);
+    const useGemini =
+      (requestedProvider === "gemini" && envConfig.hasGemini) ||
+      (!useOpenRouter && envConfig.hasGemini);
+
+    if (useOpenRouter) {
+      container.register("CourtRecommendationAIService", {
+        useValue: new OpenRouterCourtRecommendationService(
+          {
+            apiKey: envConfig.openRouter.apiKey,
+            model: envConfig.openRouter.model,
+            siteUrl: envConfig.openRouter.siteUrl || undefined,
+            appName: envConfig.openRouter.appName || undefined,
+          },
+          logger,
+        ),
+      });
+      logger.info("[DI] CourtRecommendationAIService -> OpenRouterCourtRecommendationService");
+    } else if (useGemini) {
+      container.register("CourtRecommendationAIService", {
+        useValue: new GeminiCourtRecommendationService(
+          {
+            apiKey: envConfig.gemini.apiKey,
+            model: envConfig.gemini.model,
+            baseUrl: envConfig.gemini.baseUrl,
+          },
+          logger,
+        ),
+      });
+      logger.info("[DI] CourtRecommendationAIService -> GeminiCourtRecommendationService");
+    } else {
+      container.register("CourtRecommendationAIService", {
+        useValue: new NoopCourtRecommendationAIService(),
+      });
+      logger.warn("[DI] CourtRecommendationAIService -> NoopCourtRecommendationAIService");
+    }
   } else {
     logger.warn("[DI] UserRepository (no Firebase credentials found)");
     throw new Error(

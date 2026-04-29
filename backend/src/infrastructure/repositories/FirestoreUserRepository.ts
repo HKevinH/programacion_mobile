@@ -128,6 +128,7 @@ export class FirestoreUserRepository implements UserRepository {
         return {
             favoriteSportIds: preferences.favoriteSportIds,
             baseLocation: preferences.baseLocation,
+            preferredRadiusKm: preferences.preferredRadiusKm,
             updatedAt: admin.firestore.Timestamp.fromDate(preferences.updatedAt),
         };
     }
@@ -140,6 +141,7 @@ export class FirestoreUserRepository implements UserRepository {
         const typed = raw as {
             favoriteSportIds?: unknown;
             baseLocation?: unknown;
+            preferredRadiusKm?: unknown;
             updatedAt?: unknown;
         };
 
@@ -172,10 +174,15 @@ export class FirestoreUserRepository implements UserRepository {
                     ? typed.updatedAt
                     : Date.now(),
             );
+        const rawPreferredRadiusKm = Number(typed.preferredRadiusKm);
+        const preferredRadiusKm = Number.isFinite(rawPreferredRadiusKm)
+            ? Math.max(1, Math.min(100, Math.round(rawPreferredRadiusKm)))
+            : 15;
 
         return {
             favoriteSportIds,
             baseLocation,
+            preferredRadiusKm,
             updatedAt,
         };
     }

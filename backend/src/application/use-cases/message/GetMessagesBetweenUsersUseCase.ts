@@ -34,6 +34,7 @@ export class GetMessagesBetweenUsersUseCase {
                 content: m.content,
                 createdAt: m.createdAt.toISOString(),
                 read: m.receiverId === userA ? true : m.read,
+                delivered: m.receiverId === userA ? true : !!m.delivered,
             })),
             readMessageIds,
         };

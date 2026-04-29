@@ -11,13 +11,14 @@ import { AuthRepository, LoginWithGoogleParams } from '../../domain/repositories
 export class LoginWithGoogleUseCase {
     constructor(private readonly authRepository: AuthRepository) { }
 
-    execute(idToken: string): Observable<AuthSession> {
+    execute(idToken: string, rememberSession = true): Observable<AuthSession> {
         if (!idToken || idToken.trim().length === 0) {
             return throwError(() => new Error('Token de Google requerido'));
         }
 
         const params: LoginWithGoogleParams = {
             idToken: idToken.trim(),
+            rememberSession,
         };
 
         return this.authRepository.loginWithGoogle(params);

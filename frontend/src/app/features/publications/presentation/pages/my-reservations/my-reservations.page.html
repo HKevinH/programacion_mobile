@@ -43,9 +43,19 @@
               <div class="my-reservations-page__item-content">
                 <div class="my-reservations-page__item-headline">
                   <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
-                  <ion-badge [color]="reservationStatusColor(reservation)">
-                    {{ reservationStatusLabel(reservation) }}
-                  </ion-badge>
+                  <div class="my-reservations-page__item-actions">
+                    @if (canCancel(reservation)) {
+                      <ion-button fill="clear" color="danger" size="small" class="cancel-btn"
+                        [disabled]="cancellingByReservationId[reservation.id]"
+                        (click)="cancelReservation(reservation)">
+                        <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+                        {{ cancellingByReservationId[reservation.id] ? 'Cancelando...' : 'Cancelar' }}
+                      </ion-button>
+                    }
+                    <ion-badge [color]="reservationStatusColor(reservation)">
+                      {{ reservationStatusLabel(reservation) }}
+                    </ion-badge>
+                  </div>
                 </div>
 
                 <div class="my-reservations-page__item-meta">
@@ -56,6 +66,56 @@
                     {{ reservation.startAt | date:'shortTime' }} - {{ reservation.endAt | date:'shortTime' }}
                   </p>
                 </div>
+
+                @if (reservation.hasReview) {
+                  <div class="my-reservations-page__review-readonly">
+                    <p>
+                      <strong>Tu reseña:</strong>
+                      <app-star-rating [rating]="reservation.reviewRating || 0" [readonly]="true" size="sm"></app-star-rating>
+                    </p>
+                    @if (reservation.reviewComment) {
+                      <p class="my-reservations-page__review-comment">{{ reservation.reviewComment }}</p>
+                    }
+                  </div>
+                }
+
+                @if (canReview(reservation)) {
+                  <div class="my-reservations-page__review-form">
+                    <div class="my-reservations-page__review-rating-group">
+                      <label>Calificación</label>
+                      <app-star-rating 
+                        [rating]="getReviewDraft(reservation.id).rating" 
+                        [readonly]="false" 
+                        size="lg"
+                        (ratingChange)="getReviewDraft(reservation.id).rating = $event"
+                      ></app-star-rating>
+                    </div>
+
+                    <ion-item lines="none">
+                      <ion-label position="stacked">Comentario (opcional)</ion-label>
+                      <ion-textarea
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Cuenta tu experiencia en esta cancha"
+                        [(ngModel)]="getReviewDraft(reservation.id).comment"
+                      ></ion-textarea>
+                    </ion-item>
+
+                    <ion-button
+                      size="small"
+                      (click)="submitReview(reservation)"
+                      [disabled]="reviewSubmittingByReservationId[reservation.id]"
+                    >
+                      {{ reviewSubmittingByReservationId[reservation.id] ? 'Enviando...' : 'Enviar reseña' }}
+                    </ion-button>
+
+                    @if (reviewMessageByReservationId[reservation.id]) {
+                      <small class="my-reservations-page__review-message">
+                        {{ reviewMessageByReservationId[reservation.id] }}
+                      </small>
+                    }
+                  </div>
+                }
               </div>
             </article>
           }

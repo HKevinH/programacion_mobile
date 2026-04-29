@@ -23,6 +23,7 @@ export class CourtFormComponent implements OnChanges {
   @Input() sports: Sport[] = [];
   @Input() isLoading = false;
   @Output() submitted = new EventEmitter<CourtFormValue>();
+  @Output() validationFailed = new EventEmitter<void>();
 
   form: FormGroup;
   selectedImages: File[] = [];
@@ -82,11 +83,13 @@ export class CourtFormComponent implements OnChanges {
     if (this.selectedImages.length < 1) {
       this.showImageValidationError = true;
       this.form.markAllAsTouched();
+      this.validationFailed.emit();
       return;
     }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.validationFailed.emit();
       return;
     }
 
@@ -162,5 +165,20 @@ export class CourtFormComponent implements OnChanges {
 
   get hasImageValidationError(): boolean {
     return this.showImageValidationError && this.selectedImages.length < 1;
+  }
+
+  reset(): void {
+    this.form.reset({
+      name: "",
+      description: "",
+      latitude: null,
+      longitude: null,
+      sportIds: [],
+      rentalPrice: null,
+      allowsOnlinePayment: false,
+    });
+    this.selectedImages = [];
+    this.imagePreviews = [];
+    this.showImageValidationError = false;
   }
 }

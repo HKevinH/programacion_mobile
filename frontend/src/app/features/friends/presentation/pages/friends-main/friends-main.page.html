@@ -81,6 +81,7 @@
       <ion-list class="friends-list">
         @for (user of userSearchResults; track user) {
         <app-user-card [user]="user" [actions]="getUserCardActions(user)"
+          [isLoading]="activeUserActionId === user.id"
           (actionClick)="onUserCardAction($event)"></app-user-card>
         }
       </ion-list>

@@ -14,6 +14,7 @@ export interface UpdateAthletePreferencesDTO {
     city?: string;
     address?: string;
   } | null;
+  preferredRadiusKm?: number;
 }
 
 @injectable()
@@ -51,6 +52,7 @@ export class UpdateAthletePreferencesUseCase {
     user.updateAthletePreferences({
       favoriteSportIds: uniqueSportIds,
       baseLocation: dto.baseLocation,
+      preferredRadiusKm: dto.preferredRadiusKm ?? user.athletePreferences?.preferredRadiusKm ?? 15,
     });
 
     await this.userRepository.save(user);

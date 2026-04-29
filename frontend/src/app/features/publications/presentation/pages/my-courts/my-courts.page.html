@@ -60,30 +60,24 @@
                       <h4>Disponibilidad semanal</h4>
                       <small>Configura horarios y dias habilitados.</small>
                     </div>
-                    <div class="availability-meta">
-                      <article class="meta-tile">
-                        <span>Franja horaria</span>
-                        <strong>{{ slotDurationMinutes }} min</strong>
-                      </article>
-                      <article class="meta-tile">
-                        <span>Min reserva</span>
-                        <strong>{{ minReservationDurationMinutes }} min</strong>
-                      </article>
-                    </div>
-                    <p class="availability-timezone">Timezone: {{ timezone }}</p>
-                    <div class="availability-controls">
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Franja (min)</ion-label>
-                        <ion-input type="number" [(ngModel)]="slotDurationMinutes"></ion-input>
-                      </ion-item>
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Min reserva (min)</ion-label>
-                        <ion-input type="number" [(ngModel)]="minReservationDurationMinutes"></ion-input>
-                      </ion-item>
-                      <ion-item lines="none">
-                        <ion-label position="stacked">Timezone</ion-label>
-                        <ion-input [(ngModel)]="timezone"></ion-input>
-                      </ion-item>
+                    <div class="availability-controls-unified">
+                      <div class="config-tile">
+                        <label>Franja (min)</label>
+                        <ion-input type="number" [(ngModel)]="getCourtConfig(court.id).slotDurationMinutes"></ion-input>
+                      </div>
+                      <div class="config-tile">
+                        <label>Min reserva (min)</label>
+                        <ion-input type="number" [(ngModel)]="getCourtConfig(court.id).minReservationDurationMinutes"></ion-input>
+                      </div>
+                      <div class="config-tile">
+                        <label>Antelación (h)</label>
+                        <ion-input type="number" min="0" 
+                          [(ngModel)]="getCourtConfig(court.id).minCancellationHoursBefore"></ion-input>
+                      </div>
+                      <div class="config-tile config-tile--wide is-readonly">
+                        <label>Zona Horaria</label>
+                        <div class="config-tile__value">{{ getCourtConfig(court.id).timezone || 'America/Bogota' }}</div>
+                      </div>
                     </div>
                     <div class="days-chips">
                       @for (day of weekdays; track day) {
@@ -97,28 +91,36 @@
                         </button>
                       }
                     </div>
-                    <div class="day-windows">
+                    <div class="day-windows-compact">
                       @for (day of weekdays; track day) {
-                        <article class="day-window" [class.day-window--active]="isDayEnabled(court.id, day.dayOfWeek)">
-                          <div class="day-window__header">
-                            <strong>{{ day.label }}</strong>
-                            <small>{{ isDayEnabled(court.id, day.dayOfWeek) ? 'Activo' : 'Inactivo' }}</small>
-                          </div>
-                          @if (isDayEnabled(court.id, day.dayOfWeek)) {
-                            <div class="day-window__inputs">
-                              <ion-input
-                                type="time"
-                                [value]="getDayWindowValue(court.id, day.dayOfWeek, 'startTime')"
-                                (ionChange)="updateWindow(court.id, day.dayOfWeek, 'startTime', $any($event.detail.value))"
-                              ></ion-input>
-                              <ion-input
-                                type="time"
-                                [value]="getDayWindowValue(court.id, day.dayOfWeek, 'endTime')"
-                                (ionChange)="updateWindow(court.id, day.dayOfWeek, 'endTime', $any($event.detail.value))"
-                              ></ion-input>
+                        @if (isDayEnabled(court.id, day.dayOfWeek)) {
+                          <article class="day-window-row">
+                            <div class="day-window-row__info">
+                              <strong>{{ day.shortLabel }}</strong>
                             </div>
-                          }
-                        </article>
+                            <div class="day-window-row__inputs">
+                              <div class="time-input-group">
+                                <ion-input
+                                  type="time"
+                                  class="compact-time-input"
+                                  [value]="getDayWindowValue(court.id, day.dayOfWeek, 'startTime')"
+                                  (ionChange)="updateWindow(court.id, day.dayOfWeek, 'startTime', $any($event.detail.value))"
+                                ></ion-input>
+                                <span class="time-preview">{{ formatTimeTo12h(getDayWindowValue(court.id, day.dayOfWeek, 'startTime')) }}</span>
+                              </div>
+                              <span class="input-divider">-</span>
+                              <div class="time-input-group">
+                                <ion-input
+                                  type="time"
+                                  class="compact-time-input"
+                                  [value]="getDayWindowValue(court.id, day.dayOfWeek, 'endTime')"
+                                  (ionChange)="updateWindow(court.id, day.dayOfWeek, 'endTime', $any($event.detail.value))"
+                                ></ion-input>
+                                <span class="time-preview">{{ formatTimeTo12h(getDayWindowValue(court.id, day.dayOfWeek, 'endTime')) }}</span>
+                              </div>
+                            </div>
+                          </article>
+                        }
                       }
                     </div>
                     <ion-button class="save-btn" (click)="saveAvailability(court)" [disabled]="loadingByCourt[court.id]">
@@ -163,6 +165,48 @@
                       </div>
                     } @else {
                       <p class="metrics-empty">Selecciona un rango para cargar la trazabilidad.</p>
+                    }
+                  </section>
+                  <section class="reviews-block">
+                    <div class="section-header">
+                      <h4>Reseñas de usuarios</h4>
+                      <small>Lo que dicen los atletas de tu cancha.</small>
+                    </div>
+                    @if (loadingReviewsByCourt[court.id]) {
+                      <div class="reviews-block__loading">
+                        <ion-spinner name="crescent"></ion-spinner>
+                      </div>
+                    } @else if (reviewsByCourt[court.id]; as reviewsData) {
+                      <div class="reviews-block__summary">
+                        <div class="reviews-block__score">
+                          <app-star-rating [rating]="reviewsData.averageRating" [readonly]="true" size="md"></app-star-rating>
+                          <strong>{{ reviewsData.averageRating ? reviewsData.averageRating.toFixed(1) : '0.0' }}</strong>
+                          <span>({{ reviewsData.reviewCount }})</span>
+                        </div>
+                        @if (reviewsData.reviews.length > 0) {
+                          <button type="button" class="reviews-block__view-all" (click)="openReviewsModal(court.id)">
+                            Ver todas
+                          </button>
+                        }
+                      </div>
+                      
+                      @if (reviewsData.reviews.length > 0) {
+                        <div class="reviews-block__list">
+                          @for (review of reviewsData.reviews.slice(0, 3); track review.id) {
+                            <article class="reviews-block__item">
+                              <div class="reviews-block__item-header">
+                                <strong>{{ review.athleteName }}</strong>
+                                <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+                              </div>
+                              @if (review.comment) {
+                                <p class="reviews-block__comment">{{ review.comment }}</p>
+                              }
+                            </article>
+                          }
+                        </div>
+                      } @else {
+                        <p class="reviews-empty">Aún no hay reseñas para esta cancha.</p>
+                      }
                     }
                   </section>
                   @if (messageByCourt[court.id]) {
@@ -263,4 +307,37 @@
       }
     </section>
   </div>
+
+  <app-shell-modal
+    [isOpen]="isReviewsModalOpen"
+    title="Todas las Reseñas"
+    [fullscreen]="false"
+    (isOpenChange)="isReviewsModalOpen = $event"
+    (dismissed)="closeReviewsModal()"
+  >
+    <div class="reviews-modal">
+      @if (reviewsModalCourtId && reviewsByCourt[reviewsModalCourtId]; as modalData) {
+        <div class="reviews-modal__list">
+          @for (review of modalData.reviews; track review.id) {
+            <div class="reviews-modal__item">
+              <div class="reviews-modal__item-header">
+                <div class="reviews-modal__avatar">
+                  {{ review.athleteName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="reviews-modal__author">
+                  <strong>{{ review.athleteName }}</strong>
+                  <span>{{ review.createdAt | date:'mediumDate' }}</span>
+                </div>
+              </div>
+              <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+              @if (review.comment) {
+                <p class="reviews-modal__comment">{{ review.comment }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </app-shell-modal>
+
 </ion-content>

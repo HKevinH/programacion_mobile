@@ -8,7 +8,7 @@
 
     <div class="auth-header">
       <div class="auth-logo">
-        <img src="assets/logo-login-2.png" alt="Logo de la aplicación" class="logo-img">
+        <img src="assets/logo-login.png" alt="Logo de la aplicación" class="logo-img">
       </div>
       <h1 class="auth-title">¡Crea tu cuenta!</h1>
       <p class="auth-subtitle">Únete a la comunidad deportiva</p>
@@ -109,9 +109,10 @@
           @if (passwordControl?.errors?.['required']) {
           <span>La contraseña es requerida</span>
           }
-          @if (passwordControl?.errors?.['minlength']) {
-          <span>Mínimo {{
-            passwordControl?.errors?.['minlength']?.requiredLength }} caracteres</span>
+          @if (passwordControl?.errors?.['weakPassword']; as errors) {
+            @for (error of errors; track error) {
+              <span>{{ error }}</span>
+            }
           }
         </div>
         }
@@ -142,18 +143,24 @@
       </div>
 
       <div class="form-field">
-        <label class="role-label">¿Cómo quieres usar la app?</label>
+        <label class="role-label">Como quieres usar la app?</label>
         <ion-radio-group formControlName="role" class="role-selector">
-          <ion-item lines="none" class="role-option">
+          <ion-item lines="none" class="role-option" [class.role-option--selected]="roleControl?.value === 'athlete'">
+            <div class="role-option__icon role-option__icon--athlete" slot="start">
+              <ion-icon name="tennisball-outline" aria-hidden="true"></ion-icon>
+            </div>
             <ion-label>
-              <h3>🏃 Deportista</h3>
+              <h3>Deportista</h3>
               <p>Buscar canchas, organizar partidos y confirmar asistencia</p>
             </ion-label>
             <ion-radio slot="end" value="athlete"></ion-radio>
           </ion-item>
-          <ion-item lines="none" class="role-option">
+          <ion-item lines="none" class="role-option" [class.role-option--selected]="roleControl?.value === 'court_landlord'">
+            <div class="role-option__icon role-option__icon--landlord" slot="start">
+              <ion-icon name="business-outline" aria-hidden="true"></ion-icon>
+            </div>
             <ion-label>
-              <h3>🏟️ Arrendador</h3>
+              <h3>Arrendador</h3>
               <p>Publicar canchas, administrarlas y gestionar disponibilidad</p>
             </ion-label>
             <ion-radio slot="end" value="court_landlord"></ion-radio>

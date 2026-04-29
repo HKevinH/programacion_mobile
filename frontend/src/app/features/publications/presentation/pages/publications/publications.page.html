@@ -6,13 +6,17 @@
       <div class="discover__intro">
         <header class="discover__header">
           <h2>Descubrir</h2>
-          <p>Explora canchas segun tus preferencias y ubicacion.</p>
+          <p>Explora canchas según tus preferencias y ubicación.</p>
+          <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
+            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+            <span>Pedir recomendaciones</span>
+          </button>
         </header>
 
         <div class="discover__status-stack">
           @if ((profileHints$ | async)?.shouldSuggestProfileCompletion) {
           <ion-note class="discover__hint">
-            Completa tus deportes favoritos y ubicacion en tu perfil para mejorar las recomendaciones.
+            Completa tus deportes favoritos y ubicación en tu perfil para mejorar las recomendaciones.
           </ion-note>
           }
 
@@ -43,6 +47,7 @@
         <div #discoverCarousel class="discover__carousel" (scroll)="onCarouselScroll($event, courts)">
           @for (court of courts; track trackByCourtId($index, court)) {
           <article class="discover-card" [class.discover-card--selected]="isCourtSelected(court.id)"
+            [class.discover-card--recommended]="isRecommendedCourt(court.id)"
             (click)="onCourtSelect(court)">
             <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
               @if (getPrimaryImage(court); as image) {
@@ -58,6 +63,16 @@
                 <h3>{{ court.name }}</h3>
 
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+                <p 
+                  class="discover-card__rating"
+                  [class.discover-card__rating--empty]="!hasReviewScore(court)"
+                  (click)="openReviewsModal(court); $event.stopPropagation()"
+                  role="button"
+                  tabindex="0"
+                >
+                  <ion-icon name="star"></ion-icon>
+                  <span>{{ reviewBadge(court) }}</span>
+                </p>
 
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">
@@ -132,7 +147,7 @@
           </div>
           }
 
-          @if (isAthlete) {
+          @if (isAthlete || isLandlord) {
           <button type="button" class="discover-detail__reserve-btn"
             [disabled]="!selectedSlotStartByCourt[court.id] || reservingByCourt[court.id]"
             (click)="reserveSelectedSlot(court)">
@@ -152,11 +167,99 @@
 
       @if (courts.length === 0) {
       <p class="discover__empty">
-        Aun no hay canchas publicadas.
+        Aún no hay canchas publicadas.
       </p>
       }
       }
       }
     </section>
   </div>
+
+  <ion-modal [isOpen]="isRecommendationModalOpen" (didDismiss)="closeRecommendationAssistant()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Asistente de Canchas</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeRecommendationAssistant()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="assistant-box">
+          <ion-item lines="none">
+            <ion-label position="stacked">¿Qué estás buscando?</ion-label>
+            <ion-textarea
+              rows="4"
+              placeholder="Ej: Quiero canchas cerca y baratas para fútbol"
+              [(ngModel)]="recommendationPrompt"
+            ></ion-textarea>
+          </ion-item>
+          <ion-button expand="block" [disabled]="isRecommendationLoading" (click)="askForRecommendations()">
+            {{ isRecommendationLoading ? 'Consultando IA...' : 'Buscar recomendaciones' }}
+          </ion-button>
+          @if (recommendationProvider) {
+          <ion-note color="medium">Proveedor IA: {{ recommendationProvider }}</ion-note>
+          }
+          @if (recommendationAnswer) {
+          <p class="assistant-box__answer">{{ recommendationAnswer }}</p>
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal de Reseñas -->
+  <app-shell-modal
+    [isOpen]="isReviewModalOpen"
+    title="Reseñas de la Cancha"
+    [subtitle]="reviewModalCourt?.name || ''"
+    [fullscreen]="false"
+    (isOpenChange)="isReviewModalOpen = $event"
+    (dismissed)="closeReviewsModal()"
+  >
+    <div class="reviews-modal">
+      @if (loadingReviews) {
+        <div class="reviews-modal__loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando reseñas...</p>
+        </div>
+      } @else if (reviewModalData) {
+        <div class="reviews-modal__summary">
+          <div class="reviews-modal__summary-score">
+            <h2>{{ reviewModalData.averageRating ? reviewModalData.averageRating.toFixed(1) : '0.0' }}</h2>
+            <app-star-rating [rating]="reviewModalData.averageRating" [readonly]="true" size="lg"></app-star-rating>
+          </div>
+          <p>{{ reviewModalData.reviewCount }} {{ reviewModalData.reviewCount === 1 ? 'reseña' : 'reseñas' }}</p>
+        </div>
+
+        <div class="reviews-modal__list">
+          @for (review of reviewModalData.reviews; track review.id) {
+            <div class="reviews-modal__item">
+              <div class="reviews-modal__item-header">
+                <div class="reviews-modal__avatar">
+                  {{ review.athleteName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="reviews-modal__author">
+                  <strong>{{ review.athleteName }}</strong>
+                  <span>{{ review.createdAt | date:'mediumDate' }}</span>
+                </div>
+              </div>
+              <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+              @if (review.comment) {
+                <p class="reviews-modal__comment">{{ review.comment }}</p>
+              }
+            </div>
+          }
+          @if (reviewModalData.reviews.length === 0) {
+            <div class="reviews-modal__empty">
+              <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+              <p>Aún no hay reseñas detalladas para esta cancha.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </app-shell-modal>
+
 </ion-content>

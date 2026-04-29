@@ -3,7 +3,9 @@ import { CanActivate, Router, UrlTree } from "@angular/router";
 import { Observable, map } from "rxjs";
 import { AuthState } from "../../../auth/presentation/state/auth.state";
 
-@Injectable()
+@Injectable({
+  providedIn: "root",
+})
 export class LandlordGuard implements CanActivate {
   constructor(
     private readonly authState: AuthState,

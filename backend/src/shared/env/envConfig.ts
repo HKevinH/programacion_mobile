@@ -41,6 +41,20 @@ export const envConfig = {
         storageBucket: process.env.FIREBASE_STORAGE_BUCKET ?? '',
         apiKey: process.env.FIREBASE_API_KEY ?? '',
     },
+    openRouter: {
+        apiKey: process.env.OPENROUTER_API_KEY ?? '',
+        model: process.env.OPENROUTER_MODEL ?? 'openai/gpt-4o-mini',
+        siteUrl: process.env.OPENROUTER_SITE_URL ?? '',
+        appName: process.env.OPENROUTER_APP_NAME ?? 'mobile-courts-recommender',
+    },
+    gemini: {
+        apiKey: process.env.GEMINI_API_KEY ?? '',
+        model: process.env.GEMINI_MODEL ?? 'gemini-1.5-flash',
+        baseUrl: process.env.GEMINI_BASE_URL ?? 'https://generativelanguage.googleapis.com',
+    },
+    ai: {
+        provider: (process.env.AI_PROVIDER ?? 'openrouter').toLowerCase(),
+    },
 
     get isDevelopment(): boolean {
         return this.nodeEnv === 'development';
@@ -60,5 +74,13 @@ export const envConfig = {
             this.firebase.clientEmail.length > 0 &&
             this.firebase.privateKey.length > 0
         );
+    },
+
+    get hasOpenRouter(): boolean {
+        return this.openRouter.apiKey.length > 0;
+    },
+
+    get hasGemini(): boolean {
+        return this.gemini.apiKey.length > 0;
     },
 };

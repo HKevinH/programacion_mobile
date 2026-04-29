@@ -52,9 +52,9 @@ export class LoginPage implements OnInit, OnDestroy {
             return;
         }
 
-        const { email, password } = this.loginForm.value;
+        const { email, password, rememberMe } = this.loginForm.value;
 
-        this.authState.login(email, password)
+        this.authState.login(email, password, !!rememberMe)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: () => this.router.navigate(['/home']),
@@ -71,7 +71,7 @@ export class LoginPage implements OnInit, OnDestroy {
         try {
             const idToken = await this.googleAuth.signInWithGoogle();
             
-            this.authState.loginWithGoogle(idToken)
+            this.authState.loginWithGoogle(idToken, !!this.rememberMeControl?.value)
                 .pipe(takeUntil(this.destroy$))
                 .subscribe({
                     next: () => this.router.navigate(['/home']),

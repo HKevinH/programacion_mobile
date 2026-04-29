@@ -22,6 +22,7 @@ export class FirebaseMessageRepository implements MessageRepository {
             ...message,
             id,
             createdAt: new Date(),
+            delivered: message.delivered ?? false,
         };
         // Estructura: messages/{conversationId}/messages/{messageId}
         const conversationId = this.getConversationId(message.senderId, message.receiverId);
@@ -40,6 +41,7 @@ export class FirebaseMessageRepository implements MessageRepository {
                     content: message.content,
                     createdAt: doc.createdAt.toISOString(),
                     read: false,
+                    delivered: false,
                 },
             },
             { merge: true }
@@ -64,6 +66,7 @@ export class FirebaseMessageRepository implements MessageRepository {
             return {
                 ...data,
                 createdAt: new Date(data.createdAt),
+                delivered: !!data.delivered,
             } as Message;
         });
     }
@@ -189,7 +192,7 @@ export class FirebaseMessageRepository implements MessageRepository {
         const batch = this.db.batch();
         const updatedIds: string[] = [];
         unreadSnapshot.docs.forEach((doc) => {
-            batch.update(doc.ref, { read: true });
+            batch.update(doc.ref, { read: true, delivered: true });
             const data = doc.data();
             if (typeof data.id === 'string') {
                 updatedIds.push(data.id);
@@ -198,7 +201,44 @@ export class FirebaseMessageRepository implements MessageRepository {
             }
         });
         await batch.commit();
+        await this.syncConversationLastMessage(userA, userB);
         return updatedIds;
+    }
+
+    async markAsDelivered(senderId: string, receiverId: string, messageId: string): Promise<boolean> {
+        const conversationId = this.getConversationId(senderId, receiverId);
+        const messageRef = this.db.collection(this.collection)
+            .doc(conversationId)
+            .collection('messages')
+            .doc(messageId);
+
+        const snapshot = await messageRef.get();
+        if (!snapshot.exists) return false;
+
+        await messageRef.set({ delivered: true }, { merge: true });
+        await this.syncConversationLastMessage(senderId, receiverId);
+        return true;
+    }
+
+    private async syncConversationLastMessage(userA: string, userB: string): Promise<void> {
+        const conversationId = this.getConversationId(userA, userB);
+        const latestSnapshot = await this.db.collection(this.collection)
+            .doc(conversationId)
+            .collection('messages')
+            .orderBy('createdAt', 'desc')
+            .limit(1)
+            .get();
+
+        const latestDoc = latestSnapshot.docs[0];
+        if (!latestDoc) return;
+
+        await this.db.collection(this.collection).doc(conversationId).set(
+            {
+                updatedAt: latestDoc.data().createdAt,
+                lastMessage: latestDoc.data(),
+            },
+            { merge: true },
+        );
     }
 
     private getConversationId(userA: string, userB: string): string {

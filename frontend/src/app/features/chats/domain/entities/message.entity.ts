@@ -7,6 +7,7 @@ export interface Message {
   content: string;
   createdAt: string;
   read: boolean;
+  delivered?: boolean;
 }
 
 export interface Chat {

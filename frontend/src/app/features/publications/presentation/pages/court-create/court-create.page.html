@@ -31,6 +31,7 @@
           [sports]="(sports$ | async) ?? []"
           [isLoading]="(isLoading$ | async) ?? false"
           (submitted)="createCourt($event)"
+          (validationFailed)="onValidationFailed()"
         ></app-court-form>
       </div>
     </section>

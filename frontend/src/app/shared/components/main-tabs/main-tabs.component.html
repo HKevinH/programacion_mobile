@@ -18,12 +18,12 @@
         </div>
 
         <div class="landlord-fab__menu" role="menu">
-          <button type="button" class="landlord-fab__menu-item" routerLink="/home/publications/courts/new"
+          <button type="button" class="landlord-fab__menu-item" routerLink="/home/create-court"
             (click)="closeLandlordMenu()" role="menuitem">
             <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
             <span>Registrar nueva cancha</span>
           </button>
-          <button type="button" class="landlord-fab__menu-item" routerLink="/home/publications/courts/mine"
+          <button type="button" class="landlord-fab__menu-item" routerLink="/home/my-courts"
             (click)="closeLandlordMenu()" role="menuitem">
             <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
             <span>Mis canchas</span>
@@ -46,6 +46,17 @@
         <ion-fab-button class="athlete-fab__trigger" routerLink="/home/publications/reservations/mine"
           aria-label="Ir a Mis Reservas">
           <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+    </div>
+  }
+
+  @if (showAdminSportFab$ | async) {
+    <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin para deportes" [style.display]="showTabs() ? 'block' : 'none'">
+      <ion-fab class="admin-fab__fab">
+        <ion-fab-button class="admin-fab__trigger" routerLink="/home/publications/sports/admin"
+          aria-label="Administrar deportes">
+          <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
     </div>

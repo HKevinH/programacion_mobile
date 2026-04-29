@@ -1,0 +1,97 @@
+<app-main-header title="Gestión de Reservas"></app-main-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="reservations-header">
+    <ion-segment [value]="activeSegment" (ionChange)="segmentChanged($event)" mode="md">
+      <ion-segment-button value="pending">
+        <ion-label>Pendientes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="confirmed">
+        <ion-label>Confirmadas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="all">
+        <ion-label>Todas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  @if (loading && reservations.length === 0) {
+    <div class="empty-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando reservas...</p>
+    </div>
+  } @else if (error) {
+    <div class="empty-state">
+      <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button fill="clear" (click)="state.loadReservations()">Reintentar</ion-button>
+    </div>
+  } @else if (filteredReservations.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <p>No hay reservas en esta categoría</p>
+    </div>
+  } @else {
+    <div class="reservations-list">
+      @for (reservation of filteredReservations; track reservation.id) {
+        <ion-card class="reservation-card">
+          <ion-card-content>
+            <div class="reservation-card__header">
+              <div class="athlete-info">
+                <app-avatar 
+                  [src]="reservation.athletePhotoUrl" 
+                  size="sm">
+                </app-avatar>
+                <div class="athlete-details">
+                  <h3>{{ reservation.athleteName }}</h3>
+                  <p>{{ reservation.courtName }}</p>
+                </div>
+              </div>
+              <ion-badge [color]="getStatusColor(reservation.status)">
+                {{ getStatusLabel(reservation.status) }}
+              </ion-badge>
+            </div>
+
+            <div class="reservation-card__body">
+              <div class="info-item">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>{{ reservation.startAt | date:'shortTime' }} - {{ reservation.endAt | date:'shortTime' }}</span>
+              </div>
+              <div class="info-item">
+                <ion-icon name="calendar-clear-outline"></ion-icon>
+                <span>{{ reservation.startAt | date:'fullDate' }}</span>
+              </div>
+            </div>
+
+            <div class="reservation-card__footer">
+              <p class="created-at">Solicitada el {{ reservation.createdAt | date:'short' }}</p>
+              
+              @if (reservation.status === 'pending') {
+                <div class="action-buttons">
+                  <ion-button 
+                    fill="outline" 
+                    color="danger" 
+                    size="small"
+                    (click)="rejectReservation(reservation.id)">
+                    Rechazar
+                  </ion-button>
+                  <ion-button 
+                    fill="solid" 
+                    color="success" 
+                    size="small"
+                    (click)="acceptReservation(reservation.id)">
+                    Aceptar
+                  </ion-button>
+                </div>
+              }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    </div>
+  }
+</ion-content>

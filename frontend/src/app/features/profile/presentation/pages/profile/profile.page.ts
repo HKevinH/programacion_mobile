@@ -24,6 +24,8 @@ export class ProfilePage implements OnInit, OnDestroy {
     isSavingPreferences = false;
     favoriteSportIds: string[] = [];
     baseLocation: CourtLocation | null = null;
+    preferredRadiusKm = 15;
+    readonly radiusOptions = [5, 10, 15, 20, 30, 50];
     baseCity = '';
     baseAddress = '';
     isEditingAthletePreferences = false;
@@ -97,6 +99,7 @@ export class ProfilePage implements OnInit, OnDestroy {
             .updateAthletePreferences({
                 favoriteSportIds: this.favoriteSportIds,
                 baseLocation,
+                preferredRadiusKm: this.preferredRadiusKm,
             })
             .pipe(takeUntil(this.destroy$))
             .subscribe({
@@ -158,7 +161,8 @@ export class ProfilePage implements OnInit, OnDestroy {
         const hasLocation = Boolean(this.baseLocation);
         const hasCity = this.baseCity.trim().length > 0;
         const hasAddress = this.baseAddress.trim().length > 0;
-        return hasSports || hasLocation || hasCity || hasAddress;
+        const hasRadius = Number.isFinite(this.preferredRadiusKm) && this.preferredRadiusKm > 0;
+        return hasSports || hasLocation || hasCity || hasAddress || hasRadius;
     }
 
     shouldShowAthletePreferencesEditMode(): boolean {
@@ -235,6 +239,7 @@ export class ProfilePage implements OnInit, OnDestroy {
         if (!user?.athletePreferences) {
             this.favoriteSportIds = [];
             this.baseLocation = null;
+            this.preferredRadiusKm = 15;
             this.baseCity = '';
             this.baseAddress = '';
             this.isEditingAthletePreferences = true;
@@ -242,6 +247,7 @@ export class ProfilePage implements OnInit, OnDestroy {
         }
 
         this.favoriteSportIds = user.athletePreferences.favoriteSportIds ?? [];
+        this.preferredRadiusKm = user.athletePreferences.preferredRadiusKm ?? 15;
         const location = user.athletePreferences.baseLocation;
         this.baseLocation = location
             ? {

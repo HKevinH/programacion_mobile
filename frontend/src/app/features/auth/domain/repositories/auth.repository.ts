@@ -60,6 +60,12 @@ export interface RegisterParams {
 export interface LoginParams {
     readonly email: string;
     readonly password: string;
+    readonly rememberSession?: boolean;
+}
+
+export interface LoginWithGoogleParams {
+    readonly idToken: string;
+    readonly rememberSession?: boolean;
 }
 
 export interface LoginWithGoogleParams {
@@ -74,4 +80,5 @@ export interface UpdateAthletePreferencesParams {
         city?: string;
         address?: string;
     } | null;
+    readonly preferredRadiusKm?: number;
 }

@@ -94,9 +94,22 @@ export class AuthState {
         );
     }
 
-    login(email: string, password: string): Observable<AuthSession> {
+    login(email: string, password: string, rememberSession = true): Observable<AuthSession> {
         this.patchState({ isLoading: true, error: null });
-        return this.loginUseCase.execute(email, password).pipe(
+        return this.loginUseCase.execute(email, password, rememberSession).pipe(
+            tap(session => this.onAuthSuccess(session)),
+            catchError(err => {
+                console.log(err);
+                this.patchState({ error: this.extractError(err), isLoading: false });
+                throw err;
+            }),
+            finalize(() => this.patchState({ isLoading: false })),
+        );
+    }
+
+    loginWithGoogle(idToken: string, rememberSession = true): Observable<AuthSession> {
+        this.patchState({ isLoading: true, error: null });
+        return this.loginWithGoogleUseCase.execute(idToken, rememberSession).pipe(
             tap(session => this.onAuthSuccess(session)),
             catchError(err => {
                 console.log(err);
@@ -173,6 +186,7 @@ export class AuthState {
             city?: string;
             address?: string;
         } | null;
+        preferredRadiusKm?: number;
     }): Observable<User> {
         this.patchState({ isLoading: true, error: null });
         return this.updateAthletePreferencesUseCase.execute(params).pipe(

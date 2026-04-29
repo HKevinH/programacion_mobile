@@ -1,4 +1,4 @@
-<ion-item class="user-card app-card" [class.compact]="compact" lines="none" button (click)="onCardClick()">
+<ion-item class="user-card app-card" [class.compact]="compact" lines="none" (click)="onCardClick()">
   <!-- Avatar Section -->
   <div slot="start" class="user-avatar">
     <app-avatar [src]="user.photoUrl || defaultAvatar" [alt]="user.name" size="md"

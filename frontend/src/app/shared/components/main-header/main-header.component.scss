@@ -19,14 +19,33 @@
   transition: background-color 0.3s ease;
 }
 
+// ─── Header Content Layout ───
+.app-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  padding-left: 12px;
+}
+
+.app-header-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-header-icon {
+  font-size: 26px;
+  color: var(--ion-color-primary);
+}
+
 // ─── Title ───
 .app-header-title {
-  --color: var(--app-text-primary);
-  
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  padding-left: 4px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--app-text-primary);
 }
 
 // ─── Header Buttons ───
@@ -49,6 +68,10 @@
   
   &.context-action {
     --color: var(--app-text-muted);
+  }
+
+  &.notifications-action {
+    position: relative;
   }
   
   &.profile-action {
@@ -87,14 +110,59 @@
 // ─── Notification Badge ───
 .notification-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 10px;
-  height: 10px;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   background: var(--ion-color-danger);
-  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 999px;
   border: 2px solid var(--app-background);
   animation: pulse 2s infinite;
+}
+
+.notifications-list {
+  padding: 8px 0;
+}
+
+.notifications-item {
+  --border-radius: 12px;
+  margin: 4px 10px;
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+
+  p {
+    font-size: 13px;
+    margin: 0;
+    color: var(--app-text-secondary);
+  }
+}
+
+.notifications-item--unread {
+  --background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.notifications-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 45vh;
+  color: var(--app-text-secondary);
+  gap: 8px;
+
+  ion-icon {
+    font-size: 32px;
+    color: var(--app-text-muted);
+  }
 }
 
 @keyframes pulse {

@@ -10,5 +10,10 @@ export interface MessageRepository {
     userB: string,
     userId: string,
   ): Promise<string[]>;
+  markAsDelivered(
+    senderId: string,
+    receiverId: string,
+    messageId: string,
+  ): Promise<boolean>;
   getActiveChats(userId: string): Promise<any[]>;
 }

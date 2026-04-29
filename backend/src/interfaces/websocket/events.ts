@@ -10,6 +10,8 @@ export const SOCKET_EVENTS = {
   TYPING_STOP: "typing:stop",
   CONVERSATION_JOIN: "conversation:join",
   CONVERSATION_LEAVE: "conversation:leave",
+  FRIEND_REQUEST_SENT: "friend:request:sent",
+  FRIEND_REQUEST_ACCEPTED: "friend:request:accepted",
 } as const;
 
 export interface ConversationRoomPayload {
@@ -34,6 +36,12 @@ export interface MessageReadPayload {
   messageIds: string[];
 }
 
+export interface MessageDeliveredPayload {
+  senderId: string;
+  receiverId: string;
+  messageIds: string[];
+}
+
 export interface TypingPayload {
   peerId: string;
 }
@@ -46,4 +54,10 @@ export interface TypingEventPayload {
   userId: string;
   peerId: string;
   isTyping: boolean;
+}
+
+export interface FriendRequestSocketPayload {
+  requestId: string;
+  senderId: string;
+  receiverId: string;
 }

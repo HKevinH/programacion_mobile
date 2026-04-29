@@ -1,8 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Input } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthState } from 'src/app/features/auth/presentation/state/auth.state';
+import { AppNotification, NotificationCenterService } from 'src/app/core/services/notification-center.service';
+import { PushNotificationsService, PushRouteData } from 'src/app/core/services/push-notifications.service';
 
 interface HeaderRouteConfig {
     title: string;
@@ -18,8 +20,11 @@ interface HeaderRouteConfig {
 })
 export class MainHeaderComponent implements OnInit, OnDestroy {
     user$ = this.authState.user$;
-    title = 'Chats';
-    contextIcon: string | null = 'notifications-outline';
+    notifications$ = this.notificationCenter.notifications$;
+    unreadNotificationsCount$ = this.notificationCenter.unreadCount$;
+    @Input() title = 'Chats';
+    @Input() contextIcon: string | null = 'notifications-outline';
+    notificationsOpen = false;
     isProfileRoute = false;
     hideHeader = false;
     private readonly destroy$ = new Subject<void>();
@@ -27,6 +32,8 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
     constructor(
         private readonly router: Router,
         private readonly authState: AuthState,
+        private readonly notificationCenter: NotificationCenterService,
+        private readonly pushNotificationsService: PushNotificationsService,
     ) {}
 
     ngOnInit(): void {
@@ -54,6 +61,24 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         }
     }
 
+    openNotifications(): void {
+        this.notificationsOpen = true;
+    }
+
+    closeNotifications(): void {
+        this.notificationsOpen = false;
+    }
+
+    markAllNotificationsAsRead(): void {
+        this.notificationCenter.markAllAsRead();
+    }
+
+    async onNotificationClick(notification: AppNotification): Promise<void> {
+        this.notificationCenter.markAsRead(notification.id);
+        this.notificationsOpen = false;
+        await this.pushNotificationsService.openNotificationData(notification.data as PushRouteData | undefined);
+    }
+
     private syncWithUrl(url: string): void {
         const config = this.resolveConfig(url);
         this.title = config.title;
@@ -72,11 +97,23 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (url.startsWith('/home/groups')) {
             return { title: 'Grupos', contextIcon: 'layers-outline', hideHeader: false };
         }
+        if (url.startsWith('/home/create-court')) {
+            return { title: 'Nueva Cancha', contextIcon: 'add-circle-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/my-courts')) {
+            return { title: 'Mis Canchas', contextIcon: 'business-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/publications/reservations/mine')) {
+            return { title: 'Mis Reservas', contextIcon: 'calendar-outline', hideHeader: false };
+        }
         if (url.startsWith('/home/publications')) {
-            return { title: 'Publicaciones', contextIcon: 'newspaper-outline', hideHeader: false };
+            return { title: 'Descubrir', contextIcon: 'compass-outline', hideHeader: false };
         }
         if (url.startsWith('/home/profile')) {
-            return { title: 'Perfil', contextIcon: null, hideHeader: false };
+            return { title: 'Perfil', contextIcon: 'person-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/landlord-reservations')) {
+            return { title: 'Gestión de Reservas', contextIcon: 'calendar-outline', hideHeader: false };
         }
         return { title: 'Chats', contextIcon: 'chatbubble-ellipses-outline', hideHeader: false };
     }

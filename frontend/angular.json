@@ -23,7 +23,14 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
-                "output": "assets"
+                "output": "assets",
+                "ignore": [
+                  "icon/Icono.png",
+                  "logo-1.png",
+                  "logo-login-2.png",
+                  "logo-login-3.png",
+                  "logo.png"
+                ]
               },
               {
                 "glob": "**/*.svg",
@@ -106,7 +113,14 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
-                "output": "assets"
+                "output": "assets",
+                "ignore": [
+                  "icon/Icono.png",
+                  "logo-1.png",
+                  "logo-login-2.png",
+                  "logo-login-3.png",
+                  "logo.png"
+                ]
               },
               {
                 "glob": "**/*.svg",
