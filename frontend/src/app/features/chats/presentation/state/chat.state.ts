@@ -374,9 +374,9 @@ export class ChatState {
         });
     }
 
-    startSession(token: string): void {
+    async startSession(token: string): Promise<void> {
         this.currentUserId = this.extractCurrentUserId(token);
-        this.socketService.connect(token);
+        await this.socketService.connect(token);
         this.bindSocketEvents();
         this.clearConversationState();
         this.loadConversations();
