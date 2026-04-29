@@ -13,6 +13,8 @@ ls -la Dockerfile
 echo "🔨 Building image..."
 
 docker build \
+  --pull \
+  --no-cache \
   -f Dockerfile \
   -t "$IMAGE:latest" \
   -t "$IMAGE:$TAG" \
