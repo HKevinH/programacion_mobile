@@ -11,6 +11,17 @@ const parseOrigins = (origins: string | undefined, fallback: string[]): string[]
     return parsed.length > 0 ? parsed : fallback;
 };
 
+const parsePrivateKey = (privateKey: string | undefined): string => {
+    const normalized = (privateKey ?? '').trim();
+    const withoutWrappingQuotes =
+        (normalized.startsWith('"') && normalized.endsWith('"')) ||
+        (normalized.startsWith("'") && normalized.endsWith("'"))
+            ? normalized.slice(1, -1)
+            : normalized;
+
+    return withoutWrappingQuotes.replace(/\\n/g, '\n');
+};
+
 export const envConfig = {
     // -- Server --
     port: parseInt(process.env.PORT ?? '3000', 10),
@@ -37,7 +48,7 @@ export const envConfig = {
         serviceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH ?? '',
         projectId: process.env.FIREBASE_PROJECT_ID ?? '',
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL ?? '',
-        privateKey: (process.env.FIREBASE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n'),
+        privateKey: parsePrivateKey(process.env.FIREBASE_PRIVATE_KEY),
         storageBucket: process.env.FIREBASE_STORAGE_BUCKET ?? '',
         apiKey: process.env.FIREBASE_API_KEY ?? '',
     },
