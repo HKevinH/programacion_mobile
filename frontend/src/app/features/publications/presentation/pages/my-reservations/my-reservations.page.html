@@ -70,7 +70,8 @@
                 @if (reservation.hasReview) {
                   <div class="my-reservations-page__review-readonly">
                     <p>
-                      <strong>Tu reseña:</strong> {{ reservation.reviewRating || 0 }}/5
+                      <strong>Tu reseña:</strong>
+                      <app-star-rating [rating]="reservation.reviewRating || 0" [readonly]="true" size="sm"></app-star-rating>
                     </p>
                     @if (reservation.reviewComment) {
                       <p class="my-reservations-page__review-comment">{{ reservation.reviewComment }}</p>
@@ -80,16 +81,15 @@
 
                 @if (canReview(reservation)) {
                   <div class="my-reservations-page__review-form">
-                    <ion-item lines="none">
-                      <ion-label position="stacked">Calificación</ion-label>
-                      <ion-select [(ngModel)]="getReviewDraft(reservation.id).rating" interface="popover">
-                        <ion-select-option [value]="5">5 - Excelente</ion-select-option>
-                        <ion-select-option [value]="4">4 - Muy buena</ion-select-option>
-                        <ion-select-option [value]="3">3 - Buena</ion-select-option>
-                        <ion-select-option [value]="2">2 - Regular</ion-select-option>
-                        <ion-select-option [value]="1">1 - Mala</ion-select-option>
-                      </ion-select>
-                    </ion-item>
+                    <div class="my-reservations-page__review-rating-group">
+                      <label>Calificación</label>
+                      <app-star-rating 
+                        [rating]="getReviewDraft(reservation.id).rating" 
+                        [readonly]="false" 
+                        size="lg"
+                        (ratingChange)="getReviewDraft(reservation.id).rating = $event"
+                      ></app-star-rating>
+                    </div>
 
                     <ion-item lines="none">
                       <ion-label position="stacked">Comentario (opcional)</ion-label>

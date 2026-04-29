@@ -85,10 +85,12 @@ export interface CourtReservationResponseDto {
   readonly courtId: string;
   readonly courtName?: string;
   readonly athleteId: string;
+  readonly athleteName?: string;
+  readonly athletePhotoUrl?: string | null;
   readonly startAt: string;
   readonly endAt: string;
   readonly status: string;
-  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished";
+  readonly displayStatus?: "confirmed" | "pending" | "cancelled" | "finished" | "rejected";
   readonly hasReview?: boolean;
   readonly reviewRating?: number | null;
   readonly reviewComment?: string | null;
@@ -107,6 +109,22 @@ export interface CourtReviewResponseDto {
   readonly comment: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+export interface CourtReviewDetailDto {
+  readonly id: string;
+  readonly courtId: string;
+  readonly athleteId: string;
+  readonly athleteName: string;
+  readonly rating: number;
+  readonly comment: string | null;
+  readonly createdAt: string;
+}
+
+export interface CourtReviewsResponseDto {
+  readonly reviews: CourtReviewDetailDto[];
+  readonly averageRating: number | null;
+  readonly reviewCount: number;
 }
 
 export interface CourtMetricPeriodDto {

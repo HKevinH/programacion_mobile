@@ -6,7 +6,7 @@ import { CreateCourtReviewUseCase } from "../../../application/use-cases/create-
 import { CancelCourtReservationUseCase } from "../../../application/use-cases/cancel-court-reservation.use-case";
 import { GetMyReservationsUseCase } from "../../../application/use-cases/get-my-reservations.use-case";
 import { CourtReservation } from "../../../domain/entities/court.entity";
-import { AlertController } from "@ionic/angular";
+import { AlertController, ToastController } from "@ionic/angular";
 
 @Component({
   selector: "app-my-reservations",
@@ -31,6 +31,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly authState: AuthState,
     private readonly alertController: AlertController,
+    private readonly toastController: ToastController,
     private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
     private readonly createCourtReviewUseCase: CreateCourtReviewUseCase,
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
@@ -190,7 +191,9 @@ export class MyReservationsPage implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.reviewMessageByReservationId[reservation.id] = "Gracias por tu reseña";
+          this.showSuccessToast("¡Gracias por tu reseña!");
+          delete this.reviewDraftByReservationId[reservation.id];
+          
           this.myReservations = this.myReservations.map((item) =>
             item.id === reservation.id
               ? {
@@ -243,5 +246,21 @@ export class MyReservationsPage implements OnInit, OnDestroy {
       return "finished";
     }
     return "confirmed";
+  }
+
+  private async showSuccessToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      position: "bottom",
+      color: "success",
+      buttons: [
+        {
+          text: "OK",
+          role: "cancel",
+        },
+      ],
+    });
+    await toast.present();
   }
 }

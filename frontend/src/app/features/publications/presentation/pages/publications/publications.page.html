@@ -63,7 +63,13 @@
                 <h3>{{ court.name }}</h3>
 
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
-                <p class="discover-card__rating">
+                <p 
+                  class="discover-card__rating"
+                  [class.discover-card__rating--empty]="!hasReviewScore(court)"
+                  (click)="openReviewsModal(court); $event.stopPropagation()"
+                  role="button"
+                  tabindex="0"
+                >
                   <ion-icon name="star"></ion-icon>
                   <span>{{ reviewBadge(court) }}</span>
                 </p>
@@ -202,4 +208,58 @@
       </ion-content>
     </ng-template>
   </ion-modal>
+
+  <!-- Modal de Reseñas -->
+  <app-shell-modal
+    [isOpen]="isReviewModalOpen"
+    title="Reseñas de la Cancha"
+    [subtitle]="reviewModalCourt?.name || ''"
+    [fullscreen]="false"
+    (isOpenChange)="isReviewModalOpen = $event"
+    (dismissed)="closeReviewsModal()"
+  >
+    <div class="reviews-modal">
+      @if (loadingReviews) {
+        <div class="reviews-modal__loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando reseñas...</p>
+        </div>
+      } @else if (reviewModalData) {
+        <div class="reviews-modal__summary">
+          <div class="reviews-modal__summary-score">
+            <h2>{{ reviewModalData.averageRating ? reviewModalData.averageRating.toFixed(1) : '0.0' }}</h2>
+            <app-star-rating [rating]="reviewModalData.averageRating" [readonly]="true" size="lg"></app-star-rating>
+          </div>
+          <p>{{ reviewModalData.reviewCount }} {{ reviewModalData.reviewCount === 1 ? 'reseña' : 'reseñas' }}</p>
+        </div>
+
+        <div class="reviews-modal__list">
+          @for (review of reviewModalData.reviews; track review.id) {
+            <div class="reviews-modal__item">
+              <div class="reviews-modal__item-header">
+                <div class="reviews-modal__avatar">
+                  {{ review.athleteName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="reviews-modal__author">
+                  <strong>{{ review.athleteName }}</strong>
+                  <span>{{ review.createdAt | date:'mediumDate' }}</span>
+                </div>
+              </div>
+              <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
+              @if (review.comment) {
+                <p class="reviews-modal__comment">{{ review.comment }}</p>
+              }
+            </div>
+          }
+          @if (reviewModalData.reviews.length === 0) {
+            <div class="reviews-modal__empty">
+              <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+              <p>Aún no hay reseñas detalladas para esta cancha.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </app-shell-modal>
+
 </ion-content>

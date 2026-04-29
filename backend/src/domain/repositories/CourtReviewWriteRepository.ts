@@ -20,4 +20,5 @@ export interface CourtReviewRecord {
 export interface CourtReviewWriteRepository {
   createOrUpdate(input: CreateCourtReviewInput): Promise<CourtReviewRecord>;
   findByReservationId(reservationId: string): Promise<CourtReviewRecord | null>;
+  findByReservationAndCourt(reservationId: string, courtId: string): Promise<CourtReviewRecord | null>;
 }

@@ -287,3 +287,24 @@
     align-self: center;
   }
 }
+
+.my-reservations-page__review-rating-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+
+  label {
+    font-size: 13px;
+    color: var(--app-text-secondary);
+  }
+}
+
+.my-reservations-page__review-readonly {
+  p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+

@@ -8,6 +8,7 @@ import {
   createCourtReviewSchema,
   createCourtSchema,
   discoverCourtsQuerySchema,
+  getCourtReviewsQuerySchema,
   getMyCourtReservationsQuerySchema,
   getCourtAvailabilityQuerySchema,
   recommendationChatSchema,
@@ -151,6 +152,17 @@ export function createCourtRoutes(): Router {
   router.get("/courts/me", firebaseAuthMiddleware(), (req, res, next) =>
     courtController.getMine(req, res, next),
   );
+  router.get("/courts/landlord/reservations", firebaseAuthMiddleware(), (req, res, next) =>
+    courtController.getLandlordReservations(req, res, next),
+  );
+
+  router.get(
+    "/courts/:id/reviews",
+    firebaseAuthMiddleware(),
+    validateParams(courtIdParamSchema),
+    validateQuery(getCourtReviewsQuerySchema),
+    (req, res, next) => courtController.getReviews(req as never, res, next),
+  );
 
   router.get(
     "/courts/:id",
@@ -211,6 +223,18 @@ export function createCourtRoutes(): Router {
     "/reservations/:reservationId/cancel",
     firebaseAuthMiddleware(),
     (req, res, next) => courtController.cancelReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/accept",
+    firebaseAuthMiddleware(),
+    (req, res, next) => courtController.acceptReservation(req as never, res, next),
+  );
+
+  router.post(
+    "/reservations/:reservationId/reject",
+    firebaseAuthMiddleware(),
+    (req, res, next) => courtController.rejectReservation(req as never, res, next),
   );
 
   router.get(

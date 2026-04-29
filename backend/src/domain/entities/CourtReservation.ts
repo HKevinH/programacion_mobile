@@ -4,6 +4,7 @@ export enum CourtReservationStatus {
   PENDING = "pending",
   CONFIRMED = "confirmed",
   CANCELLED = "cancelled",
+  REJECTED = "rejected",
   EXPIRED = "expired",
 }
 
@@ -75,7 +76,7 @@ export class CourtReservation {
       athleteId: props.athleteId.trim(),
       startAt,
       endAt,
-      status: props.status ?? CourtReservationStatus.CONFIRMED,
+      status: props.status ?? CourtReservationStatus.PENDING,
       createdAt: props.createdAt ?? now,
       updatedAt: props.updatedAt ?? now,
       cancelledAt: props.cancelledAt ?? null,
@@ -124,6 +125,22 @@ export class CourtReservation {
     }
     this._status = CourtReservationStatus.CANCELLED;
     this._cancelledAt = new Date();
+    this._updatedAt = new Date();
+  }
+
+  confirm(): void {
+    if (this._status === CourtReservationStatus.CONFIRMED) {
+      return;
+    }
+    this._status = CourtReservationStatus.CONFIRMED;
+    this._updatedAt = new Date();
+  }
+
+  reject(): void {
+    if (this._status === CourtReservationStatus.REJECTED) {
+      return;
+    }
+    this._status = CourtReservationStatus.REJECTED;
     this._updatedAt = new Date();
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Input } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -22,8 +22,8 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
     user$ = this.authState.user$;
     notifications$ = this.notificationCenter.notifications$;
     unreadNotificationsCount$ = this.notificationCenter.unreadCount$;
-    title = 'Chats';
-    contextIcon: string | null = 'notifications-outline';
+    @Input() title = 'Chats';
+    @Input() contextIcon: string | null = 'notifications-outline';
     notificationsOpen = false;
     isProfileRoute = false;
     hideHeader = false;
@@ -97,10 +97,10 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (url.startsWith('/home/groups')) {
             return { title: 'Grupos', contextIcon: 'layers-outline', hideHeader: false };
         }
-        if (url.startsWith('/home/publications/courts/new')) {
+        if (url.startsWith('/home/create-court')) {
             return { title: 'Nueva Cancha', contextIcon: 'add-circle-outline', hideHeader: false };
         }
-        if (url.startsWith('/home/publications/courts/mine')) {
+        if (url.startsWith('/home/my-courts')) {
             return { title: 'Mis Canchas', contextIcon: 'business-outline', hideHeader: false };
         }
         if (url.startsWith('/home/publications/reservations/mine')) {
@@ -111,6 +111,9 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         }
         if (url.startsWith('/home/profile')) {
             return { title: 'Perfil', contextIcon: 'person-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/landlord-reservations')) {
+            return { title: 'Gestión de Reservas', contextIcon: 'calendar-outline', hideHeader: false };
         }
         return { title: 'Chats', contextIcon: 'chatbubble-ellipses-outline', hideHeader: false };
     }

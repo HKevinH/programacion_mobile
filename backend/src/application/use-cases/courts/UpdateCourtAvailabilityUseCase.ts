@@ -37,6 +37,7 @@ export class UpdateCourtAvailabilityUseCase {
       minReservationDurationMinutes: number;
       timezone: string;
       weeklyRules: CourtAvailabilityDayRuleDTO[];
+      minCancellationHoursBefore?: number;
     },
   ): Promise<CourtAvailabilityConfigDTO> {
     this.logger.info(`[UpdateCourtAvailability] court=${courtId} user=${requesterUserId}`);
