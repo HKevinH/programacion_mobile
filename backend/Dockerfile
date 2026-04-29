@@ -2,10 +2,11 @@ FROM node:22-alpine AS deps
 WORKDIR /app
 # Install dependencies inside Docker. Local node_modules is ignored by .dockerignore.
 COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN if [ -f package-lock.json ]; then npm ci --include=dev; else npm install --include=dev; fi
 
 FROM node:22-alpine AS build
 WORKDIR /app
+ENV NODE_ENV=development
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

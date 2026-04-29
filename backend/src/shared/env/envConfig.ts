@@ -22,6 +22,25 @@ const parsePrivateKey = (privateKey: string | undefined): string => {
     return withoutWrappingQuotes.replace(/\\n/g, '\n');
 };
 
+const parsePrivateKeyFromBase64 = (privateKeyBase64: string | undefined): string => {
+    const normalized = (privateKeyBase64 ?? '').trim();
+    if (!normalized) {
+        return '';
+    }
+
+    const withoutWrappingQuotes =
+        (normalized.startsWith('"') && normalized.endsWith('"')) ||
+        (normalized.startsWith("'") && normalized.endsWith("'"))
+            ? normalized.slice(1, -1)
+            : normalized;
+
+    return parsePrivateKey(Buffer.from(withoutWrappingQuotes, 'base64').toString('utf-8'));
+};
+
+const firebasePrivateKey =
+    parsePrivateKeyFromBase64(process.env.FIREBASE_PRIVATE_KEY_BASE64) ||
+    parsePrivateKey(process.env.FIREBASE_PRIVATE_KEY);
+
 export const envConfig = {
     // -- Server --
     port: parseInt(process.env.PORT ?? '3000', 10),
@@ -48,7 +67,7 @@ export const envConfig = {
         serviceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH ?? '',
         projectId: process.env.FIREBASE_PROJECT_ID ?? '',
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL ?? '',
-        privateKey: parsePrivateKey(process.env.FIREBASE_PRIVATE_KEY),
+        privateKey: firebasePrivateKey,
         storageBucket: process.env.FIREBASE_STORAGE_BUCKET ?? '',
         apiKey: process.env.FIREBASE_API_KEY ?? '',
     },
