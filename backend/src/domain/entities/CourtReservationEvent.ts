@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 
-export type ReservationEventType = "created" | "confirmed" | "cancelled";
+export type ReservationEventType = "created" | "confirmed" | "cancelled" | "rejected";
 export type ReservationEventActorType = "athlete" | "landlord" | "system";
 
 export interface CourtReservationEventProps {

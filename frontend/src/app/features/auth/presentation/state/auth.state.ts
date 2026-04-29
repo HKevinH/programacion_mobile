@@ -120,19 +120,6 @@ export class AuthState {
         );
     }
 
-    loginWithGoogle(idToken: string): Observable<AuthSession> {
-        this.patchState({ isLoading: true, error: null });
-        return this.loginWithGoogleUseCase.execute(idToken).pipe(
-            tap(session => this.onAuthSuccess(session)),
-            catchError(err => {
-                console.log(err);
-                this.patchState({ error: this.extractError(err), isLoading: false });
-                throw err;
-            }),
-            finalize(() => this.patchState({ isLoading: false })),
-        );
-    }
-
     logout(): Observable<void> {
         this.patchState({ isLoading: true, error: null });
         return from(this.pushNotificationsService.unregisterCurrentToken()).pipe(

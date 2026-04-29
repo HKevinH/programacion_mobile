@@ -61,13 +61,6 @@ export class HttpAuthRepository extends AuthRepository {
         );
     }
 
-    loginWithGoogle(params: LoginWithGoogleParams): Observable<AuthSession> {
-        return this.api.post<ApiResponse<AuthResponseDto>>('/auth/google', { idToken: params.idToken }).pipe(
-            map(res => AuthMapper.toDomainSession(res.data)),
-            tap(session => this.persistSession(session)),
-        );
-    }
-
     logout(): Observable<void> {
         const refreshToken = this.tokenService.getRefreshToken();
         return this.api.post<void>('/auth/logout', { refreshToken }).pipe(
