@@ -166,13 +166,7 @@
     font-weight: 700;
     position: relative;
     z-index: 1;
-    
-    &::before {
-        content: '$';
-        font-size: 14px;
-        font-weight: 600;
-        opacity: 0.8;
-    }
+    letter-spacing: -0.01em;
 }
 
 // ─── Availability & Metrics Blocks ───

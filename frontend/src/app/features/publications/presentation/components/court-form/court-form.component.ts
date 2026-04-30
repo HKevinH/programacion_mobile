@@ -79,6 +79,48 @@ export class CourtFormComponent implements OnChanges {
     this.form.get("sportIds")?.markAsTouched();
   }
 
+  /**
+   * Formatea el precio mientras el usuario escribe
+   * Convierte entrada a número y mantiene el formato visual
+   * Ej: Usuario ve "$ 45.000" pero guarda 45000
+   */
+  onPriceInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.value;
+
+    // Remover caracteres especiales y espacios para obtener el número puro
+    const numericValue = value.replace(/[^\d]/g, "");
+
+    if (!numericValue) {
+      this.form.patchValue({ rentalPrice: null }, { emitEvent: false });
+      input.value = "";
+      return;
+    }
+
+    const numValue = Number(numericValue);
+
+    // Guardar el número puro en el formulario
+    this.form.patchValue({ rentalPrice: numValue }, { emitEvent: false });
+
+    // Mostrar el valor formateado con separadores de miles (colombiano)
+    const formatted = this.formatColombianPrice(numValue);
+    input.value = formatted;
+  }
+
+  /**
+   * Formatea un número al formato colombiano de precios
+   * Ejemplo: 45000 -> "$ 45.000"
+   */
+  private formatColombianPrice(value: number): string {
+    if (!value || value <= 0) return "";
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+
   submit(): void {
     if (this.selectedImages.length < 1) {
       this.showImageValidationError = true;

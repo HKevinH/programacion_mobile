@@ -92,12 +92,13 @@
       <div class="court-form__block">
         <ion-item class="court-form__field" lines="none">
           <ion-label position="stacked">Precio base por hora</ion-label>
+          <!-- CAMBIO APLICADO AQUÍ: type="text" y evento (input) -->
           <ion-input
-            type="number"
-            min="0.01"
-            step="0.01"
+            type="text"
+            inputmode="numeric"
             formControlName="rentalPrice"
-            placeholder="Ej: 20.000"
+            placeholder="Ej: $ 20.000"
+            (input)="onPriceInput($event)"
           ></ion-input>
         </ion-item>
         @if (form.get('rentalPrice')?.touched && form.get('rentalPrice')?.invalid) {

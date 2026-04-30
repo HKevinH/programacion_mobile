@@ -116,6 +116,37 @@
     align-items: start;
 }
 
+.court-form__price-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-md);
+    padding: 0 12px;
+}
+
+.court-form__currency-symbol {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--app-text-primary);
+    flex-shrink: 0;
+}
+
+.court-form__price-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 12px 0;
+    
+    &::placeholder {
+        color: var(--app-text-secondary);
+    }
+}
+
 .court-form__payment-card {
     display: grid;
     gap: 10px;

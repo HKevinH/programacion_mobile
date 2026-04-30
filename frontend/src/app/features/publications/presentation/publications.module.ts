@@ -36,6 +36,9 @@ import { CourtManagementState } from './state/court-management.state';
 import { SportManagementState } from './state/sport-management.state';
 import { LandlordReservationsState } from './state/landlord-reservations.state';
 
+// IMPORTACIÓN DEL PIPE AÑADIDA AQUÍ
+import { ColombianCurrencyPipe } from '../../../shared/pipes/colombian-currency.pipe';
+
 const routes: Routes = [
   { path: '', component: PublicationsPage },
   { path: 'reservations/mine', component: MyReservationsPage, canActivate: [AthleteGuard] },
@@ -56,6 +59,7 @@ const routes: Routes = [
     SharedModule,
     CourtComponentsModule,
     RouterModule.forChild(routes),
+    ColombianCurrencyPipe // PIPE REGISTRADO AQUÍ
   ],
   providers: [
     { provide: SportRepository, useClass: HttpSportRepository },

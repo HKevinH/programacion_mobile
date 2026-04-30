@@ -77,7 +77,7 @@
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">
                     <span class="discover-card__price-label">Desde</span>
-                    <span class="discover-card__price">{{ court.rentalPrice }}</span>
+                    <span class="discover-card__price">{{ court.rentalPrice | colombianCurrency }}</span>
                   </div>
 
                   <button type="button" class="discover-card__cta" (click)="onViewSchedules(court, $event)">
