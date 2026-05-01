@@ -80,6 +80,7 @@ export interface CourtReservation {
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly cancelledAt: Date | null;
+  readonly totalCost?: number | null; // <--- AQUÍ ESTÁ LA MAGIA QUE SOLUCIONA EL ERROR
 }
 
 export interface CourtReview {

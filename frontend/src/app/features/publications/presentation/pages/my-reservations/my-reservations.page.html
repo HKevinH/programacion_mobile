@@ -60,11 +60,20 @@
 
                 <div class="my-reservations-page__item-meta">
                   <p class="my-reservations-page__item-date">
+                    <ion-icon name="calendar-outline" style="margin-right: 4px;"></ion-icon>
                     {{ reservation.startAt | date:'EEE, d MMM y' }}
                   </p>
                   <p class="my-reservations-page__item-time">
+                    <ion-icon name="time-outline" style="margin-right: 4px;"></ion-icon>
                     {{ reservation.startAt | date:'shortTime' }} - {{ reservation.endAt | date:'shortTime' }}
                   </p>
+                  
+                  @if (reservation.totalCost) {
+                    <p class="my-reservations-page__item-price" style="color: var(--ion-color-primary); font-weight: 700; margin-top: 4px;">
+                      <ion-icon name="cash-outline" style="margin-right: 4px;"></ion-icon>
+                      Total: {{ reservation.totalCost | colombianCurrency }}
+                    </p>
+                  }
                 </div>
 
                 @if (reservation.hasReview) {

@@ -18,6 +18,7 @@ import { GetCourtUsageMetricsUseCase } from '../../../application/use-cases/get-
 import { GetCourtReviewsUseCase } from '../../../application/use-cases/get-court-reviews.use-case';
 import { SportRepository } from '../../../domain/repositories/sport.repository';
 import { HttpSportRepository } from '../../../infrastructure/repositories/http-sport.repository';
+import { ColombianCurrencyPipe } from 'src/app/shared/pipes/colombian-currency.pipe';
 
 const routes: Routes = [
   {
@@ -34,7 +35,8 @@ const routes: Routes = [
     IonicModule,
     SharedModule,
     CourtComponentsModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
+    ColombianCurrencyPipe,
   ],
   declarations: [MyCourtsPage],
   providers: [
