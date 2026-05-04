@@ -288,53 +288,64 @@
   </app-shell-modal>
   
   <!-- Modal de Filtros -->
-  <ion-modal [isOpen]="isFilterModalOpen" (didDismiss)="closeFilters()" [initialBreakpoint]="0.5" [breakpoints]="[0, 0.5, 0.75]">
-    <ng-template>
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Filtros de Búsqueda</ion-title>
-          <ion-buttons slot="end">
-            <ion-button (click)="closeFilters()">Cerrar</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding">
-        <div class="filters-container">
-          <ion-item class="filter-item">
-            <ion-label position="stacked">Deporte</ion-label>
-            <ion-select [(ngModel)]="filterSportId" placeholder="Todos los deportes">
-              <ion-select-option [value]="undefined">Todos</ion-select-option>
-              @for (sport of sports$ | async; track sport.id) {
-                <ion-select-option [value]="sport.id">{{ sport.name }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-
-          <ion-item class="filter-item">
-            <ion-label position="stacked">Radio de distancia ({{ filterRadiusKm }} km)</ion-label>
-            <ion-range [min]="1" [max]="50" [pin]="true" [snaps]="true" [(ngModel)]="filterRadiusKm">
-              <ion-icon slot="start" name="locate-outline"></ion-icon>
-              <ion-icon slot="end" name="map-outline"></ion-icon>
-            </ion-range>
-          </ion-item>
-
-          <ion-item class="filter-item">
-            <ion-label position="stacked">Precio máximo por hora</ion-label>
-            <ion-input type="number" [(ngModel)]="filterMaxPrice" placeholder="Ej: 50000"></ion-input>
-            <ion-icon slot="start" name="cash-outline"></ion-icon>
-          </ion-item>
-
-          <div class="filters-footer">
-            <ion-button expand="block" fill="outline" color="medium" (click)="resetFilters()">
-              Limpiar
-            </ion-button>
-            <ion-button expand="block" (click)="applyFilters()">
-              Aplicar Filtros
-            </ion-button>
-          </div>
+  <app-shell-modal
+    [isOpen]="isFilterModalOpen"
+    title="Filtros de Búsqueda"
+    subtitle="Personaliza tu experiencia de descubrimiento"
+    [fullscreen]="false"
+    (isOpenChange)="isFilterModalOpen = $event"
+    (dismissed)="closeFilters()"
+  >
+    <div class="filters-container">
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="football-outline"></ion-icon>
+          <span>Deporte</span>
+        </label>
+        <div class="filter-group__input-wrapper">
+          <ion-select [(ngModel)]="filterSportId" placeholder="Todos los deportes" interface="popover">
+            <ion-select-option [value]="undefined">Todos los deportes</ion-select-option>
+            @for (sport of sports$ | async; track sport.id) {
+              <ion-select-option [value]="sport.id">{{ sport.name }}</ion-select-option>
+            }
+          </ion-select>
         </div>
-      </ion-content>
-    </ng-template>
-  </ion-modal>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="locate-outline"></ion-icon>
+          <span>Radio de distancia ({{ filterRadiusKm }} km)</span>
+        </label>
+        <div class="filter-group__range-wrapper">
+          <ion-range [min]="1" [max]="50" [pin]="true" [snaps]="true" [(ngModel)]="filterRadiusKm">
+            <ion-icon slot="start" name="walk-outline" class="range-icon"></ion-icon>
+            <ion-icon slot="end" name="car-outline" class="range-icon"></ion-icon>
+          </ion-range>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="cash-outline"></ion-icon>
+          <span>Precio máximo por hora</span>
+        </label>
+        <div class="filter-group__input-wrapper">
+          <ion-input type="number" [(ngModel)]="filterMaxPrice" placeholder="Ej: 50.000">
+            <span slot="start" class="input-currency">$</span>
+          </ion-input>
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <button type="button" class="filters-actions__btn filters-actions__btn--secondary" (click)="resetFilters()">
+          Limpiar
+        </button>
+        <button type="button" class="filters-actions__btn filters-actions__btn--primary" (click)="applyFilters()">
+          Aplicar Filtros
+        </button>
+      </div>
+    </div>
+  </app-shell-modal>
 
 </ion-content>
