@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.tusucrsalpersonas.lat/api',
-  wsUrl: 'https://api.tusucrsalpersonas.lat',
+  apiUrl: 'https://mobile.juanobando.dev/api',
+  wsUrl: 'https://mobile.juanobando.dev',
   // apiUrl: 'http://localhost:3000/api',
   // wsUrl: 'http://localhost:3000',
   mapboxToken:
