@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { CourtLocation } from "../../../domain/entities/court.entity";
+import { Court, CourtLocation } from "../../../domain/entities/court.entity";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { CourtService } from "../../../domain/entities/court-service.entity";
 
@@ -24,6 +24,8 @@ export interface CourtFormValue {
 export class CourtFormComponent implements OnChanges {
   @Input() sports: Sport[] = [];
   @Input() services: CourtService[] = [];
+  @Input() initialData: Court | null = null;
+  @Input() isEdit = false;
   @Input() isLoading = false;
   @Output() submitted = new EventEmitter<CourtFormValue>();
   @Output() validationFailed = new EventEmitter<void>();
@@ -47,6 +49,19 @@ export class CourtFormComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes["initialData"] && this.initialData) {
+      this.form.patchValue({
+        name: this.initialData.name,
+        description: this.initialData.description,
+        latitude: this.initialData.location.latitude,
+        longitude: this.initialData.location.longitude,
+        sportIds: this.initialData.sportIds,
+        serviceIds: this.initialData.serviceIds ?? [],
+        rentalPrice: this.initialData.rentalPrice,
+        allowsOnlinePayment: this.initialData.allowsOnlinePayment,
+      });
+    }
+
     if (changes["sports"] && this.sports.length > 0) {
       const selected = this.form.get("sportIds")?.value as string[] | null;
       if (!selected || selected.length === 0) {
@@ -98,7 +113,9 @@ export class CourtFormComponent implements OnChanges {
   }
 
   submit(): void {
-    if (this.selectedImages.length < 1) {
+    const hasExistingImages = this.isEdit && this.initialData && this.initialData.imageUrls && this.initialData.imageUrls.length > 0;
+    
+    if (this.selectedImages.length < 1 && !hasExistingImages) {
       this.showImageValidationError = true;
       this.form.markAllAsTouched();
       this.validationFailed.emit();
@@ -184,7 +201,8 @@ export class CourtFormComponent implements OnChanges {
   }
 
   get hasImageValidationError(): boolean {
-    return this.showImageValidationError && this.selectedImages.length < 1;
+    const hasExistingImages = this.isEdit && this.initialData && this.initialData.imageUrls && this.initialData.imageUrls.length > 0;
+    return this.showImageValidationError && this.selectedImages.length < 1 && !hasExistingImages;
   }
 
   reset(): void {

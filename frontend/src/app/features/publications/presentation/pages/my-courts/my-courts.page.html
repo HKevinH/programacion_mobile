@@ -299,6 +299,8 @@
                         [sports]="sports"
                         [services]="(services$ | async) ?? []"
                         [isLoading]="(isLoading$ | async) ?? false"
+                        [initialData]="selectedCourt"
+                        [isEdit]="courtModalMode === 'edit'"
                         (submitted)="updateCourt($event)"
                         (validationFailed)="$event"
                       ></app-court-form>

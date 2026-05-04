@@ -318,21 +318,6 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     this.selectedCourtForModal = court;
     this.courtModalMode = mode;
     this.isCourtModalOpen = true;
-
-    if (mode === "edit" && this.courtForm) {
-      setTimeout(() => {
-        this.courtForm?.form.patchValue({
-          name: court.name,
-          description: court.description,
-          latitude: court.location.latitude,
-          longitude: court.location.longitude,
-          sportIds: court.sportIds,
-          serviceIds: court.serviceIds ?? [],
-          rentalPrice: court.rentalPrice,
-          allowsOnlinePayment: court.allowsOnlinePayment
-        });
-      }, 100);
-    }
   }
 
   closeCourtModal(): void {
