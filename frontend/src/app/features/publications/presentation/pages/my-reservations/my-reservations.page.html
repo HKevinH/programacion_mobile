@@ -1,6 +1,6 @@
 <ion-content [fullscreen]="true" class="app-page-content my-reservations-page">
   <div class="app-page-container my-reservations-page__container">
-    <section class="my-reservations-page__shell app-card">
+    <section class="my-reservations-page__shell app-panel">
       <header class="my-reservations-page__header">
         <div class="my-reservations-page__header-top">
           <ion-button fill="clear" size="small" (click)="goToDiscover()" class="btn__back">
@@ -37,9 +37,7 @@
       @if (!loadingMyReservations && myReservations.length > 0) {
         <div class="my-reservations-page__list">
           @for (reservation of myReservations; track trackByReservationId($index, reservation)) {
-            <article
-              class="my-reservations-page__item"
-              >
+            <article class="my-reservations-page__item app-list-card">
               <div class="my-reservations-page__item-content">
                 <div class="my-reservations-page__item-headline">
                   <h3>{{ reservation.courtName || ('Cancha ' + reservation.courtId) }}</h3>
