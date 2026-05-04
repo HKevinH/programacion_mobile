@@ -5,8 +5,6 @@
 .my-reservations-page__shell {
   display: grid;
   gap: 18px;
-  padding: 20px;
-  border-radius: calc(var(--app-radius) + 2px);
 }
 
 .btn__back {
@@ -104,20 +102,6 @@
 .my-reservations-page__item {
   display: grid;
   gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-  background: var(--app-surface);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-
-  @media (hover: hover) {
-    &:hover {
-      transform: translateY(-2px);
-      border-color: rgba(var(--ion-color-primary-rgb), 0.2);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07);
-    }
-  }
 }
 
 .my-reservations-page__item-content {

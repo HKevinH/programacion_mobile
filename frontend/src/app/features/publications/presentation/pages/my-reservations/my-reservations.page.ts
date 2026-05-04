@@ -6,7 +6,8 @@ import { CreateCourtReviewUseCase } from "../../../application/use-cases/create-
 import { CancelCourtReservationUseCase } from "../../../application/use-cases/cancel-court-reservation.use-case";
 import { GetMyReservationsUseCase } from "../../../application/use-cases/get-my-reservations.use-case";
 import { CourtReservation } from "../../../domain/entities/court.entity";
-import { AlertController, ToastController } from "@ionic/angular";
+import { UiFeedbackService } from "src/app/core/services/ui-feedback.service";
+import { trackById } from "src/app/shared/track-by.utils";
 
 @Component({
   selector: "app-my-reservations",
@@ -30,8 +31,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
   constructor(
     private readonly router: Router,
     private readonly authState: AuthState,
-    private readonly alertController: AlertController,
-    private readonly toastController: ToastController,
+    private readonly uiFeedback: UiFeedbackService,
     private readonly getMyReservationsUseCase: GetMyReservationsUseCase,
     private readonly createCourtReviewUseCase: CreateCourtReviewUseCase,
     private readonly cancelCourtReservationUseCase: CancelCourtReservationUseCase,
@@ -90,7 +90,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
   }
 
   trackByReservationId(_index: number, reservation: CourtReservation): string {
-    return reservation.id;
+    return trackById(_index, reservation);
   }
 
   canReview(reservation: CourtReservation): boolean {
@@ -118,25 +118,16 @@ export class MyReservationsPage implements OnInit, OnDestroy {
       return;
     }
 
-    const alert = await this.alertController.create({
+    await this.uiFeedback.showConfirmAlert({
       header: "Cancelar Reserva",
       message: "¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.",
-      buttons: [
-        {
-          text: "Volver",
-          role: "cancel",
-        },
-        {
-          text: "Si, cancelar",
-          role: "destructive",
-          handler: () => {
-            this.executeCancel(reservation);
-          },
-        },
-      ],
+      cancelText: "Volver",
+      confirmText: "Si, cancelar",
+      destructive: true,
+      onConfirm: () => {
+        this.executeCancel(reservation);
+      },
     });
-
-    await alert.present();
   }
 
   private executeCancel(reservation: CourtReservation): void {
@@ -193,7 +184,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
         next: () => {
           this.showSuccessToast("¡Gracias por tu reseña!");
           delete this.reviewDraftByReservationId[reservation.id];
-          
+
           this.myReservations = this.myReservations.map((item) =>
             item.id === reservation.id
               ? {
@@ -249,18 +240,6 @@ export class MyReservationsPage implements OnInit, OnDestroy {
   }
 
   private async showSuccessToast(message: string): Promise<void> {
-    const toast = await this.toastController.create({
-      message,
-      duration: 3000,
-      position: "bottom",
-      color: "success",
-      buttons: [
-        {
-          text: "OK",
-          role: "cancel",
-        },
-      ],
-    });
-    await toast.present();
+    await this.uiFeedback.showToast(message, "success", "bottom", 3000);
   }
 }

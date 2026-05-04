@@ -68,6 +68,10 @@ export interface LoginWithGoogleParams {
     readonly rememberSession?: boolean;
 }
 
+export interface LoginWithGoogleParams {
+    readonly idToken: string;
+}
+
 export interface UpdateAthletePreferencesParams {
     readonly favoriteSportIds: string[];
     readonly baseLocation: {

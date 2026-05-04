@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { AuthState } from '../../../../../features/auth/presentation/state/auth.state';
 import { ThemeService, ThemeMode } from '../../../../../core/services/theme.service';
-import { ToastController } from '@ionic/angular';
+import { UiFeedbackService } from '../../../../../core/services/ui-feedback.service';
 import { GetSportsUseCase } from '../../../../../features/publications/application/use-cases/get-sports.use-case';
 import { Sport } from '../../../../../features/publications/domain/entities/sport.entity';
 import { User } from '../../../../../features/auth/domain/entities/user.entity';
@@ -37,7 +37,7 @@ export class ProfilePage implements OnInit, OnDestroy {
         private readonly getSportsUseCase: GetSportsUseCase,
         private readonly themeService: ThemeService,
         private readonly router: Router,
-        private readonly toastController: ToastController,
+        private readonly uiFeedback: UiFeedbackService,
     ) { }
 
     ngOnInit(): void {
@@ -226,13 +226,7 @@ export class ProfilePage implements OnInit, OnDestroy {
     }
 
     private async presentToast(message: string, color: 'success' | 'danger'): Promise<void> {
-        const toast = await this.toastController.create({
-            message,
-            duration: 2200,
-            color,
-            position: 'top',
-        });
-        await toast.present();
+        await this.uiFeedback.showToast(message, color, 'top', 2200);
     }
 
     private syncPreferencesForm(user: User | null): void {

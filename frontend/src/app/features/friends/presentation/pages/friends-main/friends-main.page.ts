@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ToastController, AlertController } from '@ionic/angular';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FriendState } from '../../state/friend.state';
@@ -7,6 +6,7 @@ import { UserSearchService } from '../../../infrastructure/services/user-search.
 import { UserSearchMapper } from '../../../infrastructure/mappers/user-search.mapper';
 import { Friend } from '../../../domain/entities/friend.entity';
 import { UserCardAction, UserCardData } from 'src/app/shared/components/user-card/user-card.component';
+import { UiFeedbackService } from 'src/app/core/services/ui-feedback.service';
 
 type SearchRelationshipStatus = 'none' | 'friend' | 'sent' | 'received';
 
@@ -42,8 +42,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
     constructor(
         private readonly friendState: FriendState,
         private readonly userSearchService: UserSearchService,
-        private readonly toastController: ToastController,
-        private readonly alertController: AlertController,
+        private readonly uiFeedback: UiFeedbackService,
         private readonly router: Router,
         private readonly route: ActivatedRoute,
     ) {}
@@ -201,27 +200,18 @@ export class FriendsMainPage implements OnInit, OnDestroy {
                 this.activeUserActionId = null;
                 this.sentRequestReceiverIds.add(event.user.id);
                 this.applySearchRelationshipStatuses();
-                
-                const alert = await this.alertController.create({
+
+                await this.uiFeedback.showConfirmAlert({
                     header: '¡Solicitud Enviada!',
                     message: `Se ha enviado una solicitud de amistad a ${event.user.name}.`,
-                    buttons: [
-                        {
-                            text: 'Ver solicitudes enviadas',
-                            handler: () => {
-                                this.activeTab = 'requests';
-                                // Forzamos el scroll o refresco si es necesario
-                                this.friendState.refreshAll().subscribe();
-                            }
-                        },
-                        {
-                            text: 'Cerrar',
-                            role: 'cancel'
-                        }
-                    ],
-                    cssClass: 'app-alert'
+                    confirmText: 'Ver solicitudes enviadas',
+                    cancelText: 'Cerrar',
+                    cssClass: 'app-alert',
+                    onConfirm: () => {
+                        this.activeTab = 'requests';
+                        this.friendState.refreshAll().subscribe();
+                    },
                 });
-                await alert.present();
             },
             error: async (err) => {
                 this.activeUserActionId = null;
@@ -233,13 +223,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
                         msg = 'Ya son amigos';
                     }
                 }
-                const toast = await this.toastController.create({
-                    message: msg,
-                    duration: 3000,
-                    color: 'danger',
-                    position: 'top',
-                });
-                await toast.present();
+                await this.uiFeedback.showError(msg);
             },
         });
     }
@@ -320,13 +304,7 @@ export class FriendsMainPage implements OnInit, OnDestroy {
         this.friendState.friendRequestAccepted$
             .pipe(takeUntil(this.destroy$))
             .subscribe(async (friend) => {
-                const toast = await this.toastController.create({
-                    message: `${friend.friendName} acepto tu solicitud de amistad`,
-                    duration: 3000,
-                    color: 'success',
-                    position: 'top',
-                });
-                await toast.present();
+                await this.uiFeedback.showSuccess(`${friend.friendName} acepto tu solicitud de amistad`);
             });
     }
 }
