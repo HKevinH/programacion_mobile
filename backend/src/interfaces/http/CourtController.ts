@@ -148,6 +148,8 @@ export class CourtController {
         radiusKm: req.query.radiusKm,
         sort: req.query.sort,
         useAI: false,
+        sportId: req.query.sportId,
+        maxPrice: req.query.maxPrice,
       });
       res.status(200).json({ success: true, data: result });
     } catch (error) {

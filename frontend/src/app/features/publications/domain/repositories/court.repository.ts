@@ -62,6 +62,8 @@ export abstract class CourtRepository {
     radiusKm?: number;
     sort?: "relevance" | "date";
     useAI?: boolean;
+    sportId?: string;
+    maxPrice?: number;
   }): Observable<DiscoverCourtsResult>;
   abstract chatRecommendations(input: {
     prompt: string;
