@@ -67,6 +67,7 @@ export class CourtManagementState {
     name: string;
     description: string;
     location: CourtLocation;
+    address?: string;
     sportIds: string[];
     serviceIds?: string[];
     rentalPrice: number;
@@ -94,6 +95,7 @@ export class CourtManagementState {
     name?: string;
     description?: string;
     location?: CourtLocation;
+    address?: string;
     sportIds?: string[];
     serviceIds?: string[];
     rentalPrice?: number;

@@ -42,6 +42,7 @@ export class HttpCourtRepository extends CourtRepository {
     formData.append("name", params.name);
     formData.append("description", params.description);
     formData.append("location", JSON.stringify(params.location));
+    if (params.address) formData.append("address", params.address);
     formData.append("sportIds", JSON.stringify(params.sportIds));
     if (params.serviceIds) formData.append("serviceIds", JSON.stringify(params.serviceIds));
     formData.append("rentalPrice", String(params.rentalPrice));
@@ -58,6 +59,7 @@ export class HttpCourtRepository extends CourtRepository {
     if (params.name) formData.append("name", params.name);
     if (params.description) formData.append("description", params.description);
     if (params.location) formData.append("location", JSON.stringify(params.location));
+    if (params.address) formData.append("address", params.address);
     if (params.sportIds) formData.append("sportIds", JSON.stringify(params.sportIds));
     if (params.serviceIds) formData.append("serviceIds", JSON.stringify(params.serviceIds));
     if (params.rentalPrice !== undefined) formData.append("rentalPrice", String(params.rentalPrice));

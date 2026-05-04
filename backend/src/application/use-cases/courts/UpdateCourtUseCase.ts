@@ -93,6 +93,7 @@ export class UpdateCourtUseCase {
       name: dto.name,
       description: dto.description,
       location: dto.location,
+      address: dto.address ?? currentCourt.address,
       sportIds: dto.sportIds,
       serviceIds: dto.serviceIds ?? currentCourt.serviceIds,
       rentalPrice: dto.rentalPrice,

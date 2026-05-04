@@ -275,6 +275,9 @@
                     <div class="my-court-modal__block">
                       <h4>Ubicacion</h4>
                       <p>{{ selectedCourt.location.latitude | number:'1.6-6' }}, {{ selectedCourt.location.longitude | number:'1.6-6' }}</p>
+                      @if (selectedCourt.address) {
+                        <p><strong>Dirección:</strong> {{ selectedCourt.address }}</p>
+                      }
                     </div>
 
                     @if (selectedCourt.imageUrls.length > 0) {

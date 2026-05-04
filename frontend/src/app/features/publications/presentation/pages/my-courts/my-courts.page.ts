@@ -370,6 +370,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
       name: payload.name,
       description: payload.description,
       location: payload.location,
+      address: payload.address,
       sportIds: payload.sportIds,
       serviceIds: payload.serviceIds,
       rentalPrice: payload.rentalPrice,

@@ -9,6 +9,7 @@ export interface Court {
   readonly name: string;
   readonly description: string;
   readonly location: CourtLocation;
+  readonly address?: string | null;
   readonly sportIds: string[];
   readonly serviceIds?: string[];
   readonly rentalPrice: number;
@@ -148,6 +149,7 @@ export function createCourt(
     name: data.name,
     description: data.description,
     location: data.location,
+    address: data.address ?? null,
     sportIds: data.sportIds,
     serviceIds: data.serviceIds ?? [],
     rentalPrice: data.rentalPrice,

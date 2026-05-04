@@ -98,6 +98,7 @@ export class FirestoreCourtRepository implements CourtRepository {
         latitude: Number(data.location?.latitude ?? data.latitude),
         longitude: Number(data.location?.longitude ?? data.longitude),
       },
+      address: data.address ?? null,
       sportIds: Array.isArray(data.sportIds) ? data.sportIds : [],
       serviceIds: Array.isArray(data.serviceIds) ? data.serviceIds : [],
       rentalPrice: Number(data.rentalPrice),

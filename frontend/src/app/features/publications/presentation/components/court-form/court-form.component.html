@@ -24,7 +24,7 @@
     }
 
     <ion-item class="court-form__field" lines="none">
-      <ion-label position="stacked">Describe las caracteristicas principales de la cancha</ion-label>
+      <ion-label position="stacked">Descripcion de la cancha</ion-label>
       <ion-textarea
         formControlName="description"
         autoGrow="true"
@@ -36,6 +36,11 @@
         La descripcion debe tener entre 6 y 600 caracteres.
       </ion-note>
     }
+
+    <ion-item class="court-form__field" lines="none">
+      <ion-label position="stacked">Direccion (Opcional)</ion-label>
+      <ion-input formControlName="address" placeholder="Ej: Calle 123 #45-67, Barrio El Poblado"></ion-input>
+    </ion-item>
   </section>
 
   <section class="court-form__card court-form__card--map">

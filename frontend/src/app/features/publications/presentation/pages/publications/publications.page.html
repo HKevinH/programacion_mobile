@@ -76,6 +76,12 @@
                 }
 
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+                @if (court.address) {
+                  <p class="discover-card__address-row">
+                    <ion-icon name="location-outline"></ion-icon>
+                    <span>{{ court.address }}</span>
+                  </p>
+                }
                 <p 
                   class="discover-card__rating"
                   [class.discover-card__rating--empty]="!hasReviewScore(court)"

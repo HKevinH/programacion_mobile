@@ -8,6 +8,7 @@ export interface UpdateCourtParams {
   name?: string;
   description?: string;
   location?: { latitude: number; longitude: number };
+  address?: string;
   sportIds?: string[];
   serviceIds?: string[];
   rentalPrice?: number;

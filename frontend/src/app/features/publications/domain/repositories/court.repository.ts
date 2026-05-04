@@ -14,6 +14,7 @@ export interface CreateCourtParams {
   readonly name: string;
   readonly description: string;
   readonly location: CourtLocation;
+  readonly address?: string;
   readonly sportIds: string[];
   readonly serviceIds?: string[];
   readonly rentalPrice: number;
@@ -42,6 +43,7 @@ export interface UpdateCourtParams {
   name?: string;
   description?: string;
   location?: { latitude: number; longitude: number };
+  address?: string;
   sportIds?: string[];
   serviceIds?: string[];
   rentalPrice?: number;

@@ -23,6 +23,7 @@ const courtBodySchema = z.object({
     .max(600, "La descripcion no puede exceder 600 caracteres")
     .transform((value) => value.trim()),
   location: coordinatesSchema,
+  address: z.string().max(200).optional().nullable(),
   sportIds: z
     .array(
       z

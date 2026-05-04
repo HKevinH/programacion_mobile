@@ -7,6 +7,7 @@ import { CourtService } from "../../../domain/entities/court-service.entity";
 export interface CourtFormValue {
   name: string;
   description: string;
+  address?: string;
   location: CourtLocation;
   sportIds: string[];
   serviceIds: string[];
@@ -39,6 +40,7 @@ export class CourtFormComponent implements OnChanges {
     this.form = this.fb.group({
       name: ["", [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
       description: ["", [Validators.required, Validators.minLength(6), Validators.maxLength(600)]],
+      address: ["", [Validators.maxLength(200)]],
       latitude: [null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       sportIds: [[], [Validators.required]],
@@ -53,6 +55,7 @@ export class CourtFormComponent implements OnChanges {
       this.form.patchValue({
         name: this.initialData.name,
         description: this.initialData.description,
+        address: this.initialData.address ?? "",
         latitude: this.initialData.location.latitude,
         longitude: this.initialData.location.longitude,
         sportIds: this.initialData.sportIds,
@@ -131,6 +134,7 @@ export class CourtFormComponent implements OnChanges {
     const raw = this.form.value as {
       name: string;
       description: string;
+      address: string;
       latitude: number;
       longitude: number;
       sportIds: string[];
@@ -141,6 +145,7 @@ export class CourtFormComponent implements OnChanges {
     this.submitted.emit({
       name: raw.name,
       description: raw.description,
+      address: raw.address,
       location: {
         latitude: Number(raw.latitude),
         longitude: Number(raw.longitude),
@@ -209,6 +214,7 @@ export class CourtFormComponent implements OnChanges {
     this.form.reset({
       name: "",
       description: "",
+      address: "",
       latitude: null,
       longitude: null,
       sportIds: [],
