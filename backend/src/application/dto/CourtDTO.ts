@@ -7,7 +7,9 @@ export interface CreateCourtDTO {
   name: string;
   description: string;
   location: CourtLocationDTO;
+  address?: string | null;
   sportIds: string[];
+  serviceIds?: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
 }
@@ -24,7 +26,9 @@ export interface UpdateCourtDTO {
   name: string;
   description: string;
   location: CourtLocationDTO;
+  address?: string | null;
   sportIds: string[];
+  serviceIds?: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   isActive?: boolean;
@@ -36,7 +40,9 @@ export interface CourtResponseDTO {
   name: string;
   description: string;
   location: CourtLocationDTO;
+  address: string | null;
   sportIds: string[];
+  serviceIds?: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   imageUrls: string[];

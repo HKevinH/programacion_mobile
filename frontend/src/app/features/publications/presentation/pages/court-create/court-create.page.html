@@ -29,6 +29,7 @@
       <div class="court-create__form-wrap">
         <app-court-form
           [sports]="(sports$ | async) ?? []"
+          [services]="(services$ | async) ?? []"
           [isLoading]="(isLoading$ | async) ?? false"
           (submitted)="createCourt($event)"
           (validationFailed)="onValidationFailed()"

@@ -1,13 +1,16 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { CourtLocation } from "../../../domain/entities/court.entity";
+import { Court, CourtLocation } from "../../../domain/entities/court.entity";
 import { Sport } from "../../../domain/entities/sport.entity";
+import { CourtService } from "../../../domain/entities/court-service.entity";
 
 export interface CourtFormValue {
   name: string;
   description: string;
+  address?: string;
   location: CourtLocation;
   sportIds: string[];
+  serviceIds: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   images: File[];
@@ -21,6 +24,9 @@ export interface CourtFormValue {
 })
 export class CourtFormComponent implements OnChanges {
   @Input() sports: Sport[] = [];
+  @Input() services: CourtService[] = [];
+  @Input() initialData: Court | null = null;
+  @Input() isEdit = false;
   @Input() isLoading = false;
   @Output() submitted = new EventEmitter<CourtFormValue>();
   @Output() validationFailed = new EventEmitter<void>();
@@ -34,15 +40,31 @@ export class CourtFormComponent implements OnChanges {
     this.form = this.fb.group({
       name: ["", [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
       description: ["", [Validators.required, Validators.minLength(6), Validators.maxLength(600)]],
+      address: ["", [Validators.maxLength(200)]],
       latitude: [null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       sportIds: [[], [Validators.required]],
+      serviceIds: [[]],
       rentalPrice: [null, [Validators.required, Validators.min(0.01)]],
       allowsOnlinePayment: [false],
     });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes["initialData"] && this.initialData) {
+      this.form.patchValue({
+        name: this.initialData.name,
+        description: this.initialData.description,
+        address: this.initialData.address ?? "",
+        latitude: this.initialData.location.latitude,
+        longitude: this.initialData.location.longitude,
+        sportIds: this.initialData.sportIds,
+        serviceIds: this.initialData.serviceIds ?? [],
+        rentalPrice: this.initialData.rentalPrice,
+        allowsOnlinePayment: this.initialData.allowsOnlinePayment,
+      });
+    }
+
     if (changes["sports"] && this.sports.length > 0) {
       const selected = this.form.get("sportIds")?.value as string[] | null;
       if (!selected || selected.length === 0) {
@@ -54,6 +76,16 @@ export class CourtFormComponent implements OnChanges {
       this.form.patchValue({ sportIds: filtered }, { emitEvent: false });
     }
 
+    if (changes["services"] && this.services.length > 0) {
+      const selected = this.form.get("serviceIds")?.value as string[] | null;
+      if (!selected || selected.length === 0) {
+        return;
+      }
+
+      const available = new Set(this.services.map((s) => s.id));
+      const filtered = selected.filter((id) => available.has(id));
+      this.form.patchValue({ serviceIds: filtered }, { emitEvent: false });
+    }
   }
 
   get selectedLocation(): CourtLocation | null {
@@ -79,8 +111,14 @@ export class CourtFormComponent implements OnChanges {
     this.form.get("sportIds")?.markAsTouched();
   }
 
+  onServicesChange(serviceIds: string[]): void {
+    this.form.patchValue({ serviceIds });
+  }
+
   submit(): void {
-    if (this.selectedImages.length < 1) {
+    const hasExistingImages = this.isEdit && this.initialData && this.initialData.imageUrls && this.initialData.imageUrls.length > 0;
+    
+    if (this.selectedImages.length < 1 && !hasExistingImages) {
       this.showImageValidationError = true;
       this.form.markAllAsTouched();
       this.validationFailed.emit();
@@ -96,20 +134,24 @@ export class CourtFormComponent implements OnChanges {
     const raw = this.form.value as {
       name: string;
       description: string;
+      address: string;
       latitude: number;
       longitude: number;
       sportIds: string[];
+      serviceIds: string[];
       rentalPrice: number;
       allowsOnlinePayment: boolean;
     };
     this.submitted.emit({
       name: raw.name,
       description: raw.description,
+      address: raw.address,
       location: {
         latitude: Number(raw.latitude),
         longitude: Number(raw.longitude),
       },
       sportIds: raw.sportIds,
+      serviceIds: raw.serviceIds,
       rentalPrice: Number(raw.rentalPrice),
       allowsOnlinePayment: raw.allowsOnlinePayment,
       images: this.selectedImages,
@@ -164,16 +206,19 @@ export class CourtFormComponent implements OnChanges {
   }
 
   get hasImageValidationError(): boolean {
-    return this.showImageValidationError && this.selectedImages.length < 1;
+    const hasExistingImages = this.isEdit && this.initialData && this.initialData.imageUrls && this.initialData.imageUrls.length > 0;
+    return this.showImageValidationError && this.selectedImages.length < 1 && !hasExistingImages;
   }
 
   reset(): void {
     this.form.reset({
       name: "",
       description: "",
+      address: "",
       latitude: null,
       longitude: null,
       sportIds: [],
+      serviceIds: [],
       rentalPrice: null,
       allowsOnlinePayment: false,
     });

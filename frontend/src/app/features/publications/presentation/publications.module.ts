@@ -21,25 +21,32 @@ import { GetSportsUseCase } from '../application/use-cases/get-sports.use-case';
 import { GetMyReservationsUseCase } from '../application/use-cases/get-my-reservations.use-case';
 import { GetCourtReviewsUseCase } from '../application/use-cases/get-court-reviews.use-case';
 import { GetLandlordReservationsUseCase } from '../application/use-cases/get-landlord-reservations.use-case';
+import { UpdateCourtUseCase } from '../application/use-cases/update-court.use-case';
 import { CourtRepository } from '../domain/repositories/court.repository';
 import { SportRepository } from '../domain/repositories/sport.repository';
 import { HttpCourtRepository } from '../infrastructure/repositories/http-court.repository';
 import { HttpSportRepository } from '../infrastructure/repositories/http-sport.repository';
+import { CourtServiceRepository } from '../domain/repositories/court-service.repository';
+import { HttpCourtServiceRepository } from '../infrastructure/repositories/http-court-service.repository';
+import { GetCourtServicesUseCase, CreateCourtServiceUseCase, UpdateCourtServiceUseCase, DeleteCourtServiceUseCase } from '../application/use-cases/court-services.use-cases';
 import { CourtComponentsModule } from './components/court-components.module';
 import { AthleteGuard } from './guards/athlete.guard';
 import { AdminGuard } from './guards/admin.guard';
 import { MyReservationsPage } from './pages/my-reservations/my-reservations.page';
 import { PublicationsPage } from './pages/publications/publications.page';
 import { SportsAdminPage } from './pages/sports-admin/sports-admin.page';
+import { ServicesAdminPage } from './pages/services-admin/services-admin.page';
 import { CourtDiscoverState } from './state/court-discover.state';
 import { CourtManagementState } from './state/court-management.state';
 import { SportManagementState } from './state/sport-management.state';
+import { ServiceManagementState } from './state/service-management.state';
 import { LandlordReservationsState } from './state/landlord-reservations.state';
 
 const routes: Routes = [
   { path: '', component: PublicationsPage },
   { path: 'reservations/mine', component: MyReservationsPage, canActivate: [AthleteGuard] },
   { path: 'sports/admin', component: SportsAdminPage, canActivate: [AdminGuard] },
+  { path: 'services/admin', component: ServicesAdminPage, canActivate: [AdminGuard] },
 ];
 
 @NgModule({
@@ -47,6 +54,7 @@ const routes: Routes = [
     PublicationsPage,
     MyReservationsPage,
     SportsAdminPage,
+    ServicesAdminPage,
   ],
   imports: [
     CommonModule,
@@ -60,7 +68,9 @@ const routes: Routes = [
   providers: [
     { provide: SportRepository, useClass: HttpSportRepository },
     { provide: CourtRepository, useClass: HttpCourtRepository },
+    { provide: CourtServiceRepository, useClass: HttpCourtServiceRepository },
     GetSportsUseCase,
+    GetCourtServicesUseCase,
     GetSportIconsUseCase,
     GetRecentCourtsUseCase,
     GetDiscoverCourtsUseCase,
@@ -77,8 +87,13 @@ const routes: Routes = [
     CreateSportUseCase,
     GetMyCourtsUseCase,
     CreateCourtUseCase,
+    UpdateCourtUseCase,
+    CreateCourtServiceUseCase,
+    UpdateCourtServiceUseCase,
+    DeleteCourtServiceUseCase,
     SportManagementState,
     CourtManagementState,
+    ServiceManagementState,
     CourtDiscoverState,
     LandlordReservationsState,
     AdminGuard,

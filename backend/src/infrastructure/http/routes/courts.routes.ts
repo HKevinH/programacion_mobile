@@ -70,6 +70,18 @@ function parseCourtBody(req: Request, _res: Response, next: NextFunction): void 
       }
     }
 
+    if (typeof req.body.serviceIds === "string") {
+      try {
+        const parsed = JSON.parse(req.body.serviceIds);
+        req.body.serviceIds = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        req.body.serviceIds = req.body.serviceIds
+          .split(",")
+          .map((value: string) => value.trim())
+          .filter((value: string) => value.length > 0);
+      }
+    }
+
     if (typeof req.body.rentalPrice === "string") {
       req.body.rentalPrice = Number(req.body.rentalPrice);
     }

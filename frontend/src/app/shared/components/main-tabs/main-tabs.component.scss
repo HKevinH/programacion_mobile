@@ -291,6 +291,56 @@
 
   ion-icon {
     font-size: 24px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+.admin-fab__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+
+.admin-fab__menu {
+  position: absolute;
+  right: 0;
+  bottom: 66px;
+  width: 200px;
+  display: grid;
+  gap: 10px;
+  z-index: 91;
+  animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-fab__menu-item {
+  width: 100%;
+  border: none;
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--app-shadow);
+  transition: all 0.2s ease;
+  
+  &:active {
+    transform: scale(0.98);
+    box-shadow: var(--app-shadow-sm);
+  }
+  
+  ion-icon {
+    font-size: 20px;
+    color: #14b8a6; // Teal color for admin
+  }
+  
+  span {
+    font-size: 13px;
+    font-weight: 600;
   }
 }
 
@@ -318,7 +368,7 @@ body.dark {
     border-color: var(--app-border);
   }
   
-  .landlord-fab__menu-item {
+  .landlord-fab__menu-item, .admin-fab__menu-item {
     background: var(--app-surface);
   }
 }

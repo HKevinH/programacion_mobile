@@ -15,6 +15,7 @@ import { CourtRepository } from "domain/repositories/CourtRepository";
 import { CourtImageStorageService } from "domain/repositories/CourtImageStorageService";
 import { CourtAvailabilityRepository } from "domain/repositories/CourtAvailabilityRepository";
 import { SportsRepository } from "domain/repositories/SportsRepository";
+import { CourtServiceRepository } from "domain/repositories/CourtServiceRepository";
 import { UserRepository } from "domain/repositories/UserRepository";
 import { Logger } from "shared/logger/Logger";
 import { CourtAvailability } from "domain/entities/CourtAvailability";
@@ -34,6 +35,8 @@ export class CreateCourtUseCase {
     private readonly courtRepository: CourtRepository,
     @inject("SportsRepository")
     private readonly sportsRepository: SportsRepository,
+    @inject("CourtServiceRepository")
+    private readonly courtServiceRepository: CourtServiceRepository,
     @inject("CourtImageStorageService")
     private readonly courtImageStorageService: CourtImageStorageService,
     @inject("CourtAvailabilityRepository")
@@ -64,6 +67,9 @@ export class CreateCourtUseCase {
 
     this.validateImages(images);
     await this.ensureSportsExist(dto.sportIds);
+    if (dto.serviceIds && dto.serviceIds.length > 0) {
+      await this.ensureServicesExist(dto.serviceIds);
+    }
 
     const baseCourt = Court.create({
       landlordId: requesterUserId,
@@ -93,6 +99,20 @@ export class CreateCourtUseCase {
     if (missing.length > 0) {
       throw new InvalidUserDataError(
         `Los siguientes deportes no existen: ${missing.join(", ")}`,
+      );
+    }
+  }
+
+  private async ensureServicesExist(serviceIds: string[]): Promise<void> {
+    const uniqueIds = [...new Set(serviceIds.map((id) => id.trim()))];
+    const checks = await Promise.all(
+      uniqueIds.map((serviceId) => this.courtServiceRepository.findById(serviceId)),
+    );
+
+    const missing = uniqueIds.filter((_id, index) => !checks[index]);
+    if (missing.length > 0) {
+      throw new InvalidUserDataError(
+        `Los siguientes servicios no existen: ${missing.join(", ")}`,
       );
     }
   }

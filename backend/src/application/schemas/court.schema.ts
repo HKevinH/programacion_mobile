@@ -23,6 +23,7 @@ const courtBodySchema = z.object({
     .max(600, "La descripcion no puede exceder 600 caracteres")
     .transform((value) => value.trim()),
   location: coordinatesSchema,
+  address: z.string().max(200).optional().nullable(),
   sportIds: z
     .array(
       z
@@ -31,6 +32,15 @@ const courtBodySchema = z.object({
         .transform((value) => value.trim()),
     )
     .min(1, "Debe seleccionar al menos un deporte"),
+  serviceIds: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .transform((value) => value.trim())
+    )
+    .optional()
+    .default([]),
   rentalPrice: z
     .number({ message: "El precio de alquiler es requerido" })
     .positive("El precio debe ser mayor a 0"),

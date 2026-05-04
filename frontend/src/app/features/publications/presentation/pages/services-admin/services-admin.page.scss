@@ -1,0 +1,163 @@
+.services-admin {
+  .admin-shell {
+    padding: 24px;
+    display: grid;
+    gap: 32px;
+  }
+
+  .admin-header {
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--app-text-primary);
+      margin: 0 0 8px;
+    }
+    p {
+      color: var(--app-text-secondary);
+      font-size: 14px;
+      margin: 0;
+    }
+  }
+
+  .admin-message {
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+
+    &--error {
+      background: rgba(var(--ion-color-danger-rgb), 0.1);
+      color: var(--ion-color-danger);
+    }
+
+    &--success {
+      background: rgba(var(--ion-color-success-rgb), 0.1);
+      color: var(--ion-color-success);
+    }
+  }
+
+  .admin-form {
+    display: grid;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .form-group {
+    display: grid;
+    gap: 8px;
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--app-text-primary);
+    }
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .icon-item {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1.5px solid var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text-secondary);
+    transition: all 0.2s ease;
+    padding: 0;
+
+    ion-icon {
+      font-size: 24px;
+    }
+
+    &.is-selected {
+      border-color: var(--ion-color-primary);
+      background: rgba(var(--ion-color-primary-rgb), 0.1);
+      color: var(--ion-color-primary);
+      box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.1);
+    }
+  }
+
+  .catalog-section {
+    display: grid;
+    gap: 16px;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+  }
+
+  .catalog-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .catalog-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--app-surface-hover);
+    border-radius: 16px;
+    border: 1px solid var(--app-border);
+
+    &__info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    &__icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      background: var(--app-surface);
+      border-radius: 10px;
+      color: var(--ion-color-primary);
+      border: 1px solid var(--app-border);
+
+      ion-icon {
+        font-size: 20px;
+      }
+    }
+
+    strong {
+      font-size: 15px;
+      color: var(--app-text-primary);
+    }
+  }
+
+  .delete-btn {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--ion-color-danger);
+    background: transparent;
+    transition: background 0.2s ease;
+
+    &:active {
+      background: rgba(var(--ion-color-danger-rgb), 0.1);
+    }
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+
+  .catalog-empty {
+    text-align: center;
+    padding: 32px;
+    color: var(--app-text-muted);
+    font-size: 14px;
+  }
+}
