@@ -84,6 +84,18 @@
 
   <section class="court-form__card">
     <header class="court-form__section-header">
+      <h3>Servicios y Amenidades</h3>
+      <p>Selecciona los servicios que ofrece tu cancha (Opcional).</p>
+    </header>
+    <app-service-multi-select
+      [services]="services"
+      [selectedServiceIds]="form.get('serviceIds')?.value ?? []"
+      (selectedServiceIdsChange)="onServicesChange($event)"
+    ></app-service-multi-select>
+  </section>
+
+  <section class="court-form__card">
+    <header class="court-form__section-header">
       <h3>Precio y pagos</h3>
       <p>Define el valor base por hora y la modalidad de cobro.</p>
     </header>

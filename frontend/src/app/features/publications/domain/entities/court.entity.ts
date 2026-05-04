@@ -10,6 +10,7 @@ export interface Court {
   readonly description: string;
   readonly location: CourtLocation;
   readonly sportIds: string[];
+  readonly serviceIds?: string[];
   readonly rentalPrice: number;
   readonly allowsOnlinePayment: boolean;
   readonly imageUrls: string[];
@@ -148,6 +149,7 @@ export function createCourt(
     description: data.description,
     location: data.location,
     sportIds: data.sportIds,
+    serviceIds: data.serviceIds ?? [],
     rentalPrice: data.rentalPrice,
     allowsOnlinePayment: data.allowsOnlinePayment,
     imageUrls: data.imageUrls,

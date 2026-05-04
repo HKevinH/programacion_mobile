@@ -14,6 +14,7 @@ import {
 import { CourtRepository } from "domain/repositories/CourtRepository";
 import { CourtImageStorageService } from "domain/repositories/CourtImageStorageService";
 import { SportsRepository } from "domain/repositories/SportsRepository";
+import { CourtServiceRepository } from "domain/repositories/CourtServiceRepository";
 import { UserRepository } from "domain/repositories/UserRepository";
 import { Logger } from "shared/logger/Logger";
 
@@ -32,6 +33,8 @@ export class UpdateCourtUseCase {
     private readonly courtRepository: CourtRepository,
     @inject("SportsRepository")
     private readonly sportsRepository: SportsRepository,
+    @inject("CourtServiceRepository")
+    private readonly courtServiceRepository: CourtServiceRepository,
     @inject("CourtImageStorageService")
     private readonly courtImageStorageService: CourtImageStorageService,
     @inject("UserRepository")
@@ -63,6 +66,9 @@ export class UpdateCourtUseCase {
 
     this.validateImages(images);
     await this.ensureSportsExist(dto.sportIds);
+    if (dto.serviceIds && dto.serviceIds.length > 0) {
+      await this.ensureServicesExist(dto.serviceIds);
+    }
     const uploadedImageUrls = await this.uploadImages(
       currentCourt.id,
       currentCourt.landlordId,
@@ -88,6 +94,7 @@ export class UpdateCourtUseCase {
       description: dto.description,
       location: dto.location,
       sportIds: dto.sportIds,
+      serviceIds: dto.serviceIds ?? currentCourt.serviceIds,
       rentalPrice: dto.rentalPrice,
       allowsOnlinePayment: dto.allowsOnlinePayment,
       imageUrls: finalImageUrls,
@@ -110,6 +117,20 @@ export class UpdateCourtUseCase {
     if (missing.length > 0) {
       throw new InvalidUserDataError(
         `Los siguientes deportes no existen: ${missing.join(", ")}`,
+      );
+    }
+  }
+
+  private async ensureServicesExist(serviceIds: string[]): Promise<void> {
+    const uniqueIds = [...new Set(serviceIds.map((id) => id.trim()))];
+    const checks = await Promise.all(
+      uniqueIds.map((serviceId) => this.courtServiceRepository.findById(serviceId)),
+    );
+
+    const missing = uniqueIds.filter((_id, index) => !checks[index]);
+    if (missing.length > 0) {
+      throw new InvalidUserDataError(
+        `Los siguientes servicios no existen: ${missing.join(", ")}`,
       );
     }
   }

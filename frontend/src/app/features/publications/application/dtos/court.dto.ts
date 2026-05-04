@@ -10,6 +10,7 @@ export interface CourtResponseDto {
   readonly description: string;
   readonly location: CourtLocationDto;
   readonly sportIds: string[];
+  readonly serviceIds?: string[];
   readonly rentalPrice: number;
   readonly allowsOnlinePayment: boolean;
   readonly imageUrls: string[];

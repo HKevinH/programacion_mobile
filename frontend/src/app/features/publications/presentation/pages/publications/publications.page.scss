@@ -293,6 +293,28 @@
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.discover-card__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.discover-card__service-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    
+    ion-icon {
+        font-size: 12px;
+    }
+}
+
 .discover-card__overlay h3 {
     margin: 2px 0 0;
     font-size: 24px;

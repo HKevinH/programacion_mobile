@@ -12,7 +12,11 @@ import { Sport } from "../../../domain/entities/sport.entity";
 import { UpdateCourtAvailabilityUseCase } from "../../../application/use-cases/update-court-availability.use-case";
 import { GetCourtAvailabilityConfigUseCase } from "../../../application/use-cases/get-court-availability-config.use-case";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
+import { GetCourtServicesUseCase } from "../../../application/use-cases/court-services.use-cases";
 import { CourtManagementState } from "../../state/court-management.state";
+import { CourtService } from "../../../domain/entities/court-service.entity";
+import { CourtFormComponent, CourtFormValue } from "../../components/court-form/court-form.component";
+import { ViewChild } from "@angular/core";
 
 @Component({
   selector: "app-my-courts",
@@ -21,8 +25,11 @@ import { CourtManagementState } from "../../state/court-management.state";
   standalone: false,
 })
 export class MyCourtsPage implements OnInit, OnDestroy {
+  @ViewChild(CourtFormComponent) private courtForm?: CourtFormComponent;
+
   readonly courts$: Observable<Court[]> = this.courtManagementState.courts$;
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
+  readonly services$: Observable<CourtService[]> = this.getCourtServicesUseCase.execute();
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
   readonly weekdays = [
@@ -47,7 +54,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     timezone: string;
   }> = {};
   selectedCourtForModal: Court | null = null;
-  courtModalMode: "details" | "config" = "details";
+  courtModalMode: "details" | "config" | "edit" = "details";
   isCourtModalOpen = false;
 
   reviewsByCourt: Record<string, CourtReviewsResult | undefined> = {};
@@ -60,6 +67,7 @@ export class MyCourtsPage implements OnInit, OnDestroy {
   constructor(
     private readonly courtManagementState: CourtManagementState,
     private readonly getSportsUseCase: GetSportsUseCase,
+    private readonly getCourtServicesUseCase: GetCourtServicesUseCase,
     private readonly updateCourtAvailabilityUseCase: UpdateCourtAvailabilityUseCase,
     private readonly getCourtAvailabilityConfigUseCase: GetCourtAvailabilityConfigUseCase,
     private readonly getCourtUsageMetricsUseCase: GetCourtUsageMetricsUseCase,
@@ -89,6 +97,18 @@ export class MyCourtsPage implements OnInit, OnDestroy {
       .filter((name): name is string => Boolean(name));
 
     return labels.length > 0 ? labels.join(", ") : "Sin deportes asociados";
+  }
+
+  resolveServiceNames(serviceIds: string[] | undefined, services: CourtService[]): string {
+    if (!serviceIds || !serviceIds.length || !services.length) {
+      return "Sin servicios adicionales";
+    }
+
+    const labels = serviceIds
+      .map((serviceId) => services.find((service) => service.id === serviceId)?.name)
+      .filter((name): name is string => Boolean(name));
+
+    return labels.length > 0 ? labels.join(", ") : "Sin servicios adicionales";
   }
 
   getCourtRules(courtId: string): CourtAvailabilityDayRule[] {
@@ -294,10 +314,25 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     return this.collapsedDetailsByCourt[courtId] ?? true;
   }
 
-  openCourtModal(court: Court, mode: "details" | "config" = "details"): void {
+  openCourtModal(court: Court, mode: "details" | "config" | "edit" = "details"): void {
     this.selectedCourtForModal = court;
     this.courtModalMode = mode;
     this.isCourtModalOpen = true;
+
+    if (mode === "edit" && this.courtForm) {
+      setTimeout(() => {
+        this.courtForm?.form.patchValue({
+          name: court.name,
+          description: court.description,
+          latitude: court.location.latitude,
+          longitude: court.location.longitude,
+          sportIds: court.sportIds,
+          serviceIds: court.serviceIds ?? [],
+          rentalPrice: court.rentalPrice,
+          allowsOnlinePayment: court.allowsOnlinePayment
+        });
+      }, 100);
+    }
   }
 
   closeCourtModal(): void {
@@ -340,5 +375,25 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     const period = hours >= 12 ? "PM" : "AM";
     const hours12 = hours % 12 || 12;
     return `${hours12}:${minutes.toString().padStart(2, "0")} ${period}`;
+  }
+
+  updateCourt(payload: CourtFormValue): void {
+    if (!this.selectedCourtForModal) return;
+    
+    this.courtManagementState.updateCourt({
+      id: this.selectedCourtForModal.id,
+      name: payload.name,
+      description: payload.description,
+      location: payload.location,
+      sportIds: payload.sportIds,
+      serviceIds: payload.serviceIds,
+      rentalPrice: payload.rentalPrice,
+      allowsOnlinePayment: payload.allowsOnlinePayment,
+      images: payload.images.length > 0 ? payload.images : undefined
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.closeCourtModal();
+      }
+    });
   }
 }

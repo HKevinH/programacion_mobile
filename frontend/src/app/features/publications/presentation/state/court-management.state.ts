@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { BehaviorSubject, EMPTY, Observable } from "rxjs";
 import { catchError, finalize, tap } from "rxjs/operators";
 import { CreateCourtUseCase } from "../../application/use-cases/create-court.use-case";
+import { UpdateCourtUseCase } from "../../application/use-cases/update-court.use-case";
 import { GetMyCourtsUseCase } from "../../application/use-cases/get-my-courts.use-case";
 import { Court, CourtLocation } from "../../domain/entities/court.entity";
 
@@ -46,6 +47,7 @@ export class CourtManagementState {
 
   constructor(
     private readonly createCourtUseCase: CreateCourtUseCase,
+    private readonly updateCourtUseCase: UpdateCourtUseCase,
     private readonly getMyCourtsUseCase: GetMyCourtsUseCase,
   ) {}
 
@@ -66,6 +68,7 @@ export class CourtManagementState {
     description: string;
     location: CourtLocation;
     sportIds: string[];
+    serviceIds?: string[];
     rentalPrice: number;
     allowsOnlinePayment: boolean;
     images: File[];
@@ -76,6 +79,36 @@ export class CourtManagementState {
         this.patchState({
           courts: [court, ...this.snapshot.courts],
           successMessage: "Cancha registrada exitosamente",
+        });
+      }),
+      catchError((err) => {
+        this.patchState({ error: this.extractError(err) });
+        throw err;
+      }),
+      finalize(() => this.patchState({ isLoading: false })),
+    );
+  }
+
+  updateCourt(input: {
+    id: string;
+    name?: string;
+    description?: string;
+    location?: CourtLocation;
+    sportIds?: string[];
+    serviceIds?: string[];
+    rentalPrice?: number;
+    allowsOnlinePayment?: boolean;
+    isActive?: boolean;
+    images?: File[];
+  }): Observable<Court> {
+    this.patchState({ isLoading: true, error: null, successMessage: null });
+    return this.updateCourtUseCase.execute(input).pipe(
+      tap((updatedCourt) => {
+        this.patchState({
+          courts: this.snapshot.courts.map((c) =>
+            c.id === updatedCourt.id ? updatedCourt : c,
+          ),
+          successMessage: "Cancha actualizada exitosamente",
         });
       }),
       catchError((err) => {

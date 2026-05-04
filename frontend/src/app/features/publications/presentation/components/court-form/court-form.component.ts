@@ -2,12 +2,14 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { CourtLocation } from "../../../domain/entities/court.entity";
 import { Sport } from "../../../domain/entities/sport.entity";
+import { CourtService } from "../../../domain/entities/court-service.entity";
 
 export interface CourtFormValue {
   name: string;
   description: string;
   location: CourtLocation;
   sportIds: string[];
+  serviceIds: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   images: File[];
@@ -21,6 +23,7 @@ export interface CourtFormValue {
 })
 export class CourtFormComponent implements OnChanges {
   @Input() sports: Sport[] = [];
+  @Input() services: CourtService[] = [];
   @Input() isLoading = false;
   @Output() submitted = new EventEmitter<CourtFormValue>();
   @Output() validationFailed = new EventEmitter<void>();
@@ -37,6 +40,7 @@ export class CourtFormComponent implements OnChanges {
       latitude: [null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       sportIds: [[], [Validators.required]],
+      serviceIds: [[]],
       rentalPrice: [null, [Validators.required, Validators.min(0.01)]],
       allowsOnlinePayment: [false],
     });
@@ -54,6 +58,16 @@ export class CourtFormComponent implements OnChanges {
       this.form.patchValue({ sportIds: filtered }, { emitEvent: false });
     }
 
+    if (changes["services"] && this.services.length > 0) {
+      const selected = this.form.get("serviceIds")?.value as string[] | null;
+      if (!selected || selected.length === 0) {
+        return;
+      }
+
+      const available = new Set(this.services.map((s) => s.id));
+      const filtered = selected.filter((id) => available.has(id));
+      this.form.patchValue({ serviceIds: filtered }, { emitEvent: false });
+    }
   }
 
   get selectedLocation(): CourtLocation | null {
@@ -79,6 +93,10 @@ export class CourtFormComponent implements OnChanges {
     this.form.get("sportIds")?.markAsTouched();
   }
 
+  onServicesChange(serviceIds: string[]): void {
+    this.form.patchValue({ serviceIds });
+  }
+
   submit(): void {
     if (this.selectedImages.length < 1) {
       this.showImageValidationError = true;
@@ -99,6 +117,7 @@ export class CourtFormComponent implements OnChanges {
       latitude: number;
       longitude: number;
       sportIds: string[];
+      serviceIds: string[];
       rentalPrice: number;
       allowsOnlinePayment: boolean;
     };
@@ -110,6 +129,7 @@ export class CourtFormComponent implements OnChanges {
         longitude: Number(raw.longitude),
       },
       sportIds: raw.sportIds,
+      serviceIds: raw.serviceIds,
       rentalPrice: Number(raw.rentalPrice),
       allowsOnlinePayment: raw.allowsOnlinePayment,
       images: this.selectedImages,
@@ -174,6 +194,7 @@ export class CourtFormComponent implements OnChanges {
       latitude: null,
       longitude: null,
       sportIds: [],
+      serviceIds: [],
       rentalPrice: null,
       allowsOnlinePayment: false,
     });

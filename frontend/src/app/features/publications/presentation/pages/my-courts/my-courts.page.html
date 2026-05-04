@@ -44,15 +44,27 @@
                     </div>
                   </div>
                   <h3>{{ court.name }}</h3>
-                  <p class="court-hero__sports">{{ resolveSportNames(court.sportIds, sports) }}</p>
+                  <p class="court-hero__sports">
+                    <strong>Deportes:</strong> {{ resolveSportNames(court.sportIds, sports) }}
+                  </p>
+                  @if (services$ | async; as services) {
+                    <p class="court-hero__sports">
+                      <strong>Servicios:</strong> {{ resolveServiceNames(court.serviceIds, services) }}
+                    </p>
+                  }
                   <p class="court-hero__price">Precio base: {{ court.rentalPrice | currency:'USD':'symbol':'1.0-0' }}</p>
                 </section>
                 @if (isCourtDetailsCollapsed(court.id)) {
                   <div class="my-courts__collapsed-note">
                     <span>Detalles ocultos</span>
-                    <button type="button" (click)="openCourtModal(court, 'details')">
-                      Ver detalle completo
-                    </button>
+                    <div style="display: flex; gap: 8px">
+                      <button type="button" (click)="openCourtModal(court, 'details')">
+                        Ver detalle completo
+                      </button>
+                      <button type="button" (click)="openCourtModal(court, 'edit')">
+                        Editar cancha
+                      </button>
+                    </div>
                   </div>
                 } @else {
                   <section class="availability-block">
@@ -227,8 +239,8 @@
 
             <app-shell-modal
               [isOpen]="isCourtModalOpen"
-              [fullscreen]="false"
-              [title]="courtModalMode === 'config' ? 'Configuracion de cancha' : 'Detalle de cancha'"
+              [fullscreen]="courtModalMode === 'edit'"
+              [title]="courtModalMode === 'config' ? 'Configuracion de cancha' : courtModalMode === 'edit' ? 'Editar cancha' : 'Detalle de cancha'"
               [subtitle]="selectedCourtForModal ? selectedCourtForModal.name : ''"
               (isOpenChange)="onCourtModalOpenChange($event)"
               (dismissed)="onCourtModalDismissed()"
@@ -281,15 +293,29 @@
                     }
                   </div>
 
+                  @if (courtModalMode === 'edit') {
+                    <div class="my-court-modal__edit-form">
+                      <app-court-form
+                        [sports]="sports"
+                        [services]="(services$ | async) ?? []"
+                        [isLoading]="(isLoading$ | async) ?? false"
+                        (submitted)="updateCourt($event)"
+                        (validationFailed)="$event"
+                      ></app-court-form>
+                    </div>
+                  }
+
                   <ng-container modal-footer>
                     <div class="my-court-modal__actions">
-                      <ion-button
-                        fill="outline"
-                        type="button"
-                        (click)="ensureCourtDetailsVisible(selectedCourt.id); closeCourtModal()"
-                      >
-                        Mostrar configuracion en tarjeta
-                      </ion-button>
+                      @if (courtModalMode !== 'edit') {
+                        <ion-button
+                          fill="outline"
+                          type="button"
+                          (click)="ensureCourtDetailsVisible(selectedCourt.id); closeCourtModal()"
+                        >
+                          Mostrar configuracion en tarjeta
+                        </ion-button>
+                      }
                       <ion-button type="button" (click)="closeCourtModal()">
                         Cerrar
                       </ion-button>

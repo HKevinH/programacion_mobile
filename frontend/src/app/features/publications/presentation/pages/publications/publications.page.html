@@ -62,6 +62,19 @@
 
                 <h3>{{ court.name }}</h3>
 
+                @if (services$ | async; as services) {
+                  @if (resolveServiceNames(court.serviceIds, services).length > 0) {
+                    <div class="discover-card__services">
+                      @for (service of resolveServiceNames(court.serviceIds, services); track service.name) {
+                        <div class="discover-card__service-chip">
+                          <ion-icon [name]="service.iconKey"></ion-icon>
+                          <span>{{ service.name }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
                 <p 
                   class="discover-card__rating"

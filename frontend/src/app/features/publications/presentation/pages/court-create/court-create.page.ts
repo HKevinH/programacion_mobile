@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { Observable, Subject, takeUntil } from "rxjs";
 import { Sport } from "../../../domain/entities/sport.entity";
 import { GetSportsUseCase } from "../../../application/use-cases/get-sports.use-case";
+import { GetCourtServicesUseCase } from "../../../application/use-cases/court-services.use-cases";
 import { CourtManagementState } from "../../state/court-management.state";
 import { CourtFormComponent, CourtFormValue } from "../../components/court-form/court-form.component";
 import { AlertController, NavController, IonContent } from "@ionic/angular";
@@ -17,6 +18,7 @@ export class CourtCreatePage implements OnInit, OnDestroy {
   @ViewChild(IonContent) private content?: IonContent;
 
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
+  readonly services$ = this.getCourtServicesUseCase.execute();
   readonly isLoading$ = this.courtManagementState.isLoading$;
   readonly error$ = this.courtManagementState.error$;
   readonly successMessage$ = this.courtManagementState.successMessage$;
@@ -25,6 +27,7 @@ export class CourtCreatePage implements OnInit, OnDestroy {
 
   constructor(
     private readonly getSportsUseCase: GetSportsUseCase,
+    private readonly getCourtServicesUseCase: GetCourtServicesUseCase,
     private readonly courtManagementState: CourtManagementState,
     private readonly alertController: AlertController,
     private readonly navCtrl: NavController

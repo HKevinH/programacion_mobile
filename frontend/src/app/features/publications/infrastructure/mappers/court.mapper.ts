@@ -32,6 +32,7 @@ export class CourtMapper {
         longitude: dto.location.longitude,
       },
       sportIds: dto.sportIds,
+      serviceIds: dto.serviceIds ?? [],
       rentalPrice: dto.rentalPrice,
       allowsOnlinePayment: dto.allowsOnlinePayment,
       imageUrls: dto.imageUrls ?? [],

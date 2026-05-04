@@ -25,6 +25,7 @@ import {
 import {
   CourtRepository,
   CreateCourtParams,
+  UpdateCourtParams,
   DiscoverCourtsResult,
   RecommendationChatResult,
 } from "../../domain/repositories/court.repository";
@@ -42,12 +43,32 @@ export class HttpCourtRepository extends CourtRepository {
     formData.append("description", params.description);
     formData.append("location", JSON.stringify(params.location));
     formData.append("sportIds", JSON.stringify(params.sportIds));
+    if (params.serviceIds) formData.append("serviceIds", JSON.stringify(params.serviceIds));
     formData.append("rentalPrice", String(params.rentalPrice));
     formData.append("allowsOnlinePayment", String(params.allowsOnlinePayment));
-    params.images.forEach((image) => formData.append("images", image));
+    params.images.forEach((image: File) => formData.append("images", image));
 
     return this.api
       .post<ApiResponse<CourtResponseDto>>("/courts/create", formData)
+      .pipe(map((res) => CourtMapper.toDomainCourt(res.data)));
+  }
+
+  update(params: UpdateCourtParams): Observable<Court> {
+    const formData = new FormData();
+    if (params.name) formData.append("name", params.name);
+    if (params.description) formData.append("description", params.description);
+    if (params.location) formData.append("location", JSON.stringify(params.location));
+    if (params.sportIds) formData.append("sportIds", JSON.stringify(params.sportIds));
+    if (params.serviceIds) formData.append("serviceIds", JSON.stringify(params.serviceIds));
+    if (params.rentalPrice !== undefined) formData.append("rentalPrice", String(params.rentalPrice));
+    if (params.allowsOnlinePayment !== undefined) formData.append("allowsOnlinePayment", String(params.allowsOnlinePayment));
+    if (params.isActive !== undefined) formData.append("isActive", String(params.isActive));
+    if (params.images) {
+      params.images.forEach((image: File) => formData.append("images", image));
+    }
+
+    return this.api
+      .put<ApiResponse<CourtResponseDto>>(`/courts/update/${params.id}`, formData)
       .pipe(map((res) => CourtMapper.toDomainCourt(res.data)));
   }
 

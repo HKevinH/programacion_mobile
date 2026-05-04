@@ -12,6 +12,7 @@ export interface CourtProps {
   description: string;
   location: CourtLocation;
   sportIds: string[];
+  serviceIds?: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   imageUrls?: string[];
@@ -27,6 +28,7 @@ export class Court {
   private readonly _description: string;
   private readonly _location: CourtLocation;
   private readonly _sportIds: string[];
+  private readonly _serviceIds: string[];
   private readonly _rentalPrice: number;
   private readonly _allowsOnlinePayment: boolean;
   private readonly _imageUrls: string[];
@@ -41,6 +43,7 @@ export class Court {
     description: string;
     location: CourtLocation;
     sportIds: string[];
+    serviceIds: string[];
     rentalPrice: number;
     allowsOnlinePayment: boolean;
     imageUrls: string[];
@@ -54,6 +57,7 @@ export class Court {
     this._description = props.description;
     this._location = props.location;
     this._sportIds = props.sportIds;
+    this._serviceIds = props.serviceIds;
     this._rentalPrice = props.rentalPrice;
     this._allowsOnlinePayment = props.allowsOnlinePayment;
     this._imageUrls = props.imageUrls;
@@ -116,6 +120,7 @@ export class Court {
         longitude: Number(props.location.longitude),
       },
       sportIds: [...new Set(props.sportIds.map((id) => id.trim()))],
+      serviceIds: props.serviceIds ? [...new Set(props.serviceIds.map((id) => id.trim()))] : [],
       rentalPrice: Number(props.rentalPrice),
       allowsOnlinePayment: props.allowsOnlinePayment,
       imageUrls,
@@ -147,6 +152,10 @@ export class Court {
 
   get sportIds(): string[] {
     return this._sportIds;
+  }
+
+  get serviceIds(): string[] {
+    return this._serviceIds;
   }
 
   get rentalPrice(): number {
@@ -191,6 +200,7 @@ export class Court {
       description: this._description,
       location: this._location,
       sportIds: this._sportIds,
+      serviceIds: this._serviceIds,
       rentalPrice: this._rentalPrice,
       allowsOnlinePayment: this._allowsOnlinePayment,
       imageUrls: this._imageUrls,

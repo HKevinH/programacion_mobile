@@ -1,0 +1,94 @@
+<app-main-header></app-main-header>
+
+<ion-content [fullscreen]="true" class="app-page-content services-admin">
+  <div class="app-page-container">
+    <section class="app-card admin-shell">
+      <header class="admin-header">
+        <h2>Gestión de Servicios</h2>
+        <p>Define los servicios adicionales que los dueños pueden asignar a sus canchas.</p>
+      </header>
+
+      @if (error$ | async; as error) {
+        <ion-note class="admin-message admin-message--error">
+          {{ error }}
+        </ion-note>
+      }
+
+      @if (successMessage$ | async; as msg) {
+        <ion-note class="admin-message admin-message--success">
+          {{ msg }}
+        </ion-note>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="admin-form">
+        <div class="form-group">
+          <label for="serviceName">Nombre del Servicio</label>
+          <ion-input
+            id="serviceName"
+            placeholder="Ej: WiFi, Baños, Tienda..."
+            formControlName="name"
+            class="app-input"
+          ></ion-input>
+        </div>
+
+        <div class="form-group">
+          <label>Icono Representativo</label>
+          <div class="icon-grid">
+            @for (icon of serviceIcons; track icon.key) {
+              <button
+                type="button"
+                class="icon-item"
+                [class.is-selected]="isIconSelected(icon.key)"
+                (click)="selectIcon(icon.key)"
+                [title]="icon.label"
+              >
+                <ion-icon [name]="icon.key"></ion-icon>
+              </button>
+            }
+          </div>
+        </div>
+
+        <ion-button
+          type="submit"
+          expand="block"
+          [disabled]="(isLoading$ | async) || form.invalid"
+          class="submit-btn"
+        >
+          {{ (isLoading$ | async) ? 'Creando...' : 'Crear Servicio' }}
+        </ion-button>
+      </form>
+
+      <div class="catalog-section">
+        <h3>Servicios Existentes</h3>
+        @if (isLoading$ | async) {
+          <div class="admin-loading">
+            <ion-spinner name="crescent"></ion-spinner>
+          </div>
+        } @else {
+          <div class="catalog-list">
+            @for (service of services$ | async; track trackByService($index, service)) {
+              <article class="catalog-item">
+                <div class="catalog-item__info">
+                  <div class="catalog-item__icon">
+                    <ion-icon [name]="service.iconKey"></ion-icon>
+                  </div>
+                  <strong>{{ service.name }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="delete-btn"
+                  (click)="deleteService(service.id)"
+                  aria-label="Eliminar"
+                >
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </article>
+            } @empty {
+              <p class="catalog-empty">No hay servicios registrados aún.</p>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</ion-content>
