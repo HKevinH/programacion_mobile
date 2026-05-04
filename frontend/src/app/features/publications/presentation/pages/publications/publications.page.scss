@@ -499,6 +499,100 @@
     }
 }
 
+// ─── Discover Actions & Filters ───
+.discover__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.discover__assistant-btn, 
+.discover__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.discover__assistant-btn {
+  background: var(--ion-color-primary);
+  color: white;
+  box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.35);
+
+  &:hover {
+    box-shadow: 0 6px 18px rgba(var(--ion-color-primary-rgb), 0.45);
+    background: var(--ion-color-primary-shade);
+  }
+}
+
+.discover__filter-btn {
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border);
+
+  &:hover {
+    background: var(--app-border-light);
+  }
+}
+
+.filters-container {
+  padding: 8px 4px;
+
+  .filter-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 20px;
+    --background: transparent;
+    --min-height: 0;
+
+    ion-label {
+      font-weight: 700 !important;
+      color: var(--app-text-primary) !important;
+      margin-bottom: 12px !important;
+      font-size: 14px !important;
+    }
+
+    ion-range {
+      padding-top: 0;
+      --bar-background: var(--app-border);
+      --bar-background-active: var(--ion-color-primary);
+      --knob-background: var(--ion-color-primary);
+    }
+
+    ion-select, ion-input {
+      --background: var(--app-surface-hover);
+      --border-radius: 12px;
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      width: 100%;
+    }
+  }
+
+  .filters-footer {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 12px;
+    margin-top: 32px;
+    padding-bottom: 16px;
+  }
+}
+
 .discover-detail__map-btn {
     display: flex;
     align-items: center;

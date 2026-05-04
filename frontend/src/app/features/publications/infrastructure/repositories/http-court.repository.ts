@@ -91,12 +91,16 @@ export class HttpCourtRepository extends CourtRepository {
     radiusKm?: number;
     sort?: "relevance" | "date";
     useAI?: boolean;
+    sportId?: string;
+    maxPrice?: number;
   }): Observable<DiscoverCourtsResult> {
     const query = new URLSearchParams();
     if (params?.limit) query.set("limit", String(params.limit));
     if (params?.radiusKm) query.set("radiusKm", String(params.radiusKm));
     if (params?.sort) query.set("sort", params.sort);
     if (typeof params?.useAI === "boolean") query.set("useAI", String(params.useAI));
+    if (params?.sportId) query.set("sportId", params.sportId);
+    if (params?.maxPrice) query.set("maxPrice", String(params.maxPrice));
     const queryString = query.toString();
     const endpoint = queryString.length > 0
       ? `/courts/discover?${queryString}`

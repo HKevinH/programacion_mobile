@@ -66,6 +66,8 @@ export const discoverCourtsQuerySchema = z.object({
   radiusKm: z.coerce.number().min(1).max(100).optional(),
   sort: z.enum(["relevance", "date"]).optional(),
   useAI: z.coerce.boolean().optional(),
+  sportId: z.string().optional(),
+  maxPrice: z.coerce.number().min(0).optional(),
 });
 
 export const recommendationChatSchema = z.object({

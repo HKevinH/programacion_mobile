@@ -7,10 +7,16 @@
         <header class="discover__header">
           <h2>Descubrir</h2>
           <p>Explora canchas según tus preferencias y ubicación.</p>
-          <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
-            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-            <span>Pedir recomendaciones</span>
-          </button>
+          <div class="discover__actions">
+            <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+              <span>Asistente IA</span>
+            </button>
+            <button type="button" class="discover__filter-btn" (click)="openFilters()">
+              <ion-icon name="options-outline"></ion-icon>
+              <span>Filtros</span>
+            </button>
+          </div>
         </header>
 
         <div class="discover__status-stack">
@@ -280,5 +286,55 @@
       }
     </div>
   </app-shell-modal>
+  
+  <!-- Modal de Filtros -->
+  <ion-modal [isOpen]="isFilterModalOpen" (didDismiss)="closeFilters()" [initialBreakpoint]="0.5" [breakpoints]="[0, 0.5, 0.75]">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Filtros de Búsqueda</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeFilters()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="filters-container">
+          <ion-item class="filter-item">
+            <ion-label position="stacked">Deporte</ion-label>
+            <ion-select [(ngModel)]="filterSportId" placeholder="Todos los deportes">
+              <ion-select-option [value]="undefined">Todos</ion-select-option>
+              @for (sport of sports$ | async; track sport.id) {
+                <ion-select-option [value]="sport.id">{{ sport.name }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item class="filter-item">
+            <ion-label position="stacked">Radio de distancia ({{ filterRadiusKm }} km)</ion-label>
+            <ion-range [min]="1" [max]="50" [pin]="true" [snaps]="true" [(ngModel)]="filterRadiusKm">
+              <ion-icon slot="start" name="locate-outline"></ion-icon>
+              <ion-icon slot="end" name="map-outline"></ion-icon>
+            </ion-range>
+          </ion-item>
+
+          <ion-item class="filter-item">
+            <ion-label position="stacked">Precio máximo por hora</ion-label>
+            <ion-input type="number" [(ngModel)]="filterMaxPrice" placeholder="Ej: 50000"></ion-input>
+            <ion-icon slot="start" name="cash-outline"></ion-icon>
+          </ion-item>
+
+          <div class="filters-footer">
+            <ion-button expand="block" fill="outline" color="medium" (click)="resetFilters()">
+              Limpiar
+            </ion-button>
+            <ion-button expand="block" (click)="applyFilters()">
+              Aplicar Filtros
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 
 </ion-content>

@@ -18,6 +18,8 @@ export interface GetDiscoverCourtsInput {
   radiusKm?: number;
   sort?: "relevance" | "date";
   useAI?: boolean;
+  sportId?: string;
+  maxPrice?: number;
 }
 
 interface RankedCourt {
@@ -68,12 +70,15 @@ export class GetDiscoverCourtsUseCase {
     const sort = input.sort ?? "relevance";
     const useAI = input.useAI ?? false;
 
+    const sportId = input.sportId;
+    const maxPrice = input.maxPrice;
+
     const preferences = user.athletePreferences;
-    const favoriteSportIds = preferences?.favoriteSportIds ?? [];
+    const favoriteSportIds = sportId ? [sportId] : (preferences?.favoriteSportIds ?? []);
     const baseLocation = preferences?.baseLocation ?? null;
     const isAthlete = user.role === UserRole.ATHLETE;
 
-    const missingSports = favoriteSportIds.length === 0;
+    const missingSports = favoriteSportIds.length === 0 && !sportId;
     const missingLocation = !baseLocation;
     const shouldSuggestProfileCompletion = isAthlete && (missingSports || missingLocation);
 
@@ -144,7 +149,10 @@ export class GetDiscoverCourtsUseCase {
     );
 
     const nearbyRanked = rankedSportCandidates.filter(
-      (candidate) => candidate.distanceKm !== null && candidate.distanceKm <= radiusKm,
+      (candidate) =>
+        candidate.distanceKm !== null &&
+        candidate.distanceKm <= radiusKm &&
+        (!maxPrice || candidate.court.rentalPrice <= maxPrice),
     );
 
     let ranked = nearbyRanked.sort((a, b) => b.relevanceScore - a.relevanceScore);
@@ -166,6 +174,10 @@ export class GetDiscoverCourtsUseCase {
 
         const distanceKm = this.calculateDistanceKm(baseLocation, court.location);
         if (distanceKm > radiusKm) {
+          continue;
+        }
+
+        if (maxPrice && court.rentalPrice > maxPrice) {
           continue;
         }
 

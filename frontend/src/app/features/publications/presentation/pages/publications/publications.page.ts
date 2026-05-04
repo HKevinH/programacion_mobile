@@ -63,6 +63,11 @@ export class PublicationsPage implements OnInit, OnDestroy {
   reviewModalCourt: Court | null = null;
   reviewModalData: CourtReviewsResult | null = null;
 
+  isFilterModalOpen = false;
+  filterSportId: string | undefined = undefined;
+  filterRadiusKm = 15;
+  filterMaxPrice: number | undefined = undefined;
+
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -428,13 +433,34 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
-    const preferredRadiusKm = this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15;
     return this.courtDiscoverState.loadDiscoverCourts({
       limit: 20,
-      radiusKm: preferredRadiusKm,
+      radiusKm: this.filterRadiusKm,
       sort: "relevance",
       useAI: false,
+      sportId: this.filterSportId,
+      maxPrice: this.filterMaxPrice,
     });
+  }
+
+  openFilters(): void {
+    this.isFilterModalOpen = true;
+  }
+
+  closeFilters(): void {
+    this.isFilterModalOpen = false;
+  }
+
+  applyFilters(): void {
+    this.isFilterModalOpen = false;
+    this.triggerDiscoverLoad();
+  }
+
+  resetFilters(): void {
+    this.filterSportId = undefined;
+    this.filterRadiusKm = 15;
+    this.filterMaxPrice = undefined;
+    this.applyFilters();
   }
 
   openRecommendationAssistant(): void {
