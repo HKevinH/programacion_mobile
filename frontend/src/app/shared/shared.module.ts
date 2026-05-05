@@ -7,6 +7,7 @@ import { AvatarComponent } from './components/avatar/avatar.component';
 import { MainHeaderComponent } from './components/main-header/main-header.component';
 import { AppShellModalComponent } from './components/app-shell-modal/app-shell-modal.component';
 import { SportMultiSelectComponent } from '../features/publications/presentation/components/sport-multi-select/sport-multi-select.component';
+import { ServiceMultiSelectComponent } from '../features/publications/presentation/components/service-multi-select/service-multi-select.component';
 import { MapPickerComponent } from '../features/publications/presentation/components/map-picker/map-picker.component';
 
 /**
@@ -31,6 +32,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         MainHeaderComponent,
         AppShellModalComponent,
         SportMultiSelectComponent,
+        ServiceMultiSelectComponent,
         MapPickerComponent,
     ],
     declarations: [
@@ -40,6 +42,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         MainHeaderComponent,
         AppShellModalComponent,
         SportMultiSelectComponent,
+        ServiceMultiSelectComponent,
         MapPickerComponent,
     ],
 })

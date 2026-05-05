@@ -1,0 +1,13 @@
+<div class="service-multi-select">
+  @for (service of services; track trackByServiceId($index, service)) {
+    <button
+      type="button"
+      class="service-multi-select__item"
+      [class.service-multi-select__item--selected]="isSelected(service.id)"
+      (click)="toggleService(service.id)"
+      >
+      <ion-icon [name]="service.iconKey"></ion-icon>
+      <span>{{ service.name }}</span>
+    </button>
+  }
+</div>

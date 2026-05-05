@@ -32,6 +32,7 @@ export class MainTabsComponent implements OnInit {
         map((user) => this.rolePermissionService.canSeeAdminSportFab(user?.role)),
     );
     isLandlordMenuOpen = false;
+    isAdminMenuOpen = false;
 
     constructor(
         private tabState: TabsService,
@@ -78,5 +79,13 @@ export class MainTabsComponent implements OnInit {
 
     closeLandlordMenu(): void {
         this.isLandlordMenuOpen = false;
+    }
+
+    toggleAdminMenu(): void {
+        this.isAdminMenuOpen = !this.isAdminMenuOpen;
+    }
+
+    closeAdminMenu(): void {
+        this.isAdminMenuOpen = false;
     }
 }

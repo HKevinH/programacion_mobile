@@ -52,11 +52,30 @@
   }
 
   @if (showAdminSportFab$ | async) {
-    <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin para deportes" [style.display]="showTabs() ? 'block' : 'none'">
+    <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin" [style.display]="showTabs() ? 'block' : 'none'">
+      
+      @if (isAdminMenuOpen) {
+        <div class="admin-fab__backdrop" (click)="closeAdminMenu()" aria-hidden="true">
+        </div>
+
+        <div class="admin-fab__menu" role="menu">
+          <button type="button" class="admin-fab__menu-item" routerLink="/home/publications/sports/admin"
+            (click)="closeAdminMenu()" role="menuitem">
+            <ion-icon name="trophy-outline" aria-hidden="true"></ion-icon>
+            <span>Admin Deportes</span>
+          </button>
+          <button type="button" class="admin-fab__menu-item" routerLink="/home/publications/services/admin"
+            (click)="closeAdminMenu()" role="menuitem">
+            <ion-icon name="list-circle-outline" aria-hidden="true"></ion-icon>
+            <span>Admin Servicios</span>
+          </button>
+        </div>
+      }
+
       <ion-fab class="admin-fab__fab">
-        <ion-fab-button class="admin-fab__trigger" routerLink="/home/publications/sports/admin"
-          aria-label="Administrar deportes">
-          <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()"
+          [attr.aria-expanded]="isAdminMenuOpen" [attr.aria-label]="isAdminMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+          <ion-icon [name]="isAdminMenuOpen ? 'close' : 'shield-checkmark-outline'" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
     </div>

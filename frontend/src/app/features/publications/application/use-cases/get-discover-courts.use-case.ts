@@ -11,6 +11,8 @@ export class GetDiscoverCourtsUseCase {
     radiusKm?: number;
     sort?: "relevance" | "date";
     useAI?: boolean;
+    sportId?: string;
+    maxPrice?: number;
   }): Observable<DiscoverCourtsResult> {
     return this.repository.getDiscover(params);
   }

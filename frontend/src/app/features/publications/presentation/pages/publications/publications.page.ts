@@ -15,6 +15,8 @@ import {
 } from "../../../domain/entities/court.entity";
 import { GetCourtReviewsUseCase } from "../../../application/use-cases/get-court-reviews.use-case";
 import { Sport } from "../../../domain/entities/sport.entity";
+import { CourtService } from "../../../domain/entities/court-service.entity";
+import { GetCourtServicesUseCase } from "../../../application/use-cases/court-services.use-cases";
 import { CourtDiscoverState } from "../../state/court-discover.state";
 
 @Component({
@@ -28,6 +30,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   private discoverCarousel?: ElementRef<HTMLElement>;
 
   readonly sports$: Observable<Sport[]> = this.getSportsUseCase.execute();
+  readonly services$: Observable<CourtService[]> = this.getCourtServicesUseCase.execute();
   readonly courts$: Observable<Court[]> = this.courtDiscoverState.courts$;
   readonly isLoading$ = this.courtDiscoverState.isLoading$;
   readonly error$ = this.courtDiscoverState.error$;
@@ -60,6 +63,11 @@ export class PublicationsPage implements OnInit, OnDestroy {
   reviewModalCourt: Court | null = null;
   reviewModalData: CourtReviewsResult | null = null;
 
+  isFilterModalOpen = false;
+  filterSportId: string | undefined = undefined;
+  filterRadiusKm = 15;
+  filterMaxPrice: number | undefined = undefined;
+
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -72,6 +80,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     private readonly getCourtAvailabilityUseCase: GetCourtAvailabilityUseCase,
     private readonly createCourtReservationUseCase: CreateCourtReservationUseCase,
     private readonly getCourtReviewsUseCase: GetCourtReviewsUseCase,
+    private readonly getCourtServicesUseCase: GetCourtServicesUseCase,
   ) { }
 
   ngOnInit(): void {
@@ -136,6 +145,17 @@ export class PublicationsPage implements OnInit, OnDestroy {
     return sports.find((sport) => sport.id === firstSportId)?.name ?? "Sin deporte";
   }
 
+  resolveServiceNames(serviceIds: string[] | undefined, services: CourtService[]): { name: string; iconKey: string }[] {
+    if (!serviceIds || !serviceIds.length || !services.length) {
+      return [];
+    }
+
+    return serviceIds
+      .map((serviceId) => services.find((s) => s.id === serviceId))
+      .filter((s): s is CourtService => Boolean(s))
+      .map(s => ({ name: s.name, iconKey: s.iconKey }));
+  }
+
   resolveLocationLabel(court: Court): string {
     if (typeof court.distanceKm === "number" && court.distanceKm >= 0) {
       return `${court.distanceKm.toFixed(1)} km de ti`;
@@ -183,7 +203,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
 
   getSlots(courtId: string): CourtAvailabilitySlot[] {
     const slots = this.availabilityByCourt[courtId]?.slots ?? [];
-    return slots.filter((slot) => slot.status !== "DISABLED");
+    return slots.filter((slot: CourtAvailabilitySlot) => slot.status !== "DISABLED");
   }
 
   onCourtSelect(court: Court): void {
@@ -413,13 +433,34 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
-    const preferredRadiusKm = this.authState.snapshot.user?.athletePreferences?.preferredRadiusKm ?? 15;
     return this.courtDiscoverState.loadDiscoverCourts({
       limit: 20,
-      radiusKm: preferredRadiusKm,
+      radiusKm: this.filterRadiusKm,
       sort: "relevance",
       useAI: false,
+      sportId: this.filterSportId,
+      maxPrice: this.filterMaxPrice,
     });
+  }
+
+  openFilters(): void {
+    this.isFilterModalOpen = true;
+  }
+
+  closeFilters(): void {
+    this.isFilterModalOpen = false;
+  }
+
+  applyFilters(): void {
+    this.isFilterModalOpen = false;
+    this.triggerDiscoverLoad();
+  }
+
+  resetFilters(): void {
+    this.filterSportId = undefined;
+    this.filterRadiusKm = 15;
+    this.filterMaxPrice = undefined;
+    this.applyFilters();
   }
 
   openRecommendationAssistant(): void {

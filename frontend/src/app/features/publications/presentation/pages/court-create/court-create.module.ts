@@ -14,6 +14,9 @@ import { CourtManagementState } from '../../state/court-management.state';
 import { GetSportsUseCase } from '../../../application/use-cases/get-sports.use-case';
 import { SportRepository } from '../../../domain/repositories/sport.repository';
 import { HttpSportRepository } from '../../../infrastructure/repositories/http-sport.repository';
+import { CourtServiceRepository } from '../../../domain/repositories/court-service.repository';
+import { HttpCourtServiceRepository } from '../../../infrastructure/repositories/http-court-service.repository';
+import { GetCourtServicesUseCase } from '../../../application/use-cases/court-services.use-cases';
 
 const routes: Routes = [
   {
@@ -36,10 +39,12 @@ const routes: Routes = [
   providers: [
     { provide: CourtRepository, useClass: HttpCourtRepository },
     { provide: SportRepository, useClass: HttpSportRepository },
+    { provide: CourtServiceRepository, useClass: HttpCourtServiceRepository },
     GetMyCourtsUseCase,
     CreateCourtUseCase,
     CourtManagementState,
-    GetSportsUseCase
+    GetSportsUseCase,
+    GetCourtServicesUseCase
   ]
 })
 export class CourtCreatePageModule {}

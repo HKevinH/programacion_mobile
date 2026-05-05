@@ -7,10 +7,16 @@
         <header class="discover__header">
           <h2>Descubrir</h2>
           <p>Explora canchas según tus preferencias y ubicación.</p>
-          <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
-            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-            <span>Pedir recomendaciones</span>
-          </button>
+          <div class="discover__actions">
+            <button type="button" class="discover__assistant-btn" (click)="openRecommendationAssistant()">
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+              <span>Asistente IA</span>
+            </button>
+            <button type="button" class="discover__filter-btn" (click)="openFilters()">
+              <ion-icon name="options-outline"></ion-icon>
+              <span>Filtros</span>
+            </button>
+          </div>
         </header>
 
         <div class="discover__status-stack">
@@ -62,7 +68,26 @@
 
                 <h3>{{ court.name }}</h3>
 
+                @if (services$ | async; as services) {
+                  @if (resolveServiceNames(court.serviceIds, services).length > 0) {
+                    <div class="discover-card__services">
+                      @for (service of resolveServiceNames(court.serviceIds, services); track service.name) {
+                        <div class="discover-card__service-chip">
+                          <ion-icon [name]="service.iconKey"></ion-icon>
+                          <span>{{ service.name }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+
                 <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
+                @if (court.address) {
+                  <p class="discover-card__address-row">
+                    <ion-icon name="location-outline"></ion-icon>
+                    <span>{{ court.address }}</span>
+                  </p>
+                }
                 <p 
                   class="discover-card__rating"
                   [class.discover-card__rating--empty]="!hasReviewScore(court)"
@@ -259,6 +284,67 @@
           }
         </div>
       }
+    </div>
+  </app-shell-modal>
+  
+  <!-- Modal de Filtros -->
+  <app-shell-modal
+    [isOpen]="isFilterModalOpen"
+    title="Filtros de Búsqueda"
+    subtitle="Personaliza tu experiencia de descubrimiento"
+    [fullscreen]="false"
+    (isOpenChange)="isFilterModalOpen = $event"
+    (dismissed)="closeFilters()"
+  >
+    <div class="filters-container">
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="football-outline"></ion-icon>
+          <span>Deporte</span>
+        </label>
+        <div class="filter-group__input-wrapper">
+          <ion-select [(ngModel)]="filterSportId" placeholder="Todos los deportes" interface="popover">
+            <ion-select-option [value]="undefined">Todos los deportes</ion-select-option>
+            @for (sport of sports$ | async; track sport.id) {
+              <ion-select-option [value]="sport.id">{{ sport.name }}</ion-select-option>
+            }
+          </ion-select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="locate-outline"></ion-icon>
+          <span>Radio de distancia ({{ filterRadiusKm }} km)</span>
+        </label>
+        <div class="filter-group__range-wrapper">
+          <ion-range [min]="1" [max]="50" [pin]="true" [snaps]="true" [(ngModel)]="filterRadiusKm">
+            <ion-icon slot="start" name="walk-outline" class="range-icon"></ion-icon>
+            <ion-icon slot="end" name="car-outline" class="range-icon"></ion-icon>
+          </ion-range>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-group__label">
+          <ion-icon name="cash-outline"></ion-icon>
+          <span>Precio máximo por hora</span>
+        </label>
+        <div class="filter-group__input-wrapper">
+          <ion-input type="number" [(ngModel)]="filterMaxPrice" placeholder="Ej: 50.000">
+            <span slot="start" class="input-currency">$</span>
+          </ion-input>
+        </div>
+      </div>
+
+      <div class="filters-actions">
+        <button type="button" class="filters-actions__btn filters-actions__btn--secondary" (click)="resetFilters()">
+          Limpiar
+        </button>
+        <button type="button" class="filters-actions__btn filters-actions__btn--primary" (click)="applyFilters()">
+          Aplicar Filtros
+        </button>
+      </div>
     </div>
   </app-shell-modal>
 

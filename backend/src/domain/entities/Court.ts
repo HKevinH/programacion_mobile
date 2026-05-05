@@ -11,7 +11,9 @@ export interface CourtProps {
   name: string;
   description: string;
   location: CourtLocation;
+  address?: string | null;
   sportIds: string[];
+  serviceIds?: string[];
   rentalPrice: number;
   allowsOnlinePayment: boolean;
   imageUrls?: string[];
@@ -26,7 +28,9 @@ export class Court {
   private readonly _name: string;
   private readonly _description: string;
   private readonly _location: CourtLocation;
+  private readonly _address: string | null;
   private readonly _sportIds: string[];
+  private readonly _serviceIds: string[];
   private readonly _rentalPrice: number;
   private readonly _allowsOnlinePayment: boolean;
   private readonly _imageUrls: string[];
@@ -40,7 +44,9 @@ export class Court {
     name: string;
     description: string;
     location: CourtLocation;
+    address: string | null;
     sportIds: string[];
+    serviceIds: string[];
     rentalPrice: number;
     allowsOnlinePayment: boolean;
     imageUrls: string[];
@@ -53,7 +59,9 @@ export class Court {
     this._name = props.name;
     this._description = props.description;
     this._location = props.location;
+    this._address = props.address;
     this._sportIds = props.sportIds;
+    this._serviceIds = props.serviceIds;
     this._rentalPrice = props.rentalPrice;
     this._allowsOnlinePayment = props.allowsOnlinePayment;
     this._imageUrls = props.imageUrls;
@@ -115,7 +123,9 @@ export class Court {
         latitude: Number(props.location.latitude),
         longitude: Number(props.location.longitude),
       },
+      address: props.address ?? null,
       sportIds: [...new Set(props.sportIds.map((id) => id.trim()))],
+      serviceIds: props.serviceIds ? [...new Set(props.serviceIds.map((id) => id.trim()))] : [],
       rentalPrice: Number(props.rentalPrice),
       allowsOnlinePayment: props.allowsOnlinePayment,
       imageUrls,
@@ -145,8 +155,16 @@ export class Court {
     return this._location;
   }
 
+  get address(): string | null {
+    return this._address;
+  }
+
   get sportIds(): string[] {
     return this._sportIds;
+  }
+
+  get serviceIds(): string[] {
+    return this._serviceIds;
   }
 
   get rentalPrice(): number {
@@ -190,7 +208,9 @@ export class Court {
       name: this._name,
       description: this._description,
       location: this._location,
+      address: this._address,
       sportIds: this._sportIds,
+      serviceIds: this._serviceIds,
       rentalPrice: this._rentalPrice,
       allowsOnlinePayment: this._allowsOnlinePayment,
       imageUrls: this._imageUrls,

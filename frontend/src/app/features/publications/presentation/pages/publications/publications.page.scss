@@ -293,6 +293,28 @@
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.discover-card__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.discover-card__service-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    
+    ion-icon {
+        font-size: 12px;
+    }
+}
+
 .discover-card__overlay h3 {
     margin: 2px 0 0;
     font-size: 24px;
@@ -312,6 +334,27 @@
     &::before {
         content: '📍';
         font-size: 12px;
+    }
+}
+
+.discover-card__address-row {
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+
+    ion-icon {
+        font-size: 14px;
+        color: var(--ion-color-primary);
+    }
+
+    span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }
 
@@ -448,6 +491,177 @@
         color: var(--app-text-secondary);
         font-size: 13px;
     }
+}
+
+// ─── Discover Actions & Filters ───
+.discover__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.discover__assistant-btn, 
+.discover__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.discover__assistant-btn {
+  background: var(--ion-color-primary);
+  color: white;
+  box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.3);
+
+  &:hover {
+    background: var(--ion-color-primary-shade);
+    box-shadow: 0 6px 16px rgba(var(--ion-color-primary-rgb), 0.4);
+  }
+}
+
+.discover__filter-btn {
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border);
+
+  &:hover {
+    background: var(--app-border-light);
+  }
+}
+
+.filters-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0 24px;
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .filter-group__label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--app-text-primary);
+      
+      ion-icon {
+        font-size: 18px;
+        color: var(--ion-color-primary);
+      }
+    }
+
+    .filter-group__input-wrapper {
+      background: var(--app-surface-hover);
+      border: 1.5px solid var(--app-border);
+      border-radius: 16px;
+      padding: 4px 12px;
+      transition: all 0.2s ease;
+
+      &:focus-within {
+        border-color: var(--ion-color-primary);
+        box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.1);
+      }
+
+      ion-select {
+        --padding-start: 0;
+        width: 100%;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      ion-input {
+        --padding-start: 0;
+        font-size: 15px;
+        font-weight: 600;
+
+        .input-currency {
+          margin-right: 4px;
+          color: var(--app-text-secondary);
+          font-weight: 700;
+        }
+      }
+    }
+
+    .filter-group__range-wrapper {
+      padding: 0 8px;
+
+      ion-range {
+        --bar-background: var(--app-border-light);
+        --bar-background-active: var(--ion-color-primary);
+        --knob-background: var(--ion-color-primary);
+        --knob-size: 20px;
+        --bar-height: 6px;
+        --knob-box-shadow: 0 4px 10px rgba(var(--ion-color-primary-rgb), 0.3);
+        padding: 0;
+
+        .range-icon {
+          font-size: 20px;
+          color: var(--app-text-muted);
+        }
+      }
+    }
+  }
+
+  .filters-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+    margin-top: 12px;
+
+    .filters-actions__btn {
+      padding: 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+
+      &:active {
+        transform: scale(0.96);
+      }
+
+      &--primary {
+        background: var(--ion-color-primary);
+        color: white;
+        box-shadow: 0 8px 20px rgba(var(--ion-color-primary-rgb), 0.25);
+
+        &:hover {
+          background: var(--ion-color-primary-shade);
+        }
+      }
+
+      &--secondary {
+        background: var(--app-surface-hover);
+        color: var(--app-text-primary);
+        border: 1.5px solid var(--app-border);
+
+        &:hover {
+          background: var(--app-border-light);
+        }
+      }
+    }
+  }
 }
 
 .discover-detail__map-btn {

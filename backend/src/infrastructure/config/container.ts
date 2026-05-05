@@ -6,6 +6,7 @@ import { FirestoreUserRepository } from "../repositories/FirestoreUserRepository
 import { FirebaseAuthService } from "../auth/FirebaseAuthService";
 import { FirebaseInitializer } from "./firebase";
 import { FirestoreSportsRepository } from "@infrastructure/repositories/FirestoreSportsRepository";
+import { FirestoreCourtServiceRepository } from "@infrastructure/repositories/FirestoreCourtServiceRepository";
 import { FirebaseFriendRepository } from "infrastructure/repositories/FirebaseFriendRepository";
 import { FirebaseMessageRepository } from "../repositories/FirebaseMessageRepository";
 import { FirebaseProfileImageStorageService } from "../storage/FirebaseProfileImageStorageService";
@@ -59,6 +60,9 @@ export function configureDependencies(): void {
 
     container.register("SportsRepository", {
       useValue: new FirestoreSportsRepository(firestore),
+    });
+    container.register("CourtServiceRepository", {
+      useValue: new FirestoreCourtServiceRepository(firestore),
     });
     container.register("CourtRepository", {
       useValue: new FirestoreCourtRepository(firestore),
