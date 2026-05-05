@@ -3,6 +3,7 @@ import { UpdateCourtUseCase } from './UpdateCourtUseCase';
 import { CourtRepository } from '../../../domain/repositories/CourtRepository';
 import { CourtImageStorageService } from '../../../domain/repositories/CourtImageStorageService';
 import { SportsRepository } from '../../../domain/repositories/SportsRepository';
+import { CourtServiceRepository } from '../../../domain/repositories/CourtServiceRepository';
 import { UserRepository } from '../../../domain/repositories/UserRepository';
 import { Logger } from '../../../shared/logger/Logger';
 import { Court } from '../../../domain/entities/Court';
@@ -14,6 +15,7 @@ describe('UpdateCourtUseCase', () => {
     let updateCourtUseCase: UpdateCourtUseCase;
     let mockCourtRepository: jest.Mocked<CourtRepository>;
     let mockSportsRepository: jest.Mocked<SportsRepository>;
+    let mockCourtServiceRepository: jest.Mocked<CourtServiceRepository>;
     let mockCourtImageStorageService: jest.Mocked<CourtImageStorageService>;
     let mockUserRepository: jest.Mocked<UserRepository>;
     let mockLogger: jest.Mocked<Logger>;
@@ -69,6 +71,10 @@ describe('UpdateCourtUseCase', () => {
             findById: jest.fn().mockResolvedValue({ id: 'sport-1', name: 'Soccer', isActive: true }),
         } as any;
 
+        mockCourtServiceRepository = {
+            findById: jest.fn().mockResolvedValue({ id: 'service-1', name: 'Parking', isActive: true }),
+        } as any;
+
         mockCourtImageStorageService = {
             uploadCourtImage: jest.fn().mockResolvedValue('https://storage.com/new-court.jpeg'),
         } as any;
@@ -84,6 +90,7 @@ describe('UpdateCourtUseCase', () => {
         updateCourtUseCase = new UpdateCourtUseCase(
             mockCourtRepository,
             mockSportsRepository,
+            mockCourtServiceRepository,
             mockCourtImageStorageService,
             mockUserRepository,
             mockLogger

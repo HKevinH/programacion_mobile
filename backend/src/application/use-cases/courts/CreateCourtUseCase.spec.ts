@@ -4,6 +4,7 @@ import { CourtRepository } from '../../../domain/repositories/CourtRepository';
 import { CourtImageStorageService } from '../../../domain/repositories/CourtImageStorageService';
 import { CourtAvailabilityRepository } from '../../../domain/repositories/CourtAvailabilityRepository';
 import { SportsRepository } from '../../../domain/repositories/SportsRepository';
+import { CourtServiceRepository } from '../../../domain/repositories/CourtServiceRepository';
 import { UserRepository } from '../../../domain/repositories/UserRepository';
 import { Logger } from '../../../shared/logger/Logger';
 import { User, UserRole } from '../../../domain/entities/User';
@@ -14,6 +15,7 @@ describe('CreateCourtUseCase', () => {
     let createCourtUseCase: CreateCourtUseCase;
     let mockCourtRepository: jest.Mocked<CourtRepository>;
     let mockSportsRepository: jest.Mocked<SportsRepository>;
+    let mockCourtServiceRepository: jest.Mocked<CourtServiceRepository>;
     let mockCourtImageStorageService: jest.Mocked<CourtImageStorageService>;
     let mockCourtAvailabilityRepository: jest.Mocked<CourtAvailabilityRepository>;
     let mockUserRepository: jest.Mocked<UserRepository>;
@@ -54,6 +56,10 @@ describe('CreateCourtUseCase', () => {
             findById: jest.fn().mockResolvedValue({ id: 'sport-1', name: 'Soccer', isActive: true }),
         } as any;
 
+        mockCourtServiceRepository = {
+            findById: jest.fn().mockResolvedValue({ id: 'service-1', name: 'Parking', isActive: true }),
+        } as any;
+
         mockCourtImageStorageService = {
             uploadCourtImage: jest.fn().mockResolvedValue('https://storage.com/court.jpeg'),
         } as any;
@@ -73,6 +79,7 @@ describe('CreateCourtUseCase', () => {
         createCourtUseCase = new CreateCourtUseCase(
             mockCourtRepository,
             mockSportsRepository,
+            mockCourtServiceRepository,
             mockCourtImageStorageService,
             mockCourtAvailabilityRepository,
             mockUserRepository,
