@@ -111,6 +111,11 @@ export class CourtFormComponent implements OnChanges {
     this.form.get("sportIds")?.markAsTouched();
   }
 
+  onServicesChange(serviceIds: string[]): void {
+    this.form.patchValue({ serviceIds });
+    this.form.get("serviceIds")?.markAsTouched();
+  }
+
   /**
    * Formatea el precio mientras el usuario escribe
    * Convierte entrada a número y mantiene el formato visual
