@@ -1,0 +1,15 @@
+.app-input, .app-textarea {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --background: var(--ion-color-step-150, #1e1e1e);
+    border-radius: 12px;
+    border: 1px solid var(--ion-color-step-300, #333);
+    color: white;
+}
+
+ion-datetime {
+    --background: var(--ion-color-step-150, #1e1e1e);
+    --background-focused: var(--ion-color-step-200, #222);
+    border-radius: 16px;
+    overflow: hidden;
+}
