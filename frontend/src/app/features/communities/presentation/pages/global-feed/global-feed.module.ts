@@ -4,6 +4,7 @@ import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { GlobalFeedPage } from './global-feed.page';
 import { CommunitiesComponentsModule } from '../../components/communities-components.module';
+import { SharedModule } from '../../../../../shared/shared.module';
 import { CommunityService } from '../../../application/community.service';
 import { CommunityRepository } from '../../../domain/repositories/community.repository';
 import { HttpCommunityRepository } from '../../../infrastructure/repositories/http-community.repository';
@@ -13,6 +14,7 @@ import { HttpCommunityRepository } from '../../../infrastructure/repositories/ht
     CommonModule,
     IonicModule,
     CommunitiesComponentsModule,
+    SharedModule,
     RouterModule.forChild([{ path: '', component: GlobalFeedPage }])
   ],
   declarations: [GlobalFeedPage],

@@ -45,6 +45,19 @@ export class CommunitiesPage implements OnInit {
     this.loadCommunities(query);
   }
 
+  doRefresh(event: any) {
+    this.communityService.getCommunities().subscribe({
+      next: (res) => {
+        this.communities = res;
+        event.target.complete();
+      },
+      error: (err) => {
+        console.error(err);
+        event.target.complete();
+      }
+    });
+  }
+
   async openCreateModal() {
     const modal = await this.modalCtrl.create({
       component: CreateCommunityModalComponent

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { CommunitiesPage } from './communities.page';
+import { SharedModule } from '../../../../../shared/shared.module';
 import { CommunityService } from '../../../application/community.service';
 import { CommunityRepository } from '../../../domain/repositories/community.repository';
 import { HttpCommunityRepository } from '../../../infrastructure/repositories/http-community.repository';
@@ -11,6 +12,7 @@ import { HttpCommunityRepository } from '../../../infrastructure/repositories/ht
   imports: [
     CommonModule,
     IonicModule,
+    SharedModule,
     RouterModule.forChild([{ path: '', component: CommunitiesPage }])
   ],
   declarations: [CommunitiesPage],

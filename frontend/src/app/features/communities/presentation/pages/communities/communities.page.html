@@ -1,38 +1,30 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home/feed"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Comunidades</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="openCreateModal()">
-        <ion-icon name="add"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar color="primary">
-    <ion-searchbar placeholder="Buscar comunidades..." (ionInput)="onSearch($event)"></ion-searchbar>
-  </ion-toolbar>
-</ion-header>
+<app-main-header></app-main-header>
 
-<ion-content class="bg-gray-50">
-  <div class="p-4 max-w-3xl mx-auto">
+<ion-content class="app-page-content bg-gray-900">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="app-page-container pt-4">
+    <div class="px-4">
+      <ion-searchbar placeholder="Buscar comunidades..." (ionInput)="onSearch($event)" class="app-searchbar"></ion-searchbar>
+    </div>
     <div *ngIf="loading" class="flex justify-center p-8">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
 
-    <div *ngIf="!loading && communities.length === 0" class="text-center p-8 text-gray-500">
+    <div *ngIf="!loading && communities.length === 0" class="text-center p-8 text-gray-400">
       <p>No se encontraron comunidades.</p>
     </div>
 
     <ion-list *ngIf="!loading && communities.length > 0" class="bg-transparent">
-      <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-100 shadow-sm" [routerLink]="['/home/communities', comm.id]">
+      <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-700 shadow-sm bg-gray-800" [routerLink]="['/home/communities', comm.id]">
         <ion-avatar slot="start" class="bg-primary flex items-center justify-center">
           <span class="text-white font-bold">{{ comm.name.charAt(0).toUpperCase() }}</span>
         </ion-avatar>
         <ion-label>
-          <h2 class="font-bold">{{ comm.name }}</h2>
-          <p class="text-gray-500 line-clamp-1">{{ comm.description }}</p>
+          <h2 class="font-bold text-white">{{ comm.name }}</h2>
+          <p class="text-gray-400 line-clamp-1">{{ comm.description }}</p>
         </ion-label>
         <ion-badge slot="end" [color]="comm.privacy === 'public' ? 'success' : 'warning'">
           {{ comm.privacy === 'public' ? 'Pública' : 'Privada' }}
@@ -40,4 +32,10 @@
       </ion-item>
     </ion-list>
   </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="mb-4 mr-2">
+    <ion-fab-button (click)="openCreateModal()" color="primary">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

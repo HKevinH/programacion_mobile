@@ -1,35 +1,41 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Crear Comunidad</ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-header-toolbar">
+    <ion-title class="app-header-title">Crear Comunidad</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="dismiss()">Cancelar</ion-button>
+      <ion-button (click)="dismiss()" class="text-gray-400">Cancelar</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding bg-gray-50">
-  <form (ngSubmit)="submit()" class="flex flex-col gap-4">
-    <ion-item class="rounded-lg">
-      <ion-label position="stacked">Nombre <span class="text-red-500">*</span></ion-label>
-      <ion-input [(ngModel)]="name" name="name" required minlength="3" placeholder="Ej. Fútbol Mañanero"></ion-input>
-    </ion-item>
+<ion-content class="app-page-content ion-padding">
+  <div class="app-page-container">
+    <form (ngSubmit)="submit()" class="flex flex-col gap-6 pt-4">
+      <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-lg">
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Nombre de la Comunidad <span class="text-red-500">*</span></ion-label>
+          <ion-input [(ngModel)]="name" name="name" required minlength="3" 
+            placeholder="Ej. Fútbol Mañanero" class="app-input mt-1"></ion-input>
+        </ion-item>
 
-    <ion-item class="rounded-lg">
-      <ion-label position="stacked">Descripción</ion-label>
-      <ion-textarea [(ngModel)]="description" name="description" placeholder="¿De qué trata esta comunidad?" rows="3"></ion-textarea>
-    </ion-item>
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Descripción</ion-label>
+          <ion-textarea [(ngModel)]="description" name="description" 
+            placeholder="¿De qué trata esta comunidad?" rows="4" class="app-textarea mt-1"></ion-textarea>
+        </ion-item>
 
-    <ion-item class="rounded-lg">
-      <ion-label position="stacked">Privacidad</ion-label>
-      <ion-select [(ngModel)]="privacy" name="privacy">
-        <ion-select-option value="public">Pública (Cualquiera puede unirse)</ion-select-option>
-        <ion-select-option value="private">Privada (Requiere aprobación)</ion-select-option>
-      </ion-select>
-    </ion-item>
+        <ion-item lines="none" class="bg-transparent">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Privacidad</ion-label>
+          <ion-select [(ngModel)]="privacy" name="privacy" class="app-select mt-1 w-full" interface="action-sheet">
+            <ion-select-option value="public">Pública (Libre unión)</ion-select-option>
+            <ion-select-option value="private">Privada (Bajo aprobación)</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
 
-    <ion-button type="submit" expand="block" class="mt-4" [disabled]="!name || name.length < 3 || loading">
-      <ion-spinner *ngIf="loading" name="crescent" class="mr-2"></ion-spinner>
-      {{ loading ? 'Creando...' : 'Crear Comunidad' }}
-    </ion-button>
-  </form>
+      <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="!name || name.length < 3 || loading">
+        <ion-spinner *ngIf="loading" name="crescent" class="mr-2"></ion-spinner>
+        {{ loading ? 'Procesando...' : 'Crear Comunidad' }}
+      </ion-button>
+    </form>
+  </div>
 </ion-content>

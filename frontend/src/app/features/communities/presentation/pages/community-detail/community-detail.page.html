@@ -1,41 +1,41 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-header-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home/communities"></ion-back-button>
+      <ion-back-button defaultHref="/home/communities" class="app-header-button"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ community?.name || 'Comunidad' }}</ion-title>
+    <ion-title class="app-header-title">{{ community?.name || 'Comunidad' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="bg-gray-50">
+<ion-content class="app-page-content">
   <div *ngIf="loading" class="flex justify-center p-8">
     <ion-spinner name="crescent"></ion-spinner>
   </div>
 
-  <div *ngIf="!loading && community" class="p-4 max-w-3xl mx-auto">
+  <div *ngIf="!loading && community" class="app-page-container pt-4 px-4 pb-12">
     <!-- Header Info -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+    <div class="bg-gray-800 rounded-2xl shadow-lg border border-gray-700 p-6 mb-6">
       <div class="flex items-start justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ community.name }}</h1>
+          <h1 class="text-2xl font-bold text-white mb-1">{{ community.name }}</h1>
           <ion-badge [color]="community.privacy === 'public' ? 'success' : 'warning'" class="mb-2">
             {{ community.privacy === 'public' ? 'Pública' : 'Privada' }}
           </ion-badge>
-          <p class="text-gray-600 mt-2">{{ community.description }}</p>
-          <p class="text-sm text-gray-500 mt-2">
-            <ion-icon name="people-outline" class="align-middle mr-1"></ion-icon>
-            {{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}
-          </p>
+          <p class="text-gray-300 mt-2 text-lg">{{ community.description }}</p>
+          <div class="flex items-center text-gray-400 mt-4 bg-gray-900/50 w-fit px-3 py-1.5 rounded-full border border-gray-700">
+            <ion-icon name="people" class="mr-2 text-primary"></ion-icon>
+            <span class="text-sm font-medium">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+          </div>
         </div>
       </div>
 
       <!-- Action Button (Join) -->
-      <div class="mt-6 border-t pt-4" *ngIf="!community.myRole || community.myStatus === 'pending'">
-        <ion-button *ngIf="!community.myRole" expand="block" (click)="join()" [disabled]="actionLoading">
+      <div class="mt-6 border-t border-gray-700 pt-6" *ngIf="!community.myRole || community.myStatus === 'pending'">
+        <ion-button *ngIf="!community.myRole" expand="block" (click)="join()" [disabled]="actionLoading" class="app-primary-button">
           <ion-spinner *ngIf="actionLoading" name="crescent" class="mr-2"></ion-spinner>
           {{ community.privacy === 'public' ? 'Unirse a la comunidad' : 'Solicitar Acceso' }}
         </ion-button>
-        <ion-button *ngIf="community.myStatus === 'pending'" expand="block" disabled fill="outline">
+        <ion-button *ngIf="community.myStatus === 'pending'" expand="block" disabled fill="outline" class="border-gray-600 text-gray-400">
           Solicitud Pendiente de Aprobación
         </ion-button>
       </div>
@@ -43,33 +43,42 @@
 
     <!-- Posts Area -->
     <div *ngIf="community.myStatus === 'approved'">
-      <h2 class="text-lg font-bold mb-4">Muro de Publicaciones</h2>
+      <div class="flex items-center justify-between mb-4 px-1">
+        <h2 class="text-xl font-bold text-white">Muro de Publicaciones</h2>
+        <ion-badge color="primary" class="opacity-80">Miembro</ion-badge>
+      </div>
 
       <!-- Create Post -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
-        <ion-textarea [(ngModel)]="newPostContent" placeholder="Escribe algo en el muro..." rows="3" class="border rounded-lg p-2 mb-2 bg-gray-50"></ion-textarea>
+      <div class="bg-gray-800 rounded-2xl shadow-lg border border-gray-700 p-4 mb-8">
+        <ion-textarea [(ngModel)]="newPostContent" placeholder="¿Qué quieres compartir?" rows="3" 
+          class="app-textarea mb-3 min-h-[100px]"></ion-textarea>
         <div class="flex justify-end">
-          <ion-button (click)="createPost()" [disabled]="!newPostContent || actionLoading">
-            <ion-icon name="send-outline" slot="end"></ion-icon>
+          <ion-button (click)="createPost()" [disabled]="!newPostContent || actionLoading" class="app-action-button">
+            <ion-icon name="send" slot="start"></ion-icon>
             Publicar
           </ion-button>
         </div>
       </div>
 
       <!-- Feed -->
-      <div *ngIf="posts.length === 0" class="text-center p-8 text-gray-500">
-        No hay publicaciones aún. ¡Sé el primero en publicar!
+      <div *ngIf="posts.length === 0" class="text-center py-12 text-gray-400">
+        <ion-icon name="chatbubbles-outline" class="text-5xl mb-3 opacity-20"></ion-icon>
+        <p>No hay publicaciones aún. ¡Sé el primero en compartir!</p>
       </div>
       
-      <div *ngIf="posts.length > 0">
+      <div *ngIf="posts.length > 0" class="space-y-4">
         <app-community-post *ngFor="let post of posts" [post]="post"></app-community-post>
       </div>
     </div>
 
     <!-- For non-members in private group -->
-    <div *ngIf="community.myStatus !== 'approved' && community.privacy === 'private'" class="text-center p-8 text-gray-500 bg-white rounded-xl shadow-sm border border-gray-100">
-      <ion-icon name="lock-closed-outline" class="text-4xl mb-2"></ion-icon>
-      <p>Esta comunidad es privada. Debes solicitar acceso para ver las publicaciones.</p>
+    <div *ngIf="community.myStatus !== 'approved' && community.privacy === 'private'" 
+      class="text-center p-10 text-gray-400 bg-gray-800 rounded-2xl shadow-lg border border-gray-700">
+      <div class="bg-gray-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-700">
+        <ion-icon name="lock-closed" class="text-3xl text-warning"></ion-icon>
+      </div>
+      <h3 class="text-white font-bold text-lg mb-2">Comunidad Privada</h3>
+      <p>Debes solicitar acceso y ser aprobado para ver el contenido de esta comunidad.</p>
     </div>
   </div>
 </ion-content>

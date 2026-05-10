@@ -1,32 +1,20 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Mi Muro</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/home/communities">
-        <ion-icon name="search-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-main-header></app-main-header>
 
-<ion-content class="bg-gray-50">
+<ion-content class="app-page-content">
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="p-4 max-w-3xl mx-auto">
+  <div class="app-page-container pt-4 px-4">
     <div *ngIf="loading" class="flex justify-center p-8">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
 
-    <div *ngIf="!loading && posts.length === 0" class="text-center p-8 text-gray-500">
-      <ion-icon name="newspaper-outline" class="text-6xl mb-4"></ion-icon>
-      <h2 class="text-xl font-semibold mb-2">No hay publicaciones aún</h2>
+    <div *ngIf="!loading && posts.length === 0" class="text-center p-8 text-gray-400">
+      <ion-icon name="newspaper-outline" class="text-6xl mb-4 opacity-20"></ion-icon>
+      <h2 class="text-xl font-semibold mb-2 text-white">No hay publicaciones aún</h2>
       <p>Únete a comunidades para ver sus publicaciones aquí.</p>
-      <ion-button class="mt-4" routerLink="/home/communities" fill="outline">
+      <ion-button class="mt-4" routerLink="/home/communities" fill="outline" color="primary">
         Explorar Comunidades
       </ion-button>
     </div>
