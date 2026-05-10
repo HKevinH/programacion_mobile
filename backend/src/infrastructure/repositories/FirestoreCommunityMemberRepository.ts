@@ -1,0 +1,73 @@
+import * as admin from "firebase-admin";
+import { CommunityMember } from "domain/entities/CommunityMember";
+import { CommunityMemberRepository } from "domain/repositories/CommunityMemberRepository";
+
+export class FirestoreCommunityMemberRepository implements CommunityMemberRepository {
+  private readonly collection: admin.firestore.CollectionReference;
+
+  constructor(firestore: admin.firestore.Firestore) {
+    this.collection = firestore.collection("communityMembers");
+  }
+
+  async save(member: CommunityMember): Promise<void> {
+    const data = member.toPrimitives();
+    await this.collection.doc(member.id).set(
+      {
+        ...data,
+        joinedAt: admin.firestore.Timestamp.fromDate(data.joinedAt),
+        updatedAt: admin.firestore.Timestamp.fromDate(data.updatedAt),
+      },
+      { merge: true },
+    );
+  }
+
+  async findById(id: string): Promise<CommunityMember | null> {
+    const doc = await this.collection.doc(id).get();
+    if (!doc.exists) return null;
+    return this.toDomain(doc);
+  }
+
+  async findByCommunityId(communityId: string): Promise<CommunityMember[]> {
+    const snapshot = await this.collection
+      .where("communityId", "==", communityId)
+      .orderBy("joinedAt", "asc")
+      .get();
+    return snapshot.docs.map((doc) => this.toDomain(doc));
+  }
+
+  async findByUserId(userId: string): Promise<CommunityMember[]> {
+    const snapshot = await this.collection
+      .where("userId", "==", userId)
+      .get();
+    return snapshot.docs.map((doc) => this.toDomain(doc));
+  }
+
+  async findByCommunityAndUser(communityId: string, userId: string): Promise<CommunityMember | null> {
+    const snapshot = await this.collection
+      .where("communityId", "==", communityId)
+      .where("userId", "==", userId)
+      .limit(1)
+      .get();
+    if (snapshot.empty) return null;
+    return this.toDomain(snapshot.docs[0]);
+  }
+
+  private toDomain(doc: admin.firestore.DocumentSnapshot): CommunityMember {
+    const data = doc.data()!;
+
+    const toDate = (value: unknown): Date => {
+      if (value instanceof admin.firestore.Timestamp) return value.toDate();
+      return new Date(value as string | number | Date);
+    };
+
+    return CommunityMember.create({
+      id: doc.id,
+      communityId: data.communityId,
+      userId: data.userId,
+      role: data.role,
+      status: data.status,
+      joinedAt: toDate(data.joinedAt),
+      updatedAt: toDate(data.updatedAt),
+    });
+  }
+}

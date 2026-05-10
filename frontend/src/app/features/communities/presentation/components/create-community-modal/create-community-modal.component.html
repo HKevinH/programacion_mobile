@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Crear Comunidad</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding bg-gray-50">
+  <form (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <ion-item class="rounded-lg">
+      <ion-label position="stacked">Nombre <span class="text-red-500">*</span></ion-label>
+      <ion-input [(ngModel)]="name" name="name" required minlength="3" placeholder="Ej. Fútbol Mañanero"></ion-input>
+    </ion-item>
+
+    <ion-item class="rounded-lg">
+      <ion-label position="stacked">Descripción</ion-label>
+      <ion-textarea [(ngModel)]="description" name="description" placeholder="¿De qué trata esta comunidad?" rows="3"></ion-textarea>
+    </ion-item>
+
+    <ion-item class="rounded-lg">
+      <ion-label position="stacked">Privacidad</ion-label>
+      <ion-select [(ngModel)]="privacy" name="privacy">
+        <ion-select-option value="public">Pública (Cualquiera puede unirse)</ion-select-option>
+        <ion-select-option value="private">Privada (Requiere aprobación)</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-button type="submit" expand="block" class="mt-4" [disabled]="!name || name.length < 3 || loading">
+      <ion-spinner *ngIf="loading" name="crescent" class="mr-2"></ion-spinner>
+      {{ loading ? 'Creando...' : 'Crear Comunidad' }}
+    </ion-button>
+  </form>
+</ion-content>

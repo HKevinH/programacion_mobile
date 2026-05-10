@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mi Muro</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/communities">
+        <ion-icon name="search-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg-gray-50">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="p-4 max-w-3xl mx-auto">
+    <div *ngIf="loading" class="flex justify-center p-8">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!loading && posts.length === 0" class="text-center p-8 text-gray-500">
+      <ion-icon name="newspaper-outline" class="text-6xl mb-4"></ion-icon>
+      <h2 class="text-xl font-semibold mb-2">No hay publicaciones aún</h2>
+      <p>Únete a comunidades para ver sus publicaciones aquí.</p>
+      <ion-button class="mt-4" routerLink="/communities" fill="outline">
+        Explorar Comunidades
+      </ion-button>
+    </div>
+
+    <div *ngIf="!loading && posts.length > 0">
+      <app-community-post *ngFor="let post of posts" [post]="post"></app-community-post>
+    </div>
+  </div>
+</ion-content>

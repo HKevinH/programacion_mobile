@@ -13,9 +13,18 @@ const routes: Routes = [
   },
   {
     path: 'home',
-    loadChildren: () =>
-      import('./features/home/presentation/pages/home.module').then(m => m.HomePageModule),
-    canActivate: [AuthGuard],
+    loadChildren: () => import('./features/home/presentation/pages/home.module').then(m => m.HomePageModule),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'communities',
+    loadChildren: () => import('./features/communities/presentation/communities.module').then(m => m.CommunitiesModule),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'feed',
+    redirectTo: 'communities/feed',
+    pathMatch: 'full'
   },
   {
     path: 'chats',
