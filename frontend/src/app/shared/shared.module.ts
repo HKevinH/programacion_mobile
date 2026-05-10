@@ -9,6 +9,7 @@ import { AppShellModalComponent } from './components/app-shell-modal/app-shell-m
 import { SportMultiSelectComponent } from '../features/publications/presentation/components/sport-multi-select/sport-multi-select.component';
 import { ServiceMultiSelectComponent } from '../features/publications/presentation/components/service-multi-select/service-multi-select.component';
 import { MapPickerComponent } from '../features/publications/presentation/components/map-picker/map-picker.component';
+import { ColombianCurrencyPipe } from './pipes/colombian-currency.pipe';
 
 /**
  * SharedModule — shared components, directives, and pipes.
@@ -21,6 +22,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         FormsModule,
         ReactiveFormsModule,
         IonicModule,
+        ColombianCurrencyPipe
     ],
     exports: [
         CommonModule,
@@ -34,6 +36,7 @@ import { MapPickerComponent } from '../features/publications/presentation/compon
         SportMultiSelectComponent,
         ServiceMultiSelectComponent,
         MapPickerComponent,
+        ColombianCurrencyPipe
     ],
     declarations: [
         // Add shared components, pipes, and directives here

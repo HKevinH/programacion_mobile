@@ -17,16 +17,6 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'communities',
-    loadChildren: () => import('./features/communities/presentation/communities.module').then(m => m.CommunitiesModule),
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'feed',
-    redirectTo: 'communities/feed',
-    pathMatch: 'full'
-  },
-  {
     path: 'chats',
     redirectTo: 'home/chats',
     pathMatch: 'full',

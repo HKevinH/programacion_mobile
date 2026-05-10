@@ -23,10 +23,10 @@ export class FirestoreCommunityPostRepository implements CommunityPostRepository
   async findByCommunityId(communityId: string, limit: number = 50): Promise<CommunityPost[]> {
     const snapshot = await this.collection
       .where("communityId", "==", communityId)
-      .orderBy("createdAt", "desc")
-      .limit(limit)
       .get();
-    return snapshot.docs.map((doc) => this.toDomain(doc));
+    const posts = snapshot.docs.map((doc) => this.toDomain(doc));
+    posts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return posts.slice(0, limit);
   }
 
   async findByCommunityIds(communityIds: string[], limit: number = 50): Promise<CommunityPost[]> {
@@ -43,8 +43,6 @@ export class FirestoreCommunityPostRepository implements CommunityPostRepository
     for (const chunk of chunks) {
       const snapshot = await this.collection
         .where("communityId", "in", chunk)
-        .orderBy("createdAt", "desc")
-        .limit(limit)
         .get();
       allPosts = allPosts.concat(snapshot.docs.map((doc) => this.toDomain(doc)));
     }

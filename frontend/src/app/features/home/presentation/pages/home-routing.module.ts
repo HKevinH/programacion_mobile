@@ -55,6 +55,20 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'communities',
+        loadChildren: () =>
+          import('../../../communities/presentation/communities.module').then(
+            (m) => m.CommunitiesModule,
+          ),
+      },
+      {
+        path: 'feed',
+        loadChildren: () =>
+          import('../../../communities/presentation/pages/global-feed/global-feed.module').then(
+            (m) => m.GlobalFeedPageModule,
+          ),
+      },
+      {
         path: 'publications',
         loadChildren: () =>
           import('../../../publications/presentation/publications.module').then(

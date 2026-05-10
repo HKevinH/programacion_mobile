@@ -30,9 +30,9 @@ export class FirestoreCommunityMemberRepository implements CommunityMemberReposi
   async findByCommunityId(communityId: string): Promise<CommunityMember[]> {
     const snapshot = await this.collection
       .where("communityId", "==", communityId)
-      .orderBy("joinedAt", "asc")
       .get();
-    return snapshot.docs.map((doc) => this.toDomain(doc));
+    const members = snapshot.docs.map((doc) => this.toDomain(doc));
+    return members.sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
   }
 
   async findByUserId(userId: string): Promise<CommunityMember[]> {

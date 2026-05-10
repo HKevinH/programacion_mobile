@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { CommunitiesPage } from './communities.page';
+import { CommunityService } from '../../../application/community.service';
+import { CommunityRepository } from '../../../domain/repositories/community.repository';
+import { HttpCommunityRepository } from '../../../infrastructure/repositories/http-community.repository';
 
 @NgModule({
   imports: [
@@ -10,6 +13,10 @@ import { CommunitiesPage } from './communities.page';
     IonicModule,
     RouterModule.forChild([{ path: '', component: CommunitiesPage }])
   ],
-  declarations: [CommunitiesPage]
+  declarations: [CommunitiesPage],
+  providers: [
+    CommunityService,
+    { provide: CommunityRepository, useClass: HttpCommunityRepository }
+  ]
 })
 export class CommunitiesPageModule {}

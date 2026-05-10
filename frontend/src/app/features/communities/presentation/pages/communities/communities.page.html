@@ -1,7 +1,7 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/feed"></ion-back-button>
+      <ion-back-button defaultHref="/home/feed"></ion-back-button>
     </ion-buttons>
     <ion-title>Comunidades</ion-title>
     <ion-buttons slot="end">
@@ -26,7 +26,7 @@
     </div>
 
     <ion-list *ngIf="!loading && communities.length > 0" class="bg-transparent">
-      <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-100 shadow-sm" [routerLink]="['/communities', comm.id]">
+      <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-100 shadow-sm" [routerLink]="['/home/communities', comm.id]">
         <ion-avatar slot="start" class="bg-primary flex items-center justify-center">
           <span class="text-white font-bold">{{ comm.name.charAt(0).toUpperCase() }}</span>
         </ion-avatar>

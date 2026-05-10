@@ -8,7 +8,7 @@ import { environment } from '../../../../../environments/environment';
 
 @Injectable()
 export class HttpCommunityRepository implements CommunityRepository {
-  private readonly baseUrl = `${environment.apiUrl}/api/communities`;
+  private readonly baseUrl = `${environment.apiUrl}/communities`;
 
   constructor(private http: HttpClient) {}
 
