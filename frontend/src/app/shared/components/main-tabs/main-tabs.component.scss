@@ -132,6 +132,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .landlord-fab__backdrop {
@@ -230,6 +232,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .athlete-fab__fab {
@@ -265,6 +269,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .admin-fab__fab {
@@ -301,6 +307,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .social-fab__fab {

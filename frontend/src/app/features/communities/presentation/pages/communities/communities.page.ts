@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActionSheetController, ModalController } from '@ionic/angular';
 import { CommunityService } from '../../../application/community.service';
@@ -7,7 +7,8 @@ import { CreateCommunityModalComponent } from '../../components/create-community
 import { CreateGroupModalComponent } from '../../../../groups/presentation/components/create-group-modal/create-group-modal.component';
 import { GroupState } from '../../../../groups/presentation/state/group.state';
 import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-communities',
@@ -21,7 +22,9 @@ export class CommunitiesPage implements OnInit {
   
   readonly groups$ = this.groupState.groups$;
   readonly isLoadingGroups$ = this.groupState.isLoading$;
-  readonly sports$ = this.getSportsUseCase.execute();
+  readonly sports$ = this.getSportsUseCase.execute().pipe(
+    catchError(() => of([]))
+  );
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -30,7 +33,8 @@ export class CommunitiesPage implements OnInit {
     private getSportsUseCase: GetSportsUseCase,
     private modalCtrl: ModalController,
     private actionSheetCtrl: ActionSheetController,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -47,8 +51,9 @@ export class CommunitiesPage implements OnInit {
     this.destroy$.complete();
   }
 
-  segmentChanged(event: any) {
-    this.selectedSegment = event.detail.value;
+  segmentChanged(value: string) {
+    this.selectedSegment = value as any;
+    this.cdr.detectChanges();
   }
 
   openGroup(groupId: string) {

@@ -1,13 +1,14 @@
 <app-main-header></app-main-header>
 
-<ion-content class="app-page-content bg-gray-900">
+<ion-content class="app-page-content">
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
   <div class="app-page-container pt-4">
     <div class="px-4 mb-4">
-      <ion-segment [value]="selectedSegment" (ionChange)="segmentChanged($event)" mode="ios" class="app-segment">
+      <!-- Use ngModel for guaranteed two-way binding and immediate visual update -->
+      <ion-segment [(ngModel)]="selectedSegment" (ngModelChange)="segmentChanged($event)" mode="ios" class="app-segment">
         <ion-segment-button value="communities">
           <ion-label>Comunidades</ion-label>
         </ion-segment-button>
@@ -18,7 +19,11 @@
     </div>
 
     <div class="px-4">
-      <ion-searchbar *ngIf="selectedSegment === 'communities'" placeholder="Buscar comunidades..." (ionInput)="onSearch($event)" class="app-searchbar"></ion-searchbar>
+      <ion-searchbar *ngIf="selectedSegment === 'communities'" 
+        placeholder="Buscar comunidades..." 
+        (ionInput)="onSearch($event)" 
+        class="app-searchbar mb-4">
+      </ion-searchbar>
     </div>
 
     <!-- Communities List -->
@@ -27,24 +32,30 @@
         <ion-spinner name="crescent"></ion-spinner>
       </div>
 
-      <div *ngIf="!loading && communities.length === 0" class="text-center p-8 text-gray-400">
-        <p>No se encontraron comunidades.</p>
+      <div *ngIf="!loading && communities.length === 0" class="app-empty-state">
+        <div class="app-empty-state-icon">
+          <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <h2 class="app-empty-state-title">No hay comunidades</h2>
+        <p class="app-empty-state-description">Sé el primero en crear una comunidad para tu zona.</p>
       </div>
 
-      <ion-list *ngIf="!loading && communities.length > 0" class="bg-transparent">
-        <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-700 shadow-sm bg-gray-800" [routerLink]="['/home/communities', comm.id]">
-          <ion-avatar slot="start" class="bg-primary flex items-center justify-center">
-            <span class="text-white font-bold">{{ comm.name.charAt(0).toUpperCase() }}</span>
-          </ion-avatar>
-          <ion-label>
-            <h2 class="font-bold text-white">{{ comm.name }}</h2>
-            <p class="text-gray-400 line-clamp-1">{{ comm.description }}</p>
-          </ion-label>
-          <ion-badge slot="end" [color]="comm.privacy === 'public' ? 'success' : 'warning'">
+      <div *ngIf="!loading && communities.length > 0" class="px-4 pb-8">
+        <div *ngFor="let comm of communities" 
+          class="app-card mb-3 p-3 flex items-center gap-3" 
+          [routerLink]="['/home/communities', comm.id]">
+          <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xl shadow-lg">
+            {{ comm.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="flex-grow">
+            <h2 class="font-bold text-white text-lg m-0">{{ comm.name }}</h2>
+            <p class="text-gray-400 text-sm line-clamp-1 m-0">{{ comm.description }}</p>
+          </div>
+          <ion-badge [color]="comm.privacy === 'public' ? 'success' : 'warning'" class="rounded-full px-3">
             {{ comm.privacy === 'public' ? 'Pública' : 'Privada' }}
           </ion-badge>
-        </ion-item>
-      </ion-list>
+        </div>
+      </div>
     </ng-container>
 
     <!-- Groups List -->
@@ -53,22 +64,24 @@
         <ion-spinner name="crescent"></ion-spinner>
       </div>
 
-      <div *ngIf="!(isLoadingGroups$ | async) && (groups$ | async)?.length === 0" class="text-center p-8 text-gray-400">
-        <p>No tienes grupos deportivos.</p>
-      </div>
+      <ng-container *ngIf="(groups$ | async) as myGroups">
+        <div *ngIf="!(isLoadingGroups$ | async) && myGroups.length === 0" class="app-empty-state">
+          <div class="app-empty-state-icon">
+            <ion-icon name="trophy-outline"></ion-icon>
+          </div>
+          <h2 class="app-empty-state-title">Sin grupos</h2>
+          <p class="app-empty-state-description">Crea un grupo para organizar tus partidos.</p>
+        </div>
 
-      <div *ngIf="(groups$ | async) as myGroups" class="px-4">
-        <div *ngIf="(sports$ | async) as mySports">
+        <div *ngIf="myGroups.length > 0" class="px-4 pb-8">
           <app-group-card
             *ngFor="let group of myGroups"
             [group]="group"
-            [sports]="mySports"
+            [sports]="(sports$ | async) || []"
             (open)="openGroup($event)"
           ></app-group-card>
         </div>
-      </div>
+      </ng-container>
     </ng-container>
   </div>
-
-
 </ion-content>

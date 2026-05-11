@@ -9,10 +9,17 @@ import { CommunityService } from '../../../application/community.service';
 import { CommunityRepository } from '../../../domain/repositories/community.repository';
 import { HttpCommunityRepository } from '../../../infrastructure/repositories/http-community.repository';
 
+import { FormsModule } from '@angular/forms';
+
+import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
+import { SportRepository } from '../../../../publications/domain/repositories/sport.repository';
+import { HttpSportRepository } from '../../../../publications/infrastructure/repositories/http-sport.repository';
+
 @NgModule({
   imports: [
     CommonModule,
     IonicModule,
+    FormsModule,
     SharedModule,
     GroupsComponentsModule,
     RouterModule.forChild([{ path: '', component: CommunitiesPage }])
@@ -20,7 +27,9 @@ import { HttpCommunityRepository } from '../../../infrastructure/repositories/ht
   declarations: [CommunitiesPage],
   providers: [
     CommunityService,
-    { provide: CommunityRepository, useClass: HttpCommunityRepository }
+    { provide: CommunityRepository, useClass: HttpCommunityRepository },
+    GetSportsUseCase,
+    { provide: SportRepository, useClass: HttpSportRepository }
   ]
 })
 export class CommunitiesPageModule {}

@@ -356,11 +356,6 @@ ion-toast.app-push-toast::part(button) {
     padding-right: 16px;
 }
 
-.px-2 {
-    padding-left: 16px;
-    padding-right: 16px;
-}
-
 // ──────────────────────────────────────────────
 // Social Feed & Premium UI Utilities
 // ──────────────────────────────────────────────
@@ -374,5 +369,43 @@ ion-toast.app-push-toast::part(button) {
     ion-skeleton-text {
         --background: var(--app-border);
         --background-focused: var(--app-surface-hover);
+    }
+}
+
+// ──────────────────────────────────────────────
+// Segment & Searchbar Premium Styles
+// ──────────────────────────────────────────────
+
+.app-segment {
+    --background: rgba(var(--ion-color-step-100-rgb), 0.5);
+    background: var(--background);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 8px;
+    
+    ion-segment-button {
+        --indicator-color: var(--app-surface-hover);
+        --color: var(--app-text-secondary);
+        --color-checked: var(--app-text-primary);
+        --border-radius: 10px;
+        font-weight: 600;
+        min-height: 40px;
+        transition: all 0.2s ease;
+        
+        &::part(indicator-background) {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    }
+}
+
+.app-searchbar {
+    --background: var(--app-surface);
+    --border-radius: 14px;
+    --box-shadow: var(--app-shadow-soft);
+    padding-left: 0;
+    padding-right: 0;
+    
+    &::part(container) {
+        border: 1px solid var(--app-border);
     }
 }

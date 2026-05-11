@@ -3,8 +3,7 @@
   <ion-tab-bar slot="bottom" class="app-tab-bar" role="navigation" aria-label="Navegación principal"
     [style.display]="showTabs() ? 'flex' : 'none'">
     @for (tab of (tabs$ | async); track trackByTab($index, tab)) {
-      <ion-tab-button class="app-tab-button" [tab]="tab.tab"
-        [attr.aria-label]="tab.label">
+      <ion-tab-button class="app-tab-button" [tab]="tab.tab">
         <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
         <ion-label>{{ tab.label }}</ion-label>
       </ion-tab-button>
@@ -33,8 +32,7 @@
       }
 
       <ion-fab class="landlord-fab__fab" aria-label="Menú de arrendador">
-        <ion-fab-button class="landlord-fab__trigger" (click)="toggleLandlordMenu()"
-          [attr.aria-expanded]="isLandlordMenuOpen" [attr.aria-label]="isLandlordMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+        <ion-fab-button class="landlord-fab__trigger" (click)="toggleLandlordMenu()">
           <ion-icon [name]="isLandlordMenuOpen ? 'close' : 'add'" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
@@ -74,8 +72,7 @@
       }
 
       <ion-fab class="admin-fab__fab">
-        <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()"
-          [attr.aria-expanded]="isAdminMenuOpen" [attr.aria-label]="isAdminMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+        <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()">
           <ion-icon [name]="isAdminMenuOpen ? 'close' : 'shield-checkmark-outline'" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
