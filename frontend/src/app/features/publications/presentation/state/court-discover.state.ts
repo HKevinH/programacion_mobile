@@ -33,25 +33,11 @@ export class CourtDiscoverState {
   private readonly stateSubject = new BehaviorSubject<CourtDiscoverStateModel>(initialState);
   readonly state$ = this.stateSubject.asObservable();
 
-  readonly courts$: Observable<Court[]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.courts));
-  });
-
-  readonly isLoading$: Observable<boolean> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.isLoading));
-  });
-
-  readonly personalizationApplied$: Observable<boolean> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.personalizationApplied));
-  });
-
-  readonly profileHints$: Observable<CourtDiscoverStateModel["profileHints"]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.profileHints));
-  });
-
-  readonly error$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.error));
-  });
+  readonly courts$ = this.state$.pipe(map(s => s.courts));
+  readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+  readonly personalizationApplied$ = this.state$.pipe(map(s => s.personalizationApplied));
+  readonly profileHints$ = this.state$.pipe(map(s => s.profileHints));
+  readonly error$ = this.state$.pipe(map(s => s.error));
 
   constructor(private readonly getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase) {}
 

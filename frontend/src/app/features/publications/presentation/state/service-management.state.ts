@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { CreateCourtServiceUseCase, GetCourtServicesUseCase, DeleteCourtServiceUseCase } from '../../application/use-cases/court-services.use-cases';
 import { CourtService } from '../../domain/entities/court-service.entity';
 
@@ -23,21 +23,10 @@ export class ServiceManagementState {
   private readonly stateSubject = new BehaviorSubject<ServiceManagementStateModel>(initialState);
   readonly state$ = this.stateSubject.asObservable();
 
-  readonly services$: Observable<CourtService[]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.services));
-  });
-
-  readonly isLoading$: Observable<boolean> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.isLoading));
-  });
-
-  readonly error$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.error));
-  });
-
-  readonly successMessage$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.successMessage));
-  });
+  readonly services$ = this.state$.pipe(map(s => s.services));
+  readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+  readonly error$ = this.state$.pipe(map(s => s.error));
+  readonly successMessage$ = this.state$.pipe(map(s => s.successMessage));
 
   constructor(
     private readonly createServiceUseCase: CreateCourtServiceUseCase,
