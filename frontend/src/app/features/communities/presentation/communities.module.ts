@@ -8,7 +8,7 @@ import { CommunityRepository } from '../domain/repositories/community.repository
 import { HttpCommunityRepository } from '../infrastructure/repositories/http-community.repository';
 
 @NgModule({
-  declarations: [CreateCommunityModalComponent],
+  declarations: [],
   imports: [
     CommonModule,
     FormsModule,

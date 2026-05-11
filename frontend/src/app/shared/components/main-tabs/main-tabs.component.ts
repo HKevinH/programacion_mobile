@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
 import { ActionSheetController, ModalController } from '@ionic/angular';
-import { CreateCommunityModalComponent } from 'src/app/features/communities/presentation/components/create-community-modal/create-community-modal.component';
-import { CreateGroupModalComponent } from 'src/app/features/groups/presentation/components/create-group-modal/create-group-modal.component';
+import { CreateCommunityModalComponent } from '../../../features/communities/presentation/components/create-community-modal/create-community-modal.component';
+import { CreateGroupModalComponent } from '../../../features/groups/presentation/components/create-group-modal/create-group-modal.component';
 import { filter, map } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
 import { AuthState } from '../../../features/auth/presentation/state/auth.state';
