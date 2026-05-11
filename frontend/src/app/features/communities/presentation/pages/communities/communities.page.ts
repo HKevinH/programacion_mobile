@@ -18,10 +18,6 @@ import { catchError } from 'rxjs/operators';
 export class CommunitiesPage implements OnInit {
   communities: Community[] = [];
   loading = true;
-  selectedSegment: 'communities' | 'groups' = 'communities';
-  
-  readonly groups$ = this.groupState.groups$;
-  readonly isLoadingGroups$ = this.groupState.isLoading$;
   readonly sports$ = this.getSportsUseCase.execute().pipe(
     catchError(() => of([]))
   );
@@ -43,7 +39,6 @@ export class CommunitiesPage implements OnInit {
 
   ionViewWillEnter() {
     this.loadCommunities();
-    this.groupState.loadMyGroups().pipe(takeUntil(this.destroy$)).subscribe();
   }
 
   ngOnDestroy() {
@@ -51,14 +46,6 @@ export class CommunitiesPage implements OnInit {
     this.destroy$.complete();
   }
 
-  segmentChanged(value: string) {
-    this.selectedSegment = value as any;
-    this.cdr.detectChanges();
-  }
-
-  openGroup(groupId: string) {
-    this.router.navigate(['/home/groups', groupId]);
-  }
 
   loadCommunities(query?: string) {
     this.loading = true;

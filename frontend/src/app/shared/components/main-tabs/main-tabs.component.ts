@@ -3,7 +3,7 @@ import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
 import { ActionSheetController, ModalController } from '@ionic/angular';
 import { CreateCommunityModalComponent } from '../../../features/communities/presentation/components/create-community-modal/create-community-modal.component';
 import { CreateGroupModalComponent } from '../../../features/groups/presentation/components/create-group-modal/create-group-modal.component';
-import { filter, map } from 'rxjs';
+import { combineLatest, filter, map, startWith } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
 import { AuthState } from '../../../features/auth/presentation/state/auth.state';
 import { AppTabConfig, RolePermissionService } from '../../../core/services/role-permission.service';
@@ -22,8 +22,29 @@ import { AppTabConfig, RolePermissionService } from '../../../core/services/role
 export class MainTabsComponent implements OnInit {
 
     showTabs = this.tabState._showTabs.asReadonly();
-    readonly tabs$ = this.authState.user$.pipe(
-        map((user) => this.rolePermissionService.getTabsForRole(user?.role)),
+    readonly tabs$ = combineLatest([
+        this.authState.user$.pipe(map((user) => this.rolePermissionService.getTabsForRole(user?.role))),
+        this.router.events.pipe(
+            filter(event => event instanceof NavigationEnd),
+            startWith(null),
+            map(() => this.router.url)
+        )
+    ]).pipe(
+        map(([tabs, url]) => {
+            return tabs.map(tab => {
+                // Mutate the "communities/groups" tab based on current URL
+                if (tab.tab === 'communities' || tab.tab === 'groups') {
+                    const isGroups = url?.includes('/home/groups');
+                    return {
+                        ...tab,
+                        tab: isGroups ? 'groups' : 'communities',
+                        label: isGroups ? 'Grupos' : 'Comunidades',
+                        icon: 'people-outline'
+                    };
+                }
+                return tab;
+            });
+        })
     );
     readonly showLandlordFab$ = this.authState.user$.pipe(
         map((user) => this.rolePermissionService.canSeeLandlordFab(user?.role)),
@@ -79,8 +100,8 @@ export class MainTabsComponent implements OnInit {
         return false;
     }
 
-    trackByTab(_index: number, tab: AppTabConfig): string {
-        return tab.tab;
+    trackByTab(index: number, _tab: AppTabConfig): number {
+        return index;
     }
 
     toggleLandlordMenu(): void {

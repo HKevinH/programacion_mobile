@@ -27,23 +27,7 @@
     gap: 10px;
 }
 
-.discover__assistant-btn {
-    margin-top: 12px;
-    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
-    border-radius: 999px;
-    background: rgba(var(--ion-color-primary-rgb), 0.08);
-    color: var(--ion-color-primary);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    font-size: 12px;
-    font-weight: 700;
 
-    ion-icon {
-        font-size: 16px;
-    }
-}
 
 // ─── Section Headers ───
 .discover__header,
@@ -496,6 +480,7 @@
 // ─── Discover Actions & Filters ───
 .discover__actions {
   display: flex;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 20px;
@@ -506,8 +491,11 @@
 .discover__filter-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
+  height: 44px;
+  padding: 0 20px;
+  box-sizing: border-box;
   border: none;
   border-radius: 999px;
   font-weight: 700;
