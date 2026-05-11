@@ -1,8 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { ActionSheetController, ModalController } from '@ionic/angular';
 import { CommunityService } from '../../../application/community.service';
 import { Community } from '../../../domain/entities/community.entity';
 import { CreateCommunityModalComponent } from '../../components/create-community-modal/create-community-modal.component';
+import { CreateGroupModalComponent } from '../../../../groups/presentation/components/create-group-modal/create-group-modal.component';
+import { GroupState } from '../../../../groups/presentation/state/group.state';
+import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-communities',
@@ -12,10 +17,20 @@ import { CreateCommunityModalComponent } from '../../components/create-community
 export class CommunitiesPage implements OnInit {
   communities: Community[] = [];
   loading = true;
+  selectedSegment: 'communities' | 'groups' = 'communities';
+  
+  readonly groups$ = this.groupState.groups$;
+  readonly isLoadingGroups$ = this.groupState.isLoading$;
+  readonly sports$ = this.getSportsUseCase.execute();
+  private destroy$ = new Subject<void>();
 
   constructor(
     private communityService: CommunityService,
-    private modalCtrl: ModalController
+    private groupState: GroupState,
+    private getSportsUseCase: GetSportsUseCase,
+    private modalCtrl: ModalController,
+    private actionSheetCtrl: ActionSheetController,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -24,6 +39,20 @@ export class CommunitiesPage implements OnInit {
 
   ionViewWillEnter() {
     this.loadCommunities();
+    this.groupState.loadMyGroups().pipe(takeUntil(this.destroy$)).subscribe();
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  segmentChanged(event: any) {
+    this.selectedSegment = event.detail.value;
+  }
+
+  openGroup(groupId: string) {
+    this.router.navigate(['/home/groups', groupId]);
   }
 
   loadCommunities(query?: string) {
@@ -58,7 +87,36 @@ export class CommunitiesPage implements OnInit {
     });
   }
 
-  async openCreateModal() {
+  async openCreateMenu() {
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: '¿Qué deseas crear?',
+      cssClass: 'app-action-sheet',
+      buttons: [
+        {
+          text: 'Nueva Comunidad',
+          icon: 'people-outline',
+          handler: () => {
+            this.openCreateCommunityModal();
+          }
+        },
+        {
+          text: 'Nuevo Grupo Deportivo',
+          icon: 'trophy-outline',
+          handler: () => {
+            this.openCreateGroupModal();
+          }
+        },
+        {
+          text: 'Cancelar',
+          icon: 'close',
+          role: 'cancel'
+        }
+      ]
+    });
+    await actionSheet.present();
+  }
+
+  async openCreateCommunityModal() {
     const modal = await this.modalCtrl.create({
       component: CreateCommunityModalComponent
     });
@@ -67,5 +125,14 @@ export class CommunitiesPage implements OnInit {
     if (data) {
       this.loadCommunities();
     }
+  }
+
+  async openCreateGroupModal() {
+    const modal = await this.modalCtrl.create({
+      component: CreateGroupModalComponent
+    });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    // If we wanted to refresh a group list here, we would
   }
 }

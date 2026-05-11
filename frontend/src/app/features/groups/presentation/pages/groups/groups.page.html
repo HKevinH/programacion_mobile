@@ -1,4 +1,4 @@
-﻿<app-main-header></app-main-header>
+<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="groups-content app-page-content">
   <div class="app-page-container">
@@ -60,52 +60,4 @@
   </div>
 </ion-content>
 
-<ion-modal [isOpen]="isCreateModalOpen" (didDismiss)="closeCreateModal()">
-  <ng-template>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Crear Grupo</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="closeCreateModal()">Cerrar</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="create-group-modal">
-      <form [formGroup]="createForm" (ngSubmit)="createGroup()">
-        <ion-item lines="none">
-          <ion-label position="stacked">Nombre</ion-label>
-          <ion-input formControlName="name" placeholder="Partido de Tenis Viernes"></ion-input>
-        </ion-item>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Descripción (opcional)</ion-label>
-          <ion-textarea formControlName="description" autoGrow="true"></ion-textarea>
-        </ion-item>
-
-        <ion-item lines="none">
-          <ion-label position="stacked">Deporte</ion-label>
-          <ion-select formControlName="sportId" interface="popover" placeholder="Selecciona deporte">
-            @for (sport of (sports$ | async); track trackBySportId($index, sport)) {
-              <ion-select-option [value]="sport.id">
-                {{ sport.name }}
-              </ion-select-option>
-            }
-          </ion-select>
-        </ion-item>
-
-        <ion-item lines="none">
-          <ion-label position="stacked">Fecha y hora</ion-label>
-          <ion-datetime
-            formControlName="eventDateTime"
-            presentation="date-time"
-            [preferWheel]="true"
-          ></ion-datetime>
-        </ion-item>
-
-        <ion-button expand="block" type="submit" [disabled]="createForm.invalid">
-          Crear grupo
-        </ion-button>
-      </form>
-    </ion-content>
-  </ng-template>
-</ion-modal>

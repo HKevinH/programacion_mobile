@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
+import { ActionSheetController, ModalController } from '@ionic/angular';
+import { CreateCommunityModalComponent } from 'src/app/features/communities/presentation/components/create-community-modal/create-community-modal.component';
+import { CreateGroupModalComponent } from 'src/app/features/groups/presentation/components/create-group-modal/create-group-modal.component';
 import { filter, map } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
 import { AuthState } from '../../../features/auth/presentation/state/auth.state';
@@ -33,12 +36,15 @@ export class MainTabsComponent implements OnInit {
     );
     isLandlordMenuOpen = false;
     isAdminMenuOpen = false;
+    hideGlobalFab = false;
 
     constructor(
         private tabState: TabsService,
         private readonly authState: AuthState,
         private readonly rolePermissionService: RolePermissionService,
         private readonly router: Router,
+        private readonly modalCtrl: ModalController,
+        private readonly actionSheetCtrl: ActionSheetController
     ) { }
 
     ngOnInit(): void {
@@ -52,6 +58,10 @@ export class MainTabsComponent implements OnInit {
             } else {
                 this.tabState.show();
             }
+
+            // Hide global FABs on social routes where we have local FABs
+            const url = this.router.url;
+            this.hideGlobalFab = url.includes('/home/communities') || url.includes('/home/feed');
         });
     }
 
@@ -87,5 +97,55 @@ export class MainTabsComponent implements OnInit {
 
     closeAdminMenu(): void {
         this.isAdminMenuOpen = false;
+    }
+
+    async openSocialCreateMenu() {
+        const actionSheet = await this.actionSheetCtrl.create({
+            header: '¿Qué deseas crear?',
+            cssClass: 'app-action-sheet',
+            buttons: [
+                {
+                    text: 'Nueva Comunidad',
+                    icon: 'people-outline',
+                    handler: () => {
+                        this.openCreateCommunityModal();
+                    }
+                },
+                {
+                    text: 'Nuevo Grupo Deportivo',
+                    icon: 'trophy-outline',
+                    handler: () => {
+                        this.openCreateGroupModal();
+                    }
+                },
+                {
+                    text: 'Cancelar',
+                    icon: 'close',
+                    role: 'cancel'
+                }
+            ]
+        });
+        await actionSheet.present();
+    }
+
+    private async openCreateCommunityModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateCommunityModalComponent
+        });
+        await modal.present();
+        const { data } = await modal.onDidDismiss();
+        if (data) {
+            // Logic to refresh if needed, but communities usually reload on enter
+            if (this.router.url.includes('/home/communities')) {
+                // We could emit an event here if we had a shared service for refreshing
+            }
+        }
+    }
+
+    private async openCreateGroupModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateGroupModalComponent
+        });
+        await modal.present();
     }
 }

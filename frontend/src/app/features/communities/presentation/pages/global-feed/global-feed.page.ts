@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommunityService } from '../../../application/community.service';
 import { CommunityPost } from '../../../domain/entities/community-post.entity';
+import { ActionSheetController, ModalController } from '@ionic/angular';
+import { CreateCommunityModalComponent } from '../../components/create-community-modal/create-community-modal.component';
+import { CreateGroupModalComponent } from '../../../../groups/presentation/components/create-group-modal/create-group-modal.component';
 
 @Component({
   selector: 'app-global-feed',
@@ -11,7 +14,11 @@ export class GlobalFeedPage implements OnInit {
   posts: CommunityPost[] = [];
   loading = true;
 
-  constructor(private communityService: CommunityService) {}
+  constructor(
+    private communityService: CommunityService,
+    private actionSheetCtrl: ActionSheetController,
+    private modalCtrl: ModalController
+  ) {}
 
   ngOnInit() {
     this.loadFeed();
@@ -40,5 +47,51 @@ export class GlobalFeedPage implements OnInit {
 
   doRefresh(event: any) {
     this.loadFeed(event);
+  }
+
+  async openCreateMenu() {
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: '¿Qué deseas crear?',
+      cssClass: 'app-action-sheet',
+      buttons: [
+        {
+          text: 'Nueva Comunidad',
+          icon: 'people-outline',
+          handler: () => {
+            this.openCreateCommunityModal();
+          }
+        },
+        {
+          text: 'Nuevo Grupo Deportivo',
+          icon: 'trophy-outline',
+          handler: () => {
+            this.openCreateGroupModal();
+          }
+        },
+        {
+          text: 'Cancelar',
+          icon: 'close',
+          role: 'cancel'
+        }
+      ]
+    });
+    await actionSheet.present();
+  }
+
+  async openCreateCommunityModal() {
+    const modal = await this.modalCtrl.create({
+      component: CreateCommunityModalComponent
+    });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    // Communities load from feed automatically or we can trigger refresh
+    if (data) this.loadFeed();
+  }
+
+  async openCreateGroupModal() {
+    const modal = await this.modalCtrl.create({
+      component: CreateGroupModalComponent
+    });
+    await modal.present();
   }
 }

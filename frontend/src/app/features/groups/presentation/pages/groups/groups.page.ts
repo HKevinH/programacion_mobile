@@ -6,6 +6,8 @@ import { GetSportsUseCase } from '../../../../publications/application/use-cases
 import { Sport } from '../../../../publications/domain/entities/sport.entity';
 import { Group } from '../../../domain/entities/group.entity';
 import { GroupState } from '../../state/group.state';
+import { CreateGroupModalComponent } from '../../components/create-group-modal/create-group-modal.component';
+import { ModalController } from '@ionic/angular';
 
 @Component({
     selector: 'app-groups',
@@ -29,6 +31,7 @@ export class GroupsPage implements OnInit, OnDestroy {
         private readonly getSportsUseCase: GetSportsUseCase,
         private readonly fb: FormBuilder,
         private readonly router: Router,
+        private readonly modalCtrl: ModalController
     ) { }
 
     ngOnInit(): void {
@@ -51,34 +54,23 @@ export class GroupsPage implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
-    openCreateModal(): void {
-        this.isCreateModalOpen = true;
-        this.groupState.clearMessages();
+    async openCreateModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateGroupModalComponent
+        });
+        await modal.present();
+        const { data } = await modal.onDidDismiss();
+        if (data) {
+            this.groupState.loadMyGroups().pipe(takeUntil(this.destroy$)).subscribe();
+        }
     }
 
     closeCreateModal(): void {
-        this.isCreateModalOpen = false;
-        this.createForm.reset();
+        // This is now handled by the modal component itself
     }
 
     createGroup(): void {
-        if (this.createForm.invalid) {
-            this.createForm.markAllAsTouched();
-            return;
-        }
-
-        const { name, description, sportId, eventDateTime } = this.createForm.value;
-        this.groupState
-            .createGroup({
-                name,
-                description: description?.trim() || undefined,
-                sportId,
-                eventDateTime: new Date(eventDateTime).toISOString(),
-            })
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-                next: () => this.closeCreateModal(),
-            });
+        // Handled in modal
     }
 
     openGroup(groupId: string): void {

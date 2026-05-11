@@ -27,7 +27,9 @@ const initialState: GroupStateModel = {
     successMessage: null,
 };
 
-@Injectable()
+@Injectable({
+    providedIn: 'root',
+})
 export class GroupState {
     private readonly stateSubject = new BehaviorSubject<GroupStateModel>(initialState);
     readonly state$ = this.stateSubject.asObservable();

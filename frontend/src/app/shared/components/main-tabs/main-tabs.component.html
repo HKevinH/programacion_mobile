@@ -10,7 +10,7 @@
     }
   </ion-tab-bar>
 
-  @if (showLandlordFab$ | async) {
+  @if ((showLandlordFab$ | async) && !hideGlobalFab) {
     <div class="landlord-fab-wrap" role="navigation" aria-label="Opciones de arrendador" [style.display]="showTabs() ? 'block' : 'none'">
 
       @if (isLandlordMenuOpen) {
@@ -40,7 +40,7 @@
     </div>
   }
 
-  @if (showAthleteReservationsFab$ | async) {
+  @if ((showAthleteReservationsFab$ | async) && !hideGlobalFab) {
     <div class="athlete-fab-wrap" role="navigation" aria-label="Acceso a mis reservas" [style.display]="showTabs() ? 'block' : 'none'">
       <ion-fab class="athlete-fab__fab">
         <ion-fab-button class="athlete-fab__trigger" routerLink="/home/publications/reservations/mine"
@@ -51,7 +51,7 @@
     </div>
   }
 
-  @if (showAdminSportFab$ | async) {
+  @if ((showAdminSportFab$ | async) && !hideGlobalFab) {
     <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin" [style.display]="showTabs() ? 'block' : 'none'">
       
       @if (isAdminMenuOpen) {
@@ -76,6 +76,16 @@
         <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()"
           [attr.aria-expanded]="isAdminMenuOpen" [attr.aria-label]="isAdminMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
           <ion-icon [name]="isAdminMenuOpen ? 'close' : 'shield-checkmark-outline'" aria-hidden="true"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+    </div>
+  }
+  @if (hideGlobalFab) {
+    <div class="social-fab-wrap" role="navigation" aria-label="Opciones sociales" [style.display]="showTabs() ? 'block' : 'none'">
+      <ion-fab class="social-fab__fab">
+        <ion-fab-button class="social-fab__trigger" (click)="openSocialCreateMenu()"
+          aria-label="Crear comunidad o grupo">
+          <ion-icon name="add" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
     </div>

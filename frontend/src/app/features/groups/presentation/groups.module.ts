@@ -9,6 +9,7 @@ import { GroupDetailPage } from './pages/group-detail/group-detail.page';
 import { GroupCardComponent } from './components/group-card/group-card.component';
 import { MemberSelectorComponent } from './components/member-selector/member-selector.component';
 import { AttendanceStatusComponent } from './components/attendance-status/attendance-status.component';
+import { CreateGroupModalComponent } from './components/create-group-modal/create-group-modal.component';
 import { GroupRepository } from '../domain/repositories/group.repository';
 import { HttpGroupRepository } from '../infrastructure/repositories/http-group.repository';
 import { GroupState } from './state/group.state';
@@ -40,6 +41,11 @@ const routes: Routes = [
         GroupCardComponent,
         MemberSelectorComponent,
         AttendanceStatusComponent,
+        CreateGroupModalComponent,
+    ],
+    exports: [
+        CreateGroupModalComponent,
+        GroupCardComponent,
     ],
     imports: [
         CommonModule,

@@ -6,36 +6,69 @@
   </ion-refresher>
 
   <div class="app-page-container pt-4">
+    <div class="px-4 mb-4">
+      <ion-segment [value]="selectedSegment" (ionChange)="segmentChanged($event)" mode="ios" class="app-segment">
+        <ion-segment-button value="communities">
+          <ion-label>Comunidades</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="groups">
+          <ion-label>Mis Grupos</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
     <div class="px-4">
-      <ion-searchbar placeholder="Buscar comunidades..." (ionInput)="onSearch($event)" class="app-searchbar"></ion-searchbar>
-    </div>
-    <div *ngIf="loading" class="flex justify-center p-8">
-      <ion-spinner name="crescent"></ion-spinner>
+      <ion-searchbar *ngIf="selectedSegment === 'communities'" placeholder="Buscar comunidades..." (ionInput)="onSearch($event)" class="app-searchbar"></ion-searchbar>
     </div>
 
-    <div *ngIf="!loading && communities.length === 0" class="text-center p-8 text-gray-400">
-      <p>No se encontraron comunidades.</p>
-    </div>
+    <!-- Communities List -->
+    <ng-container *ngIf="selectedSegment === 'communities'">
+      <div *ngIf="loading" class="flex justify-center p-8">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
 
-    <ion-list *ngIf="!loading && communities.length > 0" class="bg-transparent">
-      <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-700 shadow-sm bg-gray-800" [routerLink]="['/home/communities', comm.id]">
-        <ion-avatar slot="start" class="bg-primary flex items-center justify-center">
-          <span class="text-white font-bold">{{ comm.name.charAt(0).toUpperCase() }}</span>
-        </ion-avatar>
-        <ion-label>
-          <h2 class="font-bold text-white">{{ comm.name }}</h2>
-          <p class="text-gray-400 line-clamp-1">{{ comm.description }}</p>
-        </ion-label>
-        <ion-badge slot="end" [color]="comm.privacy === 'public' ? 'success' : 'warning'">
-          {{ comm.privacy === 'public' ? 'Pública' : 'Privada' }}
-        </ion-badge>
-      </ion-item>
-    </ion-list>
+      <div *ngIf="!loading && communities.length === 0" class="text-center p-8 text-gray-400">
+        <p>No se encontraron comunidades.</p>
+      </div>
+
+      <ion-list *ngIf="!loading && communities.length > 0" class="bg-transparent">
+        <ion-item *ngFor="let comm of communities" class="mb-2 rounded-lg border border-gray-700 shadow-sm bg-gray-800" [routerLink]="['/home/communities', comm.id]">
+          <ion-avatar slot="start" class="bg-primary flex items-center justify-center">
+            <span class="text-white font-bold">{{ comm.name.charAt(0).toUpperCase() }}</span>
+          </ion-avatar>
+          <ion-label>
+            <h2 class="font-bold text-white">{{ comm.name }}</h2>
+            <p class="text-gray-400 line-clamp-1">{{ comm.description }}</p>
+          </ion-label>
+          <ion-badge slot="end" [color]="comm.privacy === 'public' ? 'success' : 'warning'">
+            {{ comm.privacy === 'public' ? 'Pública' : 'Privada' }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <!-- Groups List -->
+    <ng-container *ngIf="selectedSegment === 'groups'">
+      <div *ngIf="isLoadingGroups$ | async" class="flex justify-center p-8">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <div *ngIf="!(isLoadingGroups$ | async) && (groups$ | async)?.length === 0" class="text-center p-8 text-gray-400">
+        <p>No tienes grupos deportivos.</p>
+      </div>
+
+      <div *ngIf="(groups$ | async) as myGroups" class="px-4">
+        <div *ngIf="(sports$ | async) as mySports">
+          <app-group-card
+            *ngFor="let group of myGroups"
+            [group]="group"
+            [sports]="mySports"
+            (open)="openGroup($event)"
+          ></app-group-card>
+        </div>
+      </div>
+    </ng-container>
   </div>
 
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="mb-4 mr-2">
-    <ion-fab-button (click)="openCreateModal()" color="primary">
-      <ion-icon name="add"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
+
 </ion-content>

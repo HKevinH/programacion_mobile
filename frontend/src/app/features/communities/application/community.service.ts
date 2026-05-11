@@ -4,7 +4,9 @@ import { Observable } from 'rxjs';
 import { Community } from '../domain/entities/community.entity';
 import { CommunityPost } from '../domain/entities/community-post.entity';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class CommunityService {
   constructor(private repository: CommunityRepository) {}
 
