@@ -1,8 +1,9 @@
 import { inject, injectable } from "tsyringe";
-import { CommunityPostDTO } from "application/dto/CommunityDTO";
-import { CommunityRepository } from "domain/repositories/CommunityRepository";
-import { CommunityPostRepository } from "domain/repositories/CommunityPostRepository";
-import { CommunityMemberRepository } from "domain/repositories/CommunityMemberRepository";
+import { CommunityPostDTO } from "../../dto/CommunityDTO";
+import { CommunityRepository } from "../../../domain/repositories/CommunityRepository";
+import { CommunityPostRepository } from "../../../domain/repositories/CommunityPostRepository";
+import { CommunityMemberRepository } from "../../../domain/repositories/CommunityMemberRepository";
+import { UserRepository } from "../../../domain/repositories/UserRepository";
 
 @injectable()
 export class GetUserFeedPostsUseCase {
@@ -13,6 +14,8 @@ export class GetUserFeedPostsUseCase {
     private readonly communityPostRepository: CommunityPostRepository,
     @inject("CommunityMemberRepository")
     private readonly communityMemberRepository: CommunityMemberRepository,
+    @inject("UserRepository")
+    private readonly userRepository: UserRepository,
   ) {}
 
   async execute(requesterUserId: string): Promise<CommunityPostDTO[]> {
@@ -29,20 +32,33 @@ export class GetUserFeedPostsUseCase {
     // 2. Fetch posts for these communities
     const posts = await this.communityPostRepository.findByCommunityIds(approvedCommunityIds);
 
-    // 3. Fetch community details to attach the name
-    // Optimization: Only fetch unique communities that actually have posts
-    const uniqueCommunityIds = [...new Set(posts.map((p) => p.communityId))];
-    const communitiesInfo = await Promise.all(
-      uniqueCommunityIds.map((id) => this.communityRepository.findById(id))
-    );
-    const communityNameMap = new Map<string, string>();
-    communitiesInfo.forEach((c) => {
-      if (c) communityNameMap.set(c.id, c.name);
-    });
+    if (posts.length === 0) {
+        return [];
+    }
 
-    return posts.map((post) => ({
-      ...post.toPrimitives(),
-      communityName: communityNameMap.get(post.communityId) || "Unknown Community",
-    }));
+    // 3. Fetch related data (Community Names and Author Info)
+    const communityIds = [...new Set(posts.map((p) => p.communityId))];
+    const authorIds = [...new Set(posts.map((p) => p.authorId))];
+
+    const [communities, authors] = await Promise.all([
+      Promise.all(communityIds.map(id => this.communityRepository.findById(id))),
+      Promise.all(authorIds.map(id => this.userRepository.findById(id)))
+    ]);
+
+    const communityMap = new Map(communities.filter(c => !!c).map(c => [c!.id, c!.name]));
+    const authorMap = new Map(authors.filter(u => !!u).map(u => [u!.id, {
+        name: u!.fullName,
+        imageUrl: u!.profileImageUrl
+    }]));
+
+    return posts.map((post) => {
+      const authorInfo = authorMap.get(post.authorId);
+      return {
+        ...post.toPrimitives(),
+        communityName: communityMap.get(post.communityId) || "Comunidad",
+        authorName: authorInfo?.name || "Usuario",
+        authorImageUrl: authorInfo?.imageUrl || undefined
+      };
+    });
   }
 }

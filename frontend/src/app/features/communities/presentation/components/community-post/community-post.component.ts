@@ -5,44 +5,131 @@ import { CommunityPost } from '../../../domain/entities/community-post.entity';
   selector: 'app-community-post',
   standalone: false,
   template: `
-    <ion-card class="mb-4 shadow-md border border-gray-700 mx-0">
-      <ion-card-header class="pb-2">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <ion-avatar class="w-10 h-10 border border-gray-600 shadow-sm">
-              <div class="w-full h-full bg-primary text-white flex items-center justify-center font-bold text-base">
-                {{ getInitial() }}
-              </div>
-            </ion-avatar>
-            <div>
-              <ion-card-subtitle class="m-0 text-white font-bold text-sm tracking-wide">
-                {{ post.communityName || 'Comunidad' }}
-              </ion-card-subtitle>
-              <p class="text-[10px] text-gray-400 m-0 uppercase tracking-tighter">
-                {{ post.createdAt | date:'medium' }}
-              </p>
+    <ion-card class="app-post-card">
+      <ion-card-header class="app-post-header">
+        <div class="flex items-center gap-3">
+          <ion-avatar class="app-post-avatar">
+            <img *ngIf="post.authorImageUrl" [src]="post.authorImageUrl" />
+            <div *ngIf="!post.authorImageUrl" class="app-avatar-placeholder">
+              {{ getAuthorInitial() }}
             </div>
+          </ion-avatar>
+          <div class="flex flex-col">
+            <span class="app-post-author">{{ post.authorName || 'Usuario' }}</span>
+            <span class="app-post-community">en {{ post.communityName || 'Comunidad' }}</span>
           </div>
+          <span class="flex-grow"></span>
+          <span class="app-post-time">{{ post.createdAt | date:'shortTime' }}</span>
         </div>
       </ion-card-header>
 
-      <ion-card-content class="pt-2">
-        <p class="text-gray-200 text-[15px] leading-relaxed whitespace-pre-wrap" [innerHTML]="post.content | linkify"></p>
+      <ion-card-content class="app-post-content">
+        <p [innerHTML]="post.content | linkify"></p>
+        <div *ngIf="post.imageUrl" class="app-post-image-wrap mt-3">
+            <img [src]="post.imageUrl" class="app-post-image" />
+        </div>
       </ion-card-content>
+
+      <ion-footer class="app-post-footer">
+        <div class="flex items-center gap-4 px-3 py-2">
+            <ion-button fill="clear" size="small" class="app-post-action">
+                <ion-icon name="heart-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" class="app-post-action">
+                <ion-icon name="chatbubble-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" class="app-post-action">
+                <ion-icon name="share-social-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+        </div>
+      </ion-footer>
     </ion-card>
   `,
   styles: [`
-    ion-card {
-      border-radius: 16px;
-      --background: var(--ion-color-step-150, #1e1e1e);
-      margin-inline: 0;
+    .app-post-card {
+      margin: 12px 16px;
+      border-radius: 20px;
+      background: rgba(30, 30, 30, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .app-post-header {
+      padding: 12px 16px 8px;
+    }
+
+    .app-post-avatar {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--ion-color-primary);
+      padding: 2px;
+    }
+
+    .app-avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      background: var(--ion-color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      border-radius: 50%;
+    }
+
+    .app-post-author {
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .app-post-community {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.75rem;
+    }
+
+    .app-post-time {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.7rem;
+    }
+
+    .app-post-content {
+      padding: 8px 16px 16px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .app-post-image-wrap {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .app-post-image {
+        width: 100%;
+        display: block;
+        object-fit: cover;
+    }
+
+    .app-post-footer {
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .app-post-action {
+        --color: rgba(255, 255, 255, 0.7);
+        margin: 0;
     }
   `]
 })
 export class CommunityPostComponent {
   @Input() post!: CommunityPost;
 
-  getInitial(): string {
-    return this.post.communityName ? this.post.communityName.charAt(0).toUpperCase() : 'C';
+  getAuthorInitial(): string {
+    return this.post.authorName ? this.post.authorName.charAt(0).toUpperCase() : 'U';
   }
 }

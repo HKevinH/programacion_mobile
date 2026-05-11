@@ -94,4 +94,8 @@ export class GlobalFeedPage implements OnInit {
     });
     await modal.present();
   }
+
+  trackByPostId(index: number, post: CommunityPost): string {
+    return post.id;
+  }
 }

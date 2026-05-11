@@ -1,4 +1,5 @@
 <ion-tabs>
+  <ion-router-outlet></ion-router-outlet>
   <ion-tab-bar slot="bottom" class="app-tab-bar" role="navigation" aria-label="Navegación principal"
     [style.display]="showTabs() ? 'flex' : 'none'">
     @for (tab of (tabs$ | async); track trackByTab($index, tab)) {

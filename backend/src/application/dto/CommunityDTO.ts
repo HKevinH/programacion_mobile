@@ -27,6 +27,8 @@ export interface CommunityPostDTO {
   communityId: string;
   communityName?: string;
   authorId: string;
+  authorName?: string;
+  authorImageUrl?: string;
   content: string;
   createdAt: Date;
 }

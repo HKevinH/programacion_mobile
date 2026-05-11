@@ -1,28 +1,33 @@
 import { Router } from "express";
+import { container } from "tsyringe";
 import { CommunityController } from "../controllers/CommunityController";
 import { firebaseAuthMiddleware } from "../middleware/authMiddleware";
 
+/**
+ * Factory function for community routes.
+ * @description Registers community-related endpoints with proper priority.
+ * Order: Specific Routes -> General Routes -> Parametric Routes
+ */
 export function createCommunityRoutes(): Router {
   const router = Router();
-  const controller = new CommunityController();
+  const controller = container.resolve(CommunityController);
 
   router.use(firebaseAuthMiddleware());
 
-  // Global Feed
-  router.get("/communities/feed", controller.getFeed.bind(controller));
+  // --- Specific Routes (Highest Priority) ---
+  // Must come before /communities/:id to avoid shadowing
+  router.get("/communities/feed", (req, res) => controller.getFeed(req, res));
 
-  // Community Management
-  router.post("/communities", controller.createCommunity.bind(controller));
-  router.get("/communities", controller.getCommunities.bind(controller));
-  router.get("/communities/:id", controller.getCommunityDetails.bind(controller));
-
-  // Membership
-  router.post("/communities/:id/join", controller.joinCommunity.bind(controller));
-  router.post("/communities/:id/members/:memberId/approve", controller.approveJoinRequest.bind(controller));
-
-  // Posts
-  router.post("/communities/:id/posts", controller.createPost.bind(controller));
-  router.get("/communities/:id/posts", controller.getPosts.bind(controller));
+  // --- General Routes ---
+  router.get("/communities", (req, res) => controller.getCommunities(req, res));
+  router.post("/communities", (req, res) => controller.createCommunity(req, res));
+  
+  // --- Parametric Routes (Lowest Priority) ---
+  router.get("/communities/:id", (req, res) => controller.getCommunityDetails(req, res));
+  router.post("/communities/:id/join", (req, res) => controller.joinCommunity(req, res));
+  router.post("/communities/:id/members/:memberId/approve", (req, res) => controller.approveJoinRequest(req, res));
+  router.post("/communities/:id/posts", (req, res) => controller.createPost(req, res));
+  router.get("/communities/:id/posts", (req, res) => controller.getPosts(req, res));
 
   return router;
 }
