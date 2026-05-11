@@ -594,12 +594,13 @@
       padding: 0 8px;
 
       ion-range {
-        --bar-background: var(--app-border-light);
+        --bar-background: rgba(255, 255, 255, 0.1);
         --bar-background-active: var(--ion-color-primary);
         --knob-background: var(--ion-color-primary);
-        --knob-size: 20px;
-        --bar-height: 6px;
-        --knob-box-shadow: 0 4px 10px rgba(var(--ion-color-primary-rgb), 0.3);
+        --knob-size: 24px;
+        --bar-height: 8px;
+        --bar-border-radius: 4px;
+        --knob-box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.4);
         padding: 0;
 
         .range-icon {

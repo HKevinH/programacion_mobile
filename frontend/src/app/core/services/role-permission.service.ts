@@ -11,7 +11,7 @@ export interface AppTabConfig {
 export class RolePermissionService {
   private readonly athleteTabs: AppTabConfig[] = [
     { tab: "feed", icon: "newspaper-outline", label: "Muro" },
-    { tab: "communities", icon: "people-outline", label: "Comunidades" },
+    { tab: "communities", icon: "people-outline", label: "Comunidad" },
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
     { tab: "publications", icon: "compass-outline", label: "Descubrir" },
     { tab: "friends", icon: "heart-outline", label: "Amigos" },
@@ -20,7 +20,7 @@ export class RolePermissionService {
 
   private readonly landlordTabs: AppTabConfig[] = [
     { tab: "feed", icon: "newspaper-outline", label: "Muro" },
-    { tab: "communities", icon: "people-outline", label: "Comunidades" },
+    { tab: "communities", icon: "people-outline", label: "Comunidad" },
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
     { tab: "friends", icon: "heart-outline", label: "Amigos" },
   ];

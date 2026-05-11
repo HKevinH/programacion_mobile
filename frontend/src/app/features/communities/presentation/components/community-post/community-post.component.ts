@@ -7,14 +7,14 @@ import { CommunityPost } from '../../../domain/entities/community-post.entity';
   template: `
     <div class="app-post-card">
       <div class="app-post-header">
-        <div class="flex items-center gap-3">
+        <div style="display: flex; align-items: center; gap: 12px;">
           <ion-avatar class="app-post-avatar">
             <img *ngIf="post.authorImageUrl" [src]="post.authorImageUrl" />
             <div *ngIf="!post.authorImageUrl" class="app-avatar-placeholder">
               {{ getAuthorInitial() }}
             </div>
           </ion-avatar>
-          <div class="flex flex-col">
+          <div style="display: flex; flex-direction: column;">
             <span class="app-post-author">{{ post.authorName || 'Usuario' }}</span>
             <span class="app-post-community">en {{ post.communityName || 'Comunidad' }}</span>
           </div>
@@ -31,7 +31,7 @@ import { CommunityPost } from '../../../domain/entities/community-post.entity';
       </div>
 
       <div class="app-post-footer">
-        <div class="flex items-center gap-4 px-3 py-2">
+        <div style="display: flex; align-items: center; gap: 16px; padding: 8px 12px;">
             <ion-button fill="clear" size="small" class="app-post-action">
                 <ion-icon name="heart-outline" slot="icon-only"></ion-icon>
             </ion-button>

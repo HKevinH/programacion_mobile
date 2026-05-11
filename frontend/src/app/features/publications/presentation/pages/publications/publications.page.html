@@ -318,7 +318,7 @@
           <span>Radio de distancia ({{ filterRadiusKm }} km)</span>
         </label>
         <div class="filter-group__range-wrapper">
-          <ion-range [min]="1" [max]="50" [pin]="true" [snaps]="true" [(ngModel)]="filterRadiusKm">
+          <ion-range [min]="1" [max]="50" [step]="1" [pin]="true" [(ngModel)]="filterRadiusKm">
             <ion-icon slot="start" name="walk-outline" class="range-icon"></ion-icon>
             <ion-icon slot="end" name="car-outline" class="range-icon"></ion-icon>
           </ion-range>

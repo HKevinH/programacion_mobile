@@ -14,46 +14,46 @@
 
   <div *ngIf="!loading && community" class="app-page-container pt-4 px-4 pb-12">
     <!-- Header Info -->
-    <div class="bg-gray-800 rounded-2xl shadow-lg border border-gray-700 p-6 mb-6">
-      <div class="flex items-start justify-between">
-        <div>
-          <h1 class="text-2xl font-bold text-white mb-1">{{ community.name }}</h1>
-          <ion-badge [color]="community.privacy === 'public' ? 'success' : 'warning'" class="mb-2">
+    <div class="app-card mb-6" style="padding: 24px;">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+        <div style="flex: 1;">
+          <h1 class="text-2xl font-bold text-white m-0" style="margin-bottom: 8px;">{{ community.name }}</h1>
+          <ion-badge [color]="community.privacy === 'public' ? 'success' : 'warning'" style="border-radius: 999px; padding: 4px 10px; font-weight: 600;">
             {{ community.privacy === 'public' ? 'Pública' : 'Privada' }}
           </ion-badge>
-          <p class="text-gray-300 mt-2 text-lg">{{ community.description }}</p>
-          <div class="flex items-center text-gray-400 mt-4 bg-gray-900/50 w-fit px-3 py-1.5 rounded-full border border-gray-700">
-            <ion-icon name="people" class="mr-2 text-primary"></ion-icon>
-            <span class="text-sm font-medium">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+          <p class="text-gray-300 m-0" style="margin-top: 16px; font-size: 16px; line-height: 1.5;">{{ community.description }}</p>
+          <div style="display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; background: rgba(0,0,0,0.3); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--app-border);">
+            <ion-icon name="people" color="primary" style="font-size: 18px;"></ion-icon>
+            <span style="font-size: 14px; font-weight: 600; color: var(--app-text-secondary);">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
           </div>
         </div>
       </div>
 
       <!-- Action Button (Join) -->
-      <div class="mt-6 border-t border-gray-700 pt-6" *ngIf="!community.myRole || community.myStatus === 'pending'">
-        <ion-button *ngIf="!community.myRole" expand="block" (click)="join()" [disabled]="actionLoading" class="app-primary-button">
-          <ion-spinner *ngIf="actionLoading" name="crescent" class="mr-2"></ion-spinner>
+      <div *ngIf="!community.myRole || community.myStatus === 'pending'" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--app-border);">
+        <ion-button *ngIf="!community.myRole" expand="block" (click)="join()" [disabled]="actionLoading" class="btn-gradient" style="--border-radius: 12px; height: 48px; font-weight: 600; text-transform: none; margin: 0;">
+          <ion-spinner *ngIf="actionLoading" name="crescent" style="margin-right: 8px;"></ion-spinner>
           {{ community.privacy === 'public' ? 'Unirse a la comunidad' : 'Solicitar Acceso' }}
         </ion-button>
-        <ion-button *ngIf="community.myStatus === 'pending'" expand="block" disabled fill="outline" class="border-gray-600 text-gray-400">
-          Solicitud Pendiente de Aprobación
+        <ion-button *ngIf="community.myStatus === 'pending'" expand="block" disabled fill="outline" style="--border-radius: 12px; height: 48px; font-weight: 600; text-transform: none; margin: 0; --color: var(--app-text-muted); --border-color: var(--app-border);">
+          Solicitud Pendiente
         </ion-button>
       </div>
     </div>
 
     <!-- Posts Area -->
     <div *ngIf="community.myStatus === 'approved'">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <h2 class="text-xl font-bold text-white">Muro de Publicaciones</h2>
-        <ion-badge color="primary" class="opacity-80">Miembro</ion-badge>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding: 0 4px;">
+        <h2 class="text-xl font-bold text-white m-0">Muro de Publicaciones</h2>
+        <ion-badge color="primary" style="border-radius: 999px; padding: 4px 10px; font-weight: 600; opacity: 0.9;">Miembro</ion-badge>
       </div>
 
       <!-- Create Post -->
-      <div class="bg-gray-800 rounded-2xl shadow-lg border border-gray-700 p-4 mb-8">
+      <div class="app-card mb-8" style="padding: 16px;">
         <ion-textarea [(ngModel)]="newPostContent" placeholder="¿Qué quieres compartir?" rows="3" 
-          class="app-textarea mb-3 min-h-[100px]"></ion-textarea>
-        <div class="flex justify-end">
-          <ion-button (click)="createPost()" [disabled]="!newPostContent || actionLoading" class="app-action-button">
+          class="app-textarea" style="margin-bottom: 16px; min-height: 100px; --padding-start: 16px; --padding-end: 16px; --padding-top: 16px; --background: var(--app-surface-hover); border-radius: 16px; border: 1px solid var(--app-border);"></ion-textarea>
+        <div style="display: flex; justify-content: flex-end;">
+          <ion-button (click)="createPost()" [disabled]="!newPostContent || actionLoading" class="btn-gradient" style="--border-radius: 999px; height: 40px; text-transform: none; font-weight: 600; margin: 0; padding: 0 20px;">
             <ion-icon name="send" slot="start"></ion-icon>
             Publicar
           </ion-button>
@@ -61,24 +61,24 @@
       </div>
 
       <!-- Feed -->
-      <div *ngIf="posts.length === 0" class="text-center py-12 text-gray-400">
-        <ion-icon name="chatbubbles-outline" class="text-5xl mb-3 opacity-20"></ion-icon>
-        <p>No hay publicaciones aún. ¡Sé el primero en compartir!</p>
+      <div *ngIf="posts.length === 0" style="text-align: center; padding: 48px 20px; color: var(--app-text-muted);">
+        <ion-icon name="chatbubbles-outline" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></ion-icon>
+        <p style="margin: 0; font-size: 15px;">No hay publicaciones aún. ¡Sé el primero en compartir!</p>
       </div>
       
-      <div *ngIf="posts.length > 0" class="space-y-4">
+      <div *ngIf="posts.length > 0" style="display: flex; flex-direction: column; gap: 16px;">
         <app-community-post *ngFor="let post of posts" [post]="post"></app-community-post>
       </div>
     </div>
 
     <!-- For non-members in private group -->
     <div *ngIf="community.myStatus !== 'approved' && community.privacy === 'private'" 
-      class="text-center p-10 text-gray-400 bg-gray-800 rounded-2xl shadow-lg border border-gray-700">
-      <div class="bg-gray-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-700">
-        <ion-icon name="lock-closed" class="text-3xl text-warning"></ion-icon>
+      class="app-card" style="text-align: center; padding: 40px 20px;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--app-surface-hover); border: 1px solid var(--app-border); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+        <ion-icon name="lock-closed" color="warning" style="font-size: 32px;"></ion-icon>
       </div>
-      <h3 class="text-white font-bold text-lg mb-2">Comunidad Privada</h3>
-      <p>Debes solicitar acceso y ser aprobado para ver el contenido de esta comunidad.</p>
+      <h3 class="text-white font-bold text-lg m-0" style="margin-bottom: 8px;">Comunidad Privada</h3>
+      <p style="color: var(--app-text-secondary); margin: 0; font-size: 15px; line-height: 1.5;">Debes solicitar acceso y ser aprobado para ver el contenido de esta comunidad.</p>
     </div>
   </div>
 </ion-content>
