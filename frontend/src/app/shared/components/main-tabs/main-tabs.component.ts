@@ -59,9 +59,9 @@ export class MainTabsComponent implements OnInit {
                 this.tabState.show();
             }
 
-            // Hide global FABs on social routes where we have local FABs
-            const url = this.router.url;
-            this.hideGlobalFab = url.includes('/home/communities') || url.includes('/home/feed');
+            // No longer hiding global FABs for social routes here as we're moving the social button
+            // into the Communities page content itself.
+            this.hideGlobalFab = false;
         });
     }
 

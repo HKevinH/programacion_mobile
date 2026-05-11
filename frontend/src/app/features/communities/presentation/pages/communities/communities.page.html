@@ -6,9 +6,8 @@
   </ion-refresher>
 
   <div class="app-page-container pt-4">
-    <div class="px-4 mb-4">
-      <!-- Use ngModel for guaranteed two-way binding and immediate visual update -->
-      <ion-segment [(ngModel)]="selectedSegment" (ngModelChange)="segmentChanged($event)" mode="ios" class="app-segment">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 16px; margin-bottom: 16px;">
+      <ion-segment [(ngModel)]="selectedSegment" (ngModelChange)="segmentChanged($event)" mode="ios" class="app-segment" style="margin: 0; flex: 1;">
         <ion-segment-button value="communities">
           <ion-label>Comunidades</ion-label>
         </ion-segment-button>
@@ -16,6 +15,10 @@
           <ion-label>Mis Grupos</ion-label>
         </ion-segment-button>
       </ion-segment>
+
+      <ion-fab-button (click)="openCreateMenu()" size="small" color="primary" class="m-0" style="width: 46px; height: 46px; --box-shadow: 0 4px 15px rgba(var(--ion-color-primary-rgb), 0.4);">
+        <ion-icon name="add" style="font-size: 28px;"></ion-icon>
+      </ion-fab-button>
     </div>
 
     <div class="px-4">

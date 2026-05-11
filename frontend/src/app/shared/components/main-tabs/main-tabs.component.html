@@ -77,14 +77,4 @@
       </ion-fab>
     </div>
   }
-  @if (hideGlobalFab) {
-    <div class="social-fab-wrap" role="navigation" aria-label="Opciones sociales" [style.display]="showTabs() ? 'block' : 'none'">
-      <ion-fab class="social-fab__fab">
-        <ion-fab-button class="social-fab__trigger" (click)="openSocialCreateMenu()"
-          aria-label="Crear comunidad o grupo">
-          <ion-icon name="add" aria-hidden="true"></ion-icon>
-        </ion-fab-button>
-      </ion-fab>
-    </div>
-  }
 </ion-tabs>
