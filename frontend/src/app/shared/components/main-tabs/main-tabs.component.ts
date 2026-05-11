@@ -38,7 +38,7 @@ export class MainTabsComponent implements OnInit {
                     return {
                         ...tab,
                         tab: isGroups ? 'groups' : 'communities',
-                        label: isGroups ? 'Grupos' : 'Comunidades',
+                        label: isGroups ? 'Grupos' : 'Comunidad',
                         icon: 'people-outline'
                     };
                 }
