@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, EMPTY, from, Observable } from 'rxjs';
-import { catchError, finalize, switchMap, tap } from 'rxjs/operators';
+import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { User } from '../../domain/entities/user.entity';
 import { AuthSession } from '../../domain/entities/auth-session.entity';
 import { RegisterUserUseCase } from '../../application/use-cases/register-user.use-case';
@@ -39,21 +39,10 @@ export class AuthState {
     readonly state$ = this.stateSubject.asObservable();
 
     // Selectors
-    readonly user$: Observable<User | null> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.user));
-    });
-
-    readonly isAuthenticated$: Observable<boolean> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.isAuthenticated));
-    });
-
-    readonly isLoading$: Observable<boolean> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.isLoading));
-    });
-
-    readonly error$: Observable<string | null> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.error));
-    });
+    readonly user$ = this.state$.pipe(map(s => s.user));
+    readonly isAuthenticated$ = this.state$.pipe(map(s => s.isAuthenticated));
+    readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+    readonly error$ = this.state$.pipe(map(s => s.error));
 
     constructor(
         private readonly registerUseCase: RegisterUserUseCase,

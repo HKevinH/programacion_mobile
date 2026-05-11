@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { CreateGroupUseCase } from '../../application/use-cases/create-group.use-case';
 import { GetGroupByIdUseCase } from '../../application/use-cases/get-group-by-id.use-case';
 import { GetMyGroupsUseCase } from '../../application/use-cases/get-my-groups.use-case';
@@ -32,25 +32,11 @@ export class GroupState {
     private readonly stateSubject = new BehaviorSubject<GroupStateModel>(initialState);
     readonly state$ = this.stateSubject.asObservable();
 
-    readonly groups$: Observable<Group[]> = new Observable((subscriber) => {
-        this.state$.subscribe((state) => subscriber.next(state.groups));
-    });
-
-    readonly selectedGroup$: Observable<GroupDetail | null> = new Observable((subscriber) => {
-        this.state$.subscribe((state) => subscriber.next(state.selectedGroup));
-    });
-
-    readonly isLoading$: Observable<boolean> = new Observable((subscriber) => {
-        this.state$.subscribe((state) => subscriber.next(state.isLoading));
-    });
-
-    readonly error$: Observable<string | null> = new Observable((subscriber) => {
-        this.state$.subscribe((state) => subscriber.next(state.error));
-    });
-
-    readonly successMessage$: Observable<string | null> = new Observable((subscriber) => {
-        this.state$.subscribe((state) => subscriber.next(state.successMessage));
-    });
+    readonly groups$ = this.state$.pipe(map(s => s.groups));
+    readonly selectedGroup$ = this.state$.pipe(map(s => s.selectedGroup));
+    readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+    readonly error$ = this.state$.pipe(map(s => s.error));
+    readonly successMessage$ = this.state$.pipe(map(s => s.successMessage));
 
     constructor(
         private readonly createGroupUseCase: CreateGroupUseCase,

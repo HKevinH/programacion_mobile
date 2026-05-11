@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { CreateSportUseCase } from '../../application/use-cases/create-sport.use-case';
 import { GetSportIconsUseCase } from '../../application/use-cases/get-sport-icons.use-case';
 import { GetSportsUseCase } from '../../application/use-cases/get-sports.use-case';
@@ -27,25 +27,11 @@ export class SportManagementState {
   private readonly stateSubject = new BehaviorSubject<SportManagementStateModel>(initialState);
   readonly state$ = this.stateSubject.asObservable();
 
-  readonly sports$: Observable<Sport[]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.sports));
-  });
-
-  readonly icons$: Observable<SportIcon[]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.icons));
-  });
-
-  readonly isLoading$: Observable<boolean> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.isLoading));
-  });
-
-  readonly error$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.error));
-  });
-
-  readonly successMessage$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.successMessage));
-  });
+  readonly sports$ = this.state$.pipe(map(s => s.sports));
+  readonly icons$ = this.state$.pipe(map(s => s.icons));
+  readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+  readonly error$ = this.state$.pipe(map(s => s.error));
+  readonly successMessage$ = this.state$.pipe(map(s => s.successMessage));
 
   constructor(
     private readonly createSportUseCase: CreateSportUseCase,
