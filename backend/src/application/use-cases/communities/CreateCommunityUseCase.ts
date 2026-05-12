@@ -32,6 +32,7 @@ export class CreateCommunityUseCase {
       description: dto.description,
       privacy: dto.privacy,
       createdBy: requesterUserId,
+      imageUrl: dto.imageUrl,
     });
 
     // Creator is automatically an admin and approved

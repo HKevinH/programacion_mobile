@@ -18,7 +18,7 @@ export class CreateCommunityPostUseCase {
 
   async execute(requesterUserId: string, communityId: string, dto: CreateCommunityPostDTO): Promise<CommunityPostDTO> {
     const requesterMember = await this.communityMemberRepository.findByCommunityAndUser(communityId, requesterUserId);
-    
+
     if (!requesterMember || requesterMember.status !== "approved") {
       throw new Error("Only approved members can post in the community");
     }
@@ -27,12 +27,18 @@ export class CreateCommunityPostUseCase {
       communityId,
       authorId: requesterUserId,
       content: dto.content,
+      imageUrl: dto.imageUrl,
     });
 
     await this.communityPostRepository.save(post);
 
     this.logger.info(`[CreateCommunityPost] User ${requesterUserId} created post in community ${communityId}`);
 
-    return post.toPrimitives();
+    return {
+      ...post.toPrimitives(),
+      likesCount: 0,
+      likedByMe: false,
+      commentsCount: 0,
+    };
   }
 }
