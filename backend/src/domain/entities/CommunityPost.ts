@@ -5,6 +5,7 @@ export interface CommunityPostProps {
   communityId: string;
   authorId: string;
   content: string;
+  imageUrl?: string;
   createdAt?: Date;
 }
 
@@ -13,6 +14,7 @@ export class CommunityPost {
   private readonly _communityId: string;
   private readonly _authorId: string;
   private readonly _content: string;
+  private readonly _imageUrl: string | undefined;
   private readonly _createdAt: Date;
 
   private constructor(props: {
@@ -20,12 +22,14 @@ export class CommunityPost {
     communityId: string;
     authorId: string;
     content: string;
+    imageUrl?: string;
     createdAt: Date;
   }) {
     this._id = props.id;
     this._communityId = props.communityId;
     this._authorId = props.authorId;
     this._content = props.content;
+    this._imageUrl = props.imageUrl;
     this._createdAt = props.createdAt;
   }
 
@@ -45,6 +49,7 @@ export class CommunityPost {
       communityId: props.communityId.trim(),
       authorId: props.authorId.trim(),
       content: props.content.trim(),
+      imageUrl: props.imageUrl,
       createdAt: props.createdAt ?? new Date(),
     });
   }
@@ -65,6 +70,10 @@ export class CommunityPost {
     return this._content;
   }
 
+  get imageUrl(): string | undefined {
+    return this._imageUrl;
+  }
+
   get createdAt(): Date {
     return this._createdAt;
   }
@@ -75,6 +84,7 @@ export class CommunityPost {
       communityId: this._communityId,
       authorId: this._authorId,
       content: this._content,
+      imageUrl: this._imageUrl,
       createdAt: this._createdAt,
     };
   }
