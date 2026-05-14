@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import { container } from "tsyringe";
 import { GroupController } from "interfaces/http/GroupController";
 import {
@@ -17,6 +17,8 @@ import {
   validateParams,
   validateQuery,
 } from "../middleware/validationMiddleware";
+import { FirebaseInitializer } from "infrastructure/config/firebase";
+import * as admin from "firebase-admin";
 
 export function createGroupRoutes(): Router {
   const router = Router();
@@ -80,6 +82,36 @@ export function createGroupRoutes(): Router {
     validateParams(groupIdParamSchema),
     validateBody(updateAttendanceStatusSchema),
     (req, res, next) => groupController.updateAttendance(req, res, next),
+  );
+
+  router.get(
+    "/groups/:id/messages",
+    firebaseAuthMiddleware(),
+    async (req: Request, res: Response) => {
+      try {
+        const groupId = req.params.id;
+        const firestore = FirebaseInitializer.getFirestore();
+        const snapshot = await firestore
+          .collection("groupMessages")
+          .where("groupId", "==", groupId)
+          .orderBy("createdAt", "asc")
+          .limit(100)
+          .get();
+
+        const messages = snapshot.docs.map((doc) => {
+          const data = doc.data();
+          const toDate = (v: unknown): Date => {
+            if (v instanceof admin.firestore.Timestamp) return v.toDate();
+            return new Date(v as string | number | Date);
+          };
+          return { ...data, createdAt: toDate(data.createdAt) };
+        });
+
+        res.status(200).json(messages);
+      } catch (error: any) {
+        res.status(400).json({ error: error.message });
+      }
+    },
   );
 
   return router;
