@@ -55,6 +55,7 @@ export class FirestoreCommunityRepository implements CommunityRepository {
       description: data.description ?? "",
       privacy: data.privacy,
       createdBy: data.createdBy,
+      imageUrl: data.imageUrl ?? undefined,
       isActive: data.isActive ?? true,
       createdAt: toDate(data.createdAt),
       updatedAt: toDate(data.updatedAt),

@@ -12,7 +12,15 @@ export const SOCKET_EVENTS = {
   CONVERSATION_LEAVE: "conversation:leave",
   FRIEND_REQUEST_SENT: "friend:request:sent",
   FRIEND_REQUEST_ACCEPTED: "friend:request:accepted",
+  GROUP_MESSAGE_SEND: "group:message:send",
+  GROUP_MESSAGE_CREATED: "group:message:created",
+  GROUP_CHAT_JOIN: "group:chat:join",
+  GROUP_CHAT_LEAVE: "group:chat:leave",
 } as const;
+
+export function getGroupRoom(groupId: string): string {
+  return `group:${groupId}`;
+}
 
 export interface ConversationRoomPayload {
   peerId: string;
