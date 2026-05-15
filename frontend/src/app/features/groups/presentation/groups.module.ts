@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from '../../../shared/shared.module';
 import { GroupsPage } from './pages/groups/groups.page';
 import { GroupDetailPage } from './pages/group-detail/group-detail.page';
+import { GroupChatPage } from './pages/group-chat/group-chat.page';
 import { GroupsComponentsModule } from './groups-components.module';
 import { GroupsRoutingModule } from './groups-routing.module';
 import { GroupRepository } from '../domain/repositories/group.repository';
@@ -30,6 +31,7 @@ import { AthleteOnlyGuard } from './guards/athlete-only.guard';
     declarations: [
         GroupsPage,
         GroupDetailPage,
+        GroupChatPage,
     ],
     imports: [
         CommonModule,
