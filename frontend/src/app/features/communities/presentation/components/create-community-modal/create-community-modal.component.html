@@ -23,13 +23,22 @@
             placeholder="¿De qué trata esta comunidad?" rows="4" class="app-textarea mt-1"></ion-textarea>
         </ion-item>
 
-        <ion-item lines="none" class="bg-transparent">
+        <ion-item lines="none" class="bg-transparent mb-4">
           <ion-label position="stacked" class="text-primary font-bold mb-2">Privacidad</ion-label>
           <ion-select [(ngModel)]="privacy" name="privacy" class="app-select mt-1 w-full" interface="action-sheet">
             <ion-select-option value="public">Pública (Libre unión)</ion-select-option>
             <ion-select-option value="private">Privada (Bajo aprobación)</ion-select-option>
           </ion-select>
         </ion-item>
+
+        <ion-item lines="none" class="bg-transparent">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Foto de la comunidad (URL)</ion-label>
+          <ion-input [(ngModel)]="imageUrl" name="imageUrl" type="url"
+            placeholder="https://ejemplo.com/imagen.jpg" class="app-input mt-1"></ion-input>
+        </ion-item>
+        <div *ngIf="imageUrl" style="margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+          <img [src]="imageUrl" style="width: 100%; height: 120px; object-fit: cover; display: block;" />
+        </div>
       </div>
 
       <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="!name || name.length < 3 || loading">

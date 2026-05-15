@@ -11,6 +11,7 @@ export class CreateCommunityModalComponent {
   name: string = '';
   description: string = '';
   privacy: 'public' | 'private' = 'public';
+  imageUrl: string = '';
   loading = false;
 
   constructor(
@@ -30,7 +31,8 @@ export class CreateCommunityModalComponent {
     this.communityService.createCommunity({
       name: this.name,
       description: this.description,
-      privacy: this.privacy
+      privacy: this.privacy,
+      imageUrl: this.imageUrl.trim() || undefined
     }).subscribe({
       next: async (res) => {
         this.loading = false;
@@ -42,7 +44,7 @@ export class CreateCommunityModalComponent {
         toast.present();
         this.dismiss(res);
       },
-      error: async (err) => {
+      error: async () => {
         this.loading = false;
         const toast = await this.toastCtrl.create({
           message: 'Error al crear comunidad',
