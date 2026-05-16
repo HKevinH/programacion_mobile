@@ -6,7 +6,7 @@
     <div class="px-4 mb-8">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px;">
         <h1 class="text-3xl font-bold text-white m-0">Mis Grupos</h1>
-        
+
         <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
           <ion-button routerLink="/home/communities" fill="solid" class="btn-gradient m-0" style="--border-radius: 12px; height: 42px; text-transform: none; font-weight: 600; font-size: 14px;">
             Comunidades
@@ -18,6 +18,28 @@
         </div>
       </div>
       <p class="text-gray-400 text-sm m-0">Gestiona tus equipos y partidos</p>
+
+      <!-- Filter toggle -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 16px;">
+        <ion-button
+          [fill]="showOnlyActive ? 'solid' : 'outline'"
+          size="small"
+          color="primary"
+          (click)="toggleFilter()"
+          style="--border-radius: 999px; text-transform: none; font-size: 13px; font-weight: 600;">
+          <ion-icon name="flash" slot="start" style="font-size: 14px;"></ion-icon>
+          Solo activos
+        </ion-button>
+        <ion-button
+          [fill]="!showOnlyActive ? 'solid' : 'outline'"
+          size="small"
+          color="medium"
+          (click)="toggleFilter()"
+          style="--border-radius: 999px; text-transform: none; font-size: 13px; font-weight: 600;">
+          <ion-icon name="list" slot="start" style="font-size: 14px;"></ion-icon>
+          Todos
+        </ion-button>
+      </div>
     </div>
 
     @if (error$ | async; as error) {
@@ -33,15 +55,22 @@
     }
 
     @if (groups$ | async; as groups) {
-    @if (groups.length > 0) {
+    @if (filteredGroups(groups).length > 0) {
     <div class="px-4 pb-8">
       @if (sports$ | async; as sports) {
-      @for (group of groups; track trackByGroupId($index, group)) {
+      @for (group of filteredGroups(groups); track trackByGroupId($index, group)) {
       <div class="mb-2">
         <app-group-card [group]="group" [sports]="sports" (open)="openGroup($event)"></app-group-card>
       </div>
       }
       }
+    </div>
+    }
+    @if (filteredGroups(groups).length === 0 && groups.length > 0) {
+    <div class="px-4 pb-8" style="text-align: center; padding: 40px 20px; color: var(--app-text-muted);">
+      <ion-icon name="flash-outline" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></ion-icon>
+      <p style="font-size: 15px; margin: 0;">No tienes grupos activos en este momento.</p>
+      <ion-button fill="clear" size="small" (click)="toggleFilter()" style="margin-top: 8px;">Ver todos los grupos</ion-button>
     </div>
     }
     @if (groups.length === 0) {
