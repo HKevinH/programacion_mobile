@@ -42,6 +42,30 @@ export class FirestoreCommunityMemberRepository implements CommunityMemberReposi
     return snapshot.docs.map((doc) => this.toDomain(doc));
   }
 
+  async countApprovedByCommunityIds(communityIds: string[]): Promise<Map<string, number>> {
+    const counts = new Map<string, number>(communityIds.map((id) => [id, 0]));
+    if (communityIds.length === 0) return counts;
+
+    // Firestore 'in' operator supports up to 30 values per query
+    const chunks: string[][] = [];
+    for (let i = 0; i < communityIds.length; i += 30) {
+      chunks.push(communityIds.slice(i, i + 30));
+    }
+
+    for (const chunk of chunks) {
+      const snapshot = await this.collection
+        .where("communityId", "in", chunk)
+        .where("status", "==", "approved")
+        .get();
+      for (const doc of snapshot.docs) {
+        const cId = doc.data().communityId as string;
+        counts.set(cId, (counts.get(cId) ?? 0) + 1);
+      }
+    }
+
+    return counts;
+  }
+
   async findByCommunityAndUser(communityId: string, userId: string): Promise<CommunityMember | null> {
     const snapshot = await this.collection
       .where("communityId", "==", communityId)

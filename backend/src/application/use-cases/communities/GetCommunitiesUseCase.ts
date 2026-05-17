@@ -13,20 +13,26 @@ export class GetCommunitiesUseCase {
   ) {}
 
   async execute(requesterUserId: string, query?: string): Promise<CommunitySummaryDTO[]> {
-    const communities = query 
+    const communities = query
       ? await this.communityRepository.search(query)
       : await this.communityRepository.findAll();
 
-    // Get all memberships for this user to enrich the DTO
-    const memberships = await this.communityMemberRepository.findByUserId(requesterUserId);
+    if (communities.length === 0) return [];
+
+    const communityIds = communities.map((c) => c.id);
+
+    const [memberships, memberCounts] = await Promise.all([
+      this.communityMemberRepository.findByUserId(requesterUserId),
+      this.communityMemberRepository.countApprovedByCommunityIds(communityIds),
+    ]);
+
     const membershipMap = new Map(memberships.map((m) => [m.communityId, m]));
 
-    // Ideally, we'd count members per community but for performance we might skip it or do it batch.
-    // For this implementation, we will return basic info.
     return communities.map((c) => {
       const membership = membershipMap.get(c.id);
       return {
         ...c.toPrimitives(),
+        membersCount: memberCounts.get(c.id) ?? 0,
         myRole: membership?.role,
         myStatus: membership?.status,
       };

@@ -6,4 +6,5 @@ export interface CommunityMemberRepository {
   findByCommunityId(communityId: string): Promise<CommunityMember[]>;
   findByUserId(userId: string): Promise<CommunityMember[]>;
   findByCommunityAndUser(communityId: string, userId: string): Promise<CommunityMember | null>;
+  countApprovedByCommunityIds(communityIds: string[]): Promise<Map<string, number>>;
 }
