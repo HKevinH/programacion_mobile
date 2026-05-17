@@ -31,19 +31,31 @@
           </ion-select>
         </ion-item>
 
-        <ion-item lines="none" class="bg-transparent">
-          <ion-label position="stacked" class="text-primary font-bold mb-2">Foto de la comunidad (URL)</ion-label>
-          <ion-input [(ngModel)]="imageUrl" name="imageUrl" type="url"
-            placeholder="https://ejemplo.com/imagen.jpg" class="app-input mt-1"></ion-input>
-        </ion-item>
-        <div *ngIf="imageUrl" style="margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
-          <img [src]="imageUrl" style="width: 100%; height: 120px; object-fit: cover; display: block;" />
+        <div style="padding: 8px 20px 12px;">
+          <p class="text-primary font-bold" style="margin: 0 0 10px; font-size: 14px;">Foto de la comunidad</p>
+          <input #commImageInput type="file" accept="image/jpeg,image/png,image/webp" style="display:none" (change)="onImageFileSelected($event)" />
+
+          <div *ngIf="!selectedImageFile"
+            (click)="commImageInput.click()"
+            style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; cursor: pointer;">
+            <ion-icon name="cloud-upload-outline" style="font-size: 24px; color: var(--ion-color-primary);"></ion-icon>
+            <span style="font-size: 14px; color: rgba(255,255,255,0.5);">Toca para seleccionar imagen</span>
+          </div>
+
+          <div *ngIf="selectedImageFile" style="position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+            <img [src]="imagePreviewUrl" style="width: 100%; height: 120px; object-fit: cover; display: block;" />
+            <ion-button fill="clear" size="small" color="danger"
+              style="position: absolute; top: 6px; right: 6px; --background: rgba(0,0,0,0.5); --border-radius: 50%; width: 32px; height: 32px; margin: 0;"
+              (click)="selectedImageFile = null; imagePreviewUrl = ''">
+              <ion-icon name="close" slot="icon-only" style="font-size: 16px;"></ion-icon>
+            </ion-button>
+          </div>
         </div>
       </div>
 
-      <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="!name || name.length < 3 || loading">
-        <ion-spinner *ngIf="loading" name="crescent" class="mr-2"></ion-spinner>
-        {{ loading ? 'Procesando...' : 'Crear Comunidad' }}
+      <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="!name || name.length < 3 || loading || uploadingImage">
+        <ion-spinner *ngIf="loading || uploadingImage" name="crescent" class="mr-2"></ion-spinner>
+        {{ uploadingImage ? 'Subiendo imagen...' : (loading ? 'Procesando...' : 'Crear Comunidad') }}
       </ion-button>
     </form>
   </div>
