@@ -23,12 +23,3 @@ export interface CommunityMember {
   userImageUrl?: string;
   joinedAt: string | Date;
 }
-
-export interface CommunityMember {
-  id: string;
-  communityId: string;
-  userId: string;
-  role: 'admin' | 'member';
-  status: 'pending' | 'approved';
-  joinedAt: string | Date;
-}

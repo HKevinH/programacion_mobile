@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, ToastController } from '@ionic/angular';
+import { AlertController, ModalController, ToastController } from '@ionic/angular';
 import { CommunityService } from '../../../application/community.service';
 import { Community, CommunityMember } from '../../../domain/entities/community.entity';
 import { CommunityPost } from '../../../domain/entities/community-post.entity';
 import { AuthState } from '../../../../../features/auth/presentation/state/auth.state';
+import { EditCommunityModalComponent } from '../../../presentation/components/edit-community-modal/edit-community-modal.component';
 
 @Component({
   selector: 'app-community-detail',
@@ -34,6 +35,7 @@ export class CommunityDetailPage implements OnInit {
     private communityService: CommunityService,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController,
+    private modalCtrl: ModalController,
     private authState: AuthState
   ) {}
 
@@ -239,5 +241,18 @@ export class CommunityDetailPage implements OnInit {
 
   toggleMembers() {
     this.showMembers = !this.showMembers;
+  }
+
+  async openEditModal() {
+    if (!this.community) return;
+    const modal = await this.modalCtrl.create({
+      component: EditCommunityModalComponent,
+      componentProps: { community: this.community },
+    });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    if (data) {
+      this.community = { ...this.community, ...data };
+    }
   }
 }

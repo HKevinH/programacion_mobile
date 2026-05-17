@@ -48,6 +48,7 @@ export function createCommunityRoutes(): Router {
 
   // --- Parametric Routes ---
   router.get("/communities/:id", (req, res) => controller.getCommunityDetails(req, res));
+  router.patch("/communities/:id", (req, res) => controller.updateCommunity(req, res));
   router.post("/communities/:id/join", (req, res) => controller.joinCommunity(req, res));
 
   // Members

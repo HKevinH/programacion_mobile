@@ -5,6 +5,13 @@ export interface CreateCommunityDTO {
   imageUrl?: string;
 }
 
+export interface UpdateCommunityDTO {
+  name?: string;
+  description?: string;
+  privacy?: "public" | "private";
+  imageUrl?: string | null;
+}
+
 export interface CommunitySummaryDTO {
   id: string;
   name: string;

@@ -74,4 +74,8 @@ export class HttpCommunityRepository implements CommunityRepository {
     formData.append('image', file);
     return this.http.post<{ imageUrl: string }>(`${this.baseUrl}/upload-image`, formData);
   }
+
+  updateCommunity(id: string, data: { name?: string; description?: string; privacy?: 'public' | 'private'; imageUrl?: string | null }): Observable<Community> {
+    return this.http.patch<Community>(`${this.baseUrl}/${id}`, data);
+  }
 }

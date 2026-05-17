@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { CommunityPostComponent } from './community-post/community-post.component';
 import { CreateCommunityModalComponent } from './create-community-modal/create-community-modal.component';
+import { EditCommunityModalComponent } from './edit-community-modal/edit-community-modal.component';
 import { LinkifyPipe } from '../pipes/linkify.pipe';
 import { FormsModule } from '@angular/forms';
 
@@ -10,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   declarations: [
     CommunityPostComponent,
     CreateCommunityModalComponent,
+    EditCommunityModalComponent,
     LinkifyPipe
   ],
   imports: [
@@ -20,6 +22,7 @@ import { FormsModule } from '@angular/forms';
   exports: [
     CommunityPostComponent,
     CreateCommunityModalComponent,
+    EditCommunityModalComponent,
     LinkifyPipe
   ]
 })

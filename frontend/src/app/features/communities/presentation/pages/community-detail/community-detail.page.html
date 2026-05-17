@@ -36,15 +36,24 @@
 
         <p class="text-gray-300 m-0" style="margin-top: 14px; font-size: 15px; line-height: 1.5;">{{ community.description }}</p>
 
-        <div style="display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--app-border);">
-            <ion-icon name="people" color="primary" style="font-size: 16px;"></ion-icon>
-            <span style="font-size: 13px; font-weight: 600; color: var(--app-text-secondary);">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--app-border);">
+              <ion-icon name="people" color="primary" style="font-size: 16px;"></ion-icon>
+              <span style="font-size: 13px; font-weight: 600; color: var(--app-text-secondary);">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+            </div>
+            <div *ngIf="community.myRole === 'admin'" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(var(--ion-color-primary-rgb), 0.15); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(var(--ion-color-primary-rgb), 0.3);">
+              <ion-icon name="shield-checkmark" color="primary" style="font-size: 14px;"></ion-icon>
+              <span style="font-size: 13px; font-weight: 600; color: var(--ion-color-primary);">Administrador</span>
+            </div>
           </div>
-          <div *ngIf="community.myRole === 'admin'" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(var(--ion-color-primary-rgb), 0.15); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(var(--ion-color-primary-rgb), 0.3);">
-            <ion-icon name="shield-checkmark" color="primary" style="font-size: 14px;"></ion-icon>
-            <span style="font-size: 13px; font-weight: 600; color: var(--ion-color-primary);">Administrador</span>
-          </div>
+
+          <!-- Settings button (admin only) -->
+          <ion-button *ngIf="isAdmin" fill="outline" size="small" (click)="openEditModal()"
+            style="--border-radius: 999px; --border-color: var(--app-border); --color: var(--app-text-secondary); text-transform: none; font-size: 13px; font-weight: 600; height: 34px; margin: 0;">
+            <ion-icon name="settings-outline" slot="start" style="font-size: 15px;"></ion-icon>
+            Configurar
+          </ion-button>
         </div>
 
         <!-- Join / Pending button -->

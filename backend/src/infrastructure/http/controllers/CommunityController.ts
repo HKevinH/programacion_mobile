@@ -16,6 +16,7 @@ import { DeleteCommunityPostUseCase } from "application/use-cases/communities/De
 import { ToggleLikePostUseCase } from "application/use-cases/communities/ToggleLikePostUseCase";
 import { AddCommentUseCase } from "application/use-cases/communities/AddCommentUseCase";
 import { GetCommentsUseCase } from "application/use-cases/communities/GetCommentsUseCase";
+import { UpdateCommunityUseCase } from "application/use-cases/communities/UpdateCommunityUseCase";
 
 const MIME_TO_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -130,6 +131,19 @@ export class CommunityController {
       res.status(200).json(result);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
+    }
+  }
+
+  async updateCommunity(req: Request, res: Response): Promise<void> {
+    try {
+      const userId = req.user!.uid;
+      const communityId = req.params.id;
+      const useCase = container.resolve(UpdateCommunityUseCase);
+      const result = await useCase.execute(userId, communityId, req.body);
+      res.status(200).json(result);
+    } catch (error: any) {
+      const status = error.message?.includes("Only admins") ? 403 : 400;
+      res.status(status).json({ error: error.message });
     }
   }
 

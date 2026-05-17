@@ -22,4 +22,6 @@ export abstract class CommunityRepository {
   abstract addComment(communityId: string, postId: string, content: string): Observable<CommunityComment>;
 
   abstract uploadPostImage(file: File): Observable<{ imageUrl: string }>;
+
+  abstract updateCommunity(id: string, data: { name?: string; description?: string; privacy?: 'public' | 'private'; imageUrl?: string | null }): Observable<Community>;
 }

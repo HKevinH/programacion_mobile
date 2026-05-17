@@ -69,4 +69,8 @@ export class CommunityService {
   uploadPostImage(file: File): Observable<{ imageUrl: string }> {
     return this.repository.uploadPostImage(file);
   }
+
+  updateCommunity(id: string, data: { name?: string; description?: string; privacy?: 'public' | 'private'; imageUrl?: string | null }): Observable<Community> {
+    return this.repository.updateCommunity(id, data);
+  }
 }
