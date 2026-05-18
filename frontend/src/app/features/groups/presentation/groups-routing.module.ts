@@ -7,7 +7,7 @@ import { AthleteOnlyGuard } from './guards/athlete-only.guard';
 
 const routes: Routes = [
     { path: '', component: GroupsPage, canActivate: [AthleteOnlyGuard] },
-    { path: ':id/chat', component: GroupChatPage, canActivate: [AthleteOnlyGuard] },
+    { path: ':id/chat', component: GroupChatPage, canActivate: [AthleteOnlyGuard], data: { hideTabs: true } },
     { path: ':id', component: GroupDetailPage, canActivate: [AthleteOnlyGuard] },
 ];
 

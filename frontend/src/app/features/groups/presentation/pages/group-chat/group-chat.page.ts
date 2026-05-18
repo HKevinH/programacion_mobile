@@ -54,8 +54,8 @@ export class GroupChatPage implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     this.loadHistory();
-    this.joinGroupRoom();
     this.listenForMessages();
+    this.joinGroupRoom();
   }
 
   ngAfterViewChecked() {
@@ -83,7 +83,13 @@ export class GroupChatPage implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  joinGroupRoom() {
+  async joinGroupRoom() {
+    // Wait up to 3s for the socket to be ready before joining the room
+    let attempts = 0;
+    while (!this.socketService.isConnected && attempts < 15) {
+      await new Promise(r => setTimeout(r, 200));
+      attempts++;
+    }
     this.socketService.emit('group:chat:join', { groupId: this.groupId });
   }
 

@@ -39,6 +39,55 @@ export function createGroupRoutes(): Router {
   );
 
   router.get(
+    "/groups/my-chats",
+    firebaseAuthMiddleware(),
+    async (req: Request, res: Response) => {
+      try {
+        const userId = req.user!.uid;
+        const firestore = FirebaseInitializer.getFirestore();
+
+        const snapshot = await firestore
+          .collection("groups")
+          .where("isActive", "==", true)
+          .get();
+
+        const toDate = (v: unknown): Date | null => {
+          if (v instanceof admin.firestore.Timestamp) return v.toDate();
+          if (v) return new Date(v as any);
+          return null;
+        };
+
+        const userGroups = snapshot.docs
+          .filter((doc) => {
+            const members = (doc.data().members as Array<{ userId: string }>) || [];
+            return members.some((m) => m.userId === userId);
+          })
+          .filter((doc) => !!doc.data().lastMessage)
+          .map((doc) => {
+            const data = doc.data();
+            const lm = data.lastMessage;
+            return {
+              groupId: doc.id,
+              groupName: data.name,
+              lastMessage: {
+                content: lm.content as string,
+                senderName: lm.senderName as string,
+                senderId: lm.senderId as string,
+                createdAt: toDate(lm.createdAt),
+              },
+              lastMessageAt: toDate(data.lastMessageAt),
+            };
+          })
+          .sort((a, b) => (b.lastMessageAt?.getTime() ?? 0) - (a.lastMessageAt?.getTime() ?? 0));
+
+        res.status(200).json(userGroups);
+      } catch (error: any) {
+        res.status(400).json({ error: error.message });
+      }
+    },
+  );
+
+  router.get(
     "/groups/:id",
     firebaseAuthMiddleware(),
     validateParams(groupIdParamSchema),

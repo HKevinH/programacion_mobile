@@ -50,6 +50,17 @@ export class GroupMessageSocketController {
 
         await firestore.collection('groupMessages').doc(messageId).set(message);
 
+        // Update group document with last message metadata for the chat list
+        await firestore.collection('groups').doc(payload.groupId).update({
+          lastMessage: {
+            content: payload.content.trim(),
+            senderName: message.senderName,
+            senderId: senderId,
+            createdAt: admin.firestore.Timestamp.fromDate(now),
+          },
+          lastMessageAt: admin.firestore.Timestamp.fromDate(now),
+        }).catch(() => {}); // silent if group doc doesn't exist yet
+
         const responseMessage = { ...message, createdAt: now };
 
         io.to(getGroupRoom(payload.groupId)).emit(SOCKET_EVENTS.GROUP_MESSAGE_CREATED, responseMessage);
