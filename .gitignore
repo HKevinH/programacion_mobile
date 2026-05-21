@@ -4,3 +4,4 @@ backend/package-lock.json
 node_modules/.bin/tsc
 node_modules
 .claude/settings.local.json
+firestore.indexes.json

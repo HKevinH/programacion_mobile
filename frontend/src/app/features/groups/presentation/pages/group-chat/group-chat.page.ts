@@ -108,23 +108,23 @@ export class GroupChatPage implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  async sendMessage() {
+  sendMessage() {
     if (!this.messageText.trim()) return;
     const content = this.messageText.trim();
     this.messageText = '';
 
-    try {
-      const res: any = await this.socketService.emitWithAck('group:message:send', { groupId: this.groupId, content });
-      if (res?.success && res.data) {
-        const exists = this.messages.some((m: GroupMessage) => m.id === res.data.id);
-        if (!exists) {
-          this.messages.push(res.data);
-          this.pendingScroll = true;
-        }
-      }
-    } catch (err) {
-      console.error('[GroupChat] Error sending message:', err);
-    }
+    this.http.post<GroupMessage>(`${environment.apiUrl}/groups/${this.groupId}/messages`, { content })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (msg) => {
+          const exists = this.messages.some((m) => m.id === msg.id);
+          if (!exists) {
+            this.messages.push(msg);
+            this.pendingScroll = true;
+          }
+        },
+        error: (err) => console.error('[GroupChat] Error sending message:', err),
+      });
   }
 
   isOwnMessage(msg: GroupMessage): boolean {

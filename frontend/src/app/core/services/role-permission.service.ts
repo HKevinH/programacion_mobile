@@ -22,6 +22,7 @@ export class RolePermissionService {
     { tab: "feed", icon: "newspaper-outline", label: "Muro" },
     { tab: "communities", icon: "people-outline", label: "Comunidad" },
     { tab: "chats", icon: "chatbubbles-outline", label: "Chats" },
+    { tab: "publications", icon: "compass-outline", label: "Descubrir" },
     { tab: "friends", icon: "heart-outline", label: "Amigos" },
   ];
 

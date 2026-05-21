@@ -13,7 +13,7 @@ export class AthleteOnlyGuard implements CanActivate {
     canActivate(): Observable<boolean | UrlTree> {
         return this.authState.user$.pipe(
             map((user) => {
-                if (user?.role === 'athlete') {
+                if (user?.role === 'athlete' || user?.role === 'court_landlord' || user?.role === 'admin') {
                     return true;
                 }
                 return this.router.createUrlTree(['/home/publications']);
