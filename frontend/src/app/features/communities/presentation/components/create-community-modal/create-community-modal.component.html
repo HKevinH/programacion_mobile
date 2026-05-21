@@ -1,0 +1,62 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-header-toolbar">
+    <ion-title class="app-header-title">Crear Comunidad</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()" class="text-gray-400">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page-content ion-padding">
+  <div class="app-page-container">
+    <form (ngSubmit)="submit()" class="flex flex-col gap-6 pt-4">
+      <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-lg">
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Nombre de la Comunidad <span class="text-red-500">*</span></ion-label>
+          <ion-input [(ngModel)]="name" name="name" required minlength="3" 
+            placeholder="Ej. Fútbol Mañanero" class="app-input mt-1"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Descripción</ion-label>
+          <ion-textarea [(ngModel)]="description" name="description" 
+            placeholder="¿De qué trata esta comunidad?" rows="4" class="app-textarea mt-1"></ion-textarea>
+        </ion-item>
+
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Privacidad</ion-label>
+          <ion-select [(ngModel)]="privacy" name="privacy" class="app-select mt-1 w-full" interface="action-sheet">
+            <ion-select-option value="public">Pública (Libre unión)</ion-select-option>
+            <ion-select-option value="private">Privada (Bajo aprobación)</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div style="padding: 8px 20px 12px;">
+          <p class="text-primary font-bold" style="margin: 0 0 10px; font-size: 14px;">Foto de la comunidad</p>
+          <input #commImageInput type="file" accept="image/jpeg,image/png,image/webp" style="display:none" (change)="onImageFileSelected($event)" />
+
+          <div *ngIf="!selectedImageFile"
+            (click)="commImageInput.click()"
+            style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; cursor: pointer;">
+            <ion-icon name="cloud-upload-outline" style="font-size: 24px; color: var(--ion-color-primary);"></ion-icon>
+            <span style="font-size: 14px; color: rgba(255,255,255,0.5);">Toca para seleccionar imagen</span>
+          </div>
+
+          <div *ngIf="selectedImageFile" style="position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+            <img [src]="imagePreviewUrl" style="width: 100%; height: 120px; object-fit: cover; display: block;" />
+            <ion-button fill="clear" size="small" color="danger"
+              style="position: absolute; top: 6px; right: 6px; --background: rgba(0,0,0,0.5); --border-radius: 50%; width: 32px; height: 32px; margin: 0;"
+              (click)="selectedImageFile = null; imagePreviewUrl = ''">
+              <ion-icon name="close" slot="icon-only" style="font-size: 16px;"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="!name || name.length < 3 || loading || uploadingImage">
+        <ion-spinner *ngIf="loading || uploadingImage" name="crescent" class="mr-2"></ion-spinner>
+        {{ uploadingImage ? 'Subiendo imagen...' : (loading ? 'Procesando...' : 'Crear Comunidad') }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

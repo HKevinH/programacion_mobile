@@ -94,6 +94,12 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         if (url.startsWith('/home/friends')) {
             return { title: 'Amistades', contextIcon: 'people-outline', hideHeader: false };
         }
+        if (url.startsWith('/home/feed')) {
+            return { title: 'Mi Muro', contextIcon: 'newspaper-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/communities')) {
+            return { title: 'Comunidades', contextIcon: 'people-outline', hideHeader: false };
+        }
         if (url.startsWith('/home/groups')) {
             return { title: 'Grupos', contextIcon: 'layers-outline', hideHeader: false };
         }

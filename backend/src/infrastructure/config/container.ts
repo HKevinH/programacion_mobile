@@ -23,6 +23,9 @@ import { FirestoreCourtReviewRepository } from "../repositories/FirestoreCourtRe
 import { OpenRouterCourtRecommendationService } from "../ai/OpenRouterCourtRecommendationService";
 import { NoopCourtRecommendationAIService } from "../ai/NoopCourtRecommendationAIService";
 import { GeminiCourtRecommendationService } from "../ai/GeminiCourtRecommendationService";
+import { FirestoreCommunityRepository } from "../repositories/FirestoreCommunityRepository";
+import { FirestoreCommunityMemberRepository } from "../repositories/FirestoreCommunityMemberRepository";
+import { FirestoreCommunityPostRepository } from "../repositories/FirestoreCommunityPostRepository";
 
 /**
  * Inyeccion de dependencias
@@ -88,6 +91,16 @@ export function configureDependencies(): void {
     });
     container.register("GroupMemberRepository", {
       useValue: new FirestoreGroupMemberRepository(firestore),
+    });
+
+    container.register("CommunityRepository", {
+      useValue: new FirestoreCommunityRepository(firestore),
+    });
+    container.register("CommunityMemberRepository", {
+      useValue: new FirestoreCommunityMemberRepository(firestore),
+    });
+    container.register("CommunityPostRepository", {
+      useValue: new FirestoreCommunityPostRepository(firestore),
     });
     container.register("ReservationReadRepository", {
       useValue: {

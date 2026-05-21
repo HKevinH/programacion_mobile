@@ -1,0 +1,43 @@
+<app-main-header></app-main-header>
+
+<ion-content class="app-page-content">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="app-page-container pb-8">
+    <!-- Empty State -->
+    <div *ngIf="!loading && posts.length === 0" class="app-empty-state">
+      <div class="app-empty-state-icon">
+        <ion-icon name="newspaper-outline"></ion-icon>
+      </div>
+      <h2 class="app-empty-state-title">Tu muro está tranquilo</h2>
+      <p class="app-empty-state-description">Únete a más comunidades para ver qué está pasando.</p>
+      <ion-button class="btn-gradient mt-4" routerLink="/home/communities" shape="round">
+        Explorar Comunidades
+      </ion-button>
+    </div>
+
+    <!-- Feed List -->
+    <div *ngIf="posts.length > 0" class="feed-list">
+      <app-community-post 
+        *ngFor="let post of posts; trackBy: trackByPostId" 
+        [post]="post">
+      </app-community-post>
+    </div>
+
+    <!-- Skeleton Loading -->
+    <div *ngIf="loading">
+      <div *ngFor="let i of [1,2,3]" class="app-card mb-4 p-4">
+        <div class="flex items-center gap-3 mb-4">
+          <ion-skeleton-text animated style="width: 40px; height: 40px; border-radius: 50%"></ion-skeleton-text>
+          <div class="flex flex-col gap-2">
+            <ion-skeleton-text animated style="width: 120px"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 80px"></ion-skeleton-text>
+          </div>
+        </div>
+        <ion-skeleton-text animated style="width: 100%; height: 60px; border-radius: 8px"></ion-skeleton-text>
+      </div>
+    </div>
+  </div>
+</ion-content>

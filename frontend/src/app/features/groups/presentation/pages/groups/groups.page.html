@@ -1,111 +1,93 @@
-﻿<app-main-header></app-main-header>
+<app-main-header></app-main-header>
 
 <ion-content [fullscreen]="true" class="groups-content app-page-content">
-  <div class="app-page-container">
-    <section class="groups-panel app-card">
-      <header class="groups-panel__header">
-        <div class="groups-panel__title">
-          <h2>Tus Grupos Deportivos</h2>
-          <p>Organiza tus partidos, asistencia y reservas en un solo lugar.</p>
+  <div class="app-page-container pt-4">
+
+    <div class="px-4 mb-8">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px;">
+        <h1 class="text-3xl font-bold text-white m-0">Mis Grupos</h1>
+
+        <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+          <ion-button routerLink="/home/communities" fill="solid" class="btn-gradient m-0" style="--border-radius: 12px; height: 42px; text-transform: none; font-weight: 600; font-size: 14px;">
+            Comunidades
+          </ion-button>
+
+          <ion-fab-button (click)="openCreateModal()" size="small" color="primary" class="m-0" style="width: 42px; height: 42px; --box-shadow: 0 4px 15px rgba(var(--ion-color-primary-rgb), 0.4);">
+            <ion-icon name="add" style="font-size: 26px;"></ion-icon>
+          </ion-fab-button>
         </div>
-        <ion-button class="groups-panel__create-btn" size="small" (click)="openCreateModal()">
-          <ion-icon name="add-outline" slot="start"></ion-icon>
-          Crear grupo
+      </div>
+      <p class="text-gray-400 text-sm m-0">Gestiona tus equipos y partidos</p>
+
+      <!-- Filter toggle -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 16px;">
+        <ion-button
+          [fill]="showOnlyActive ? 'solid' : 'outline'"
+          size="small"
+          color="primary"
+          (click)="toggleFilter()"
+          style="--border-radius: 999px; text-transform: none; font-size: 13px; font-weight: 600;">
+          <ion-icon name="flash" slot="start" style="font-size: 14px;"></ion-icon>
+          Solo activos
         </ion-button>
-      </header>
+        <ion-button
+          [fill]="!showOnlyActive ? 'solid' : 'outline'"
+          size="small"
+          color="medium"
+          (click)="toggleFilter()"
+          style="--border-radius: 999px; text-transform: none; font-size: 13px; font-weight: 600;">
+          <ion-icon name="list" slot="start" style="font-size: 14px;"></ion-icon>
+          Todos
+        </ion-button>
+      </div>
+    </div>
 
-      @if (error$ | async; as error) {
-        <ion-note class="groups-panel__error">
-          {{ error }}
-        </ion-note>
-      }
+    @if (error$ | async; as error) {
+    <div class="px-4 mb-4">
+      <ion-note color="danger" class="font-bold">{{ error }}</ion-note>
+    </div>
+    }
 
-      @if (isLoading$ | async) {
-        <div class="groups-panel__loading">
-          <ion-spinner name="crescent"></ion-spinner>
-        </div>
-      }
+    @if (isLoading$ | async) {
+    <div class="flex justify-center p-8">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    }
 
-      @if (groups$ | async; as groups) {
-        @if (groups.length > 0) {
-          <div class="groups-list">
-            @if (sports$ | async; as sports) {
-              @for (group of groups; track trackByGroupId($index, group)) {
-                <app-group-card
-                  [group]="group"
-                  [sports]="sports"
-                  (open)="openGroup($event)"
-                ></app-group-card>
-              }
-            }
-          </div>
-        }
-        @if (groups.length === 0) {
-          <div class="empty-state app-empty-state">
-            <div class="empty-state-icon app-empty-state-icon">
-              <ion-icon name="people-outline"></ion-icon>
-            </div>
-            <h2 class="app-empty-state-title">Sin grupos todavía</h2>
-            <p class="app-empty-state-description">
-              Crea tu primer grupo para organizar partidos y controlar asistencia.
-            </p>
-            <ion-button class="btn-gradient" shape="round" (click)="openCreateModal()">
-              <ion-icon name="add-outline" slot="start"></ion-icon>
-              Crear grupo
-            </ion-button>
-          </div>
-        }
+    @if (groups$ | async; as groups) {
+    @if (filteredGroups(groups).length > 0) {
+    <div class="px-4 pb-8">
+      @if (sports$ | async; as sports) {
+      @for (group of filteredGroups(groups); track trackByGroupId($index, group)) {
+      <div class="mb-2">
+        <app-group-card [group]="group" [sports]="sports" (open)="openGroup($event)"></app-group-card>
+      </div>
       }
-    </section>
+      }
+    </div>
+    }
+    @if (filteredGroups(groups).length === 0 && groups.length > 0) {
+    <div class="px-4 pb-8" style="text-align: center; padding: 40px 20px; color: var(--app-text-muted);">
+      <ion-icon name="flash-outline" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></ion-icon>
+      <p style="font-size: 15px; margin: 0;">No tienes grupos activos en este momento.</p>
+      <ion-button fill="clear" size="small" (click)="toggleFilter()" style="margin-top: 8px;">Ver todos los grupos</ion-button>
+    </div>
+    }
+    @if (groups.length === 0) {
+    <div class="empty-state app-empty-state">
+      <div class="empty-state-icon app-empty-state-icon">
+        <ion-icon name="trophy-outline"></ion-icon>
+      </div>
+      <h2 class="app-empty-state-title">Sin grupos todavía</h2>
+      <p class="app-empty-state-description">
+        Crea tu primer grupo para organizar partidos y controlar asistencia.
+      </p>
+      <ion-button class="btn-gradient" shape="round" (click)="openCreateModal()">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Crear mi primer grupo
+      </ion-button>
+    </div>
+    }
+    }
   </div>
 </ion-content>
-
-<ion-modal [isOpen]="isCreateModalOpen" (didDismiss)="closeCreateModal()">
-  <ng-template>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Crear Grupo</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="closeCreateModal()">Cerrar</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="create-group-modal">
-      <form [formGroup]="createForm" (ngSubmit)="createGroup()">
-        <ion-item lines="none">
-          <ion-label position="stacked">Nombre</ion-label>
-          <ion-input formControlName="name" placeholder="Partido de Tenis Viernes"></ion-input>
-        </ion-item>
-
-        <ion-item lines="none">
-          <ion-label position="stacked">Descripción (opcional)</ion-label>
-          <ion-textarea formControlName="description" autoGrow="true"></ion-textarea>
-        </ion-item>
-
-        <ion-item lines="none">
-          <ion-label position="stacked">Deporte</ion-label>
-          <ion-select formControlName="sportId" interface="popover" placeholder="Selecciona deporte">
-            @for (sport of (sports$ | async); track trackBySportId($index, sport)) {
-              <ion-select-option [value]="sport.id">
-                {{ sport.name }}
-              </ion-select-option>
-            }
-          </ion-select>
-        </ion-item>
-
-        <ion-item lines="none">
-          <ion-label position="stacked">Fecha y hora</ion-label>
-          <ion-datetime
-            formControlName="eventDateTime"
-            presentation="date-time"
-            [preferWheel]="true"
-          ></ion-datetime>
-        </ion-item>
-
-        <ion-button expand="block" type="submit" [disabled]="createForm.invalid">
-          Crear grupo
-        </ion-button>
-      </form>
-    </ion-content>
-  </ng-template>
-</ion-modal>

@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { ActionSheetController, ModalController } from '@ionic/angular';
+import { CreateCommunityModalComponent } from '../../../features/communities/presentation/components/create-community-modal/create-community-modal.component';
+import { CreateGroupModalComponent } from '../../../features/groups/presentation/components/create-group-modal/create-group-modal.component';
+import { combineLatest, filter, map, startWith } from 'rxjs';
 import { TabsService } from '../../../core/services/tabs.service';
 import { AuthState } from '../../../features/auth/presentation/state/auth.state';
 import { AppTabConfig, RolePermissionService } from '../../../core/services/role-permission.service';
@@ -19,8 +22,29 @@ import { AppTabConfig, RolePermissionService } from '../../../core/services/role
 export class MainTabsComponent implements OnInit {
 
     showTabs = this.tabState._showTabs.asReadonly();
-    readonly tabs$ = this.authState.user$.pipe(
-        map((user) => this.rolePermissionService.getTabsForRole(user?.role)),
+    readonly tabs$ = combineLatest([
+        this.authState.user$.pipe(map((user) => this.rolePermissionService.getTabsForRole(user?.role))),
+        this.router.events.pipe(
+            filter(event => event instanceof NavigationEnd),
+            startWith(null),
+            map(() => this.router.url)
+        )
+    ]).pipe(
+        map(([tabs, url]) => {
+            return tabs.map(tab => {
+                // Mutate the "communities/groups" tab based on current URL
+                if (tab.tab === 'communities' || tab.tab === 'groups') {
+                    const isGroups = url?.includes('/home/groups');
+                    return {
+                        ...tab,
+                        tab: isGroups ? 'groups' : 'communities',
+                        label: isGroups ? 'Grupos' : 'Comunidad',
+                        icon: 'people-outline'
+                    };
+                }
+                return tab;
+            });
+        })
     );
     readonly showLandlordFab$ = this.authState.user$.pipe(
         map((user) => this.rolePermissionService.canSeeLandlordFab(user?.role)),
@@ -33,12 +57,15 @@ export class MainTabsComponent implements OnInit {
     );
     isLandlordMenuOpen = false;
     isAdminMenuOpen = false;
+    hideGlobalFab = false;
 
     constructor(
         private tabState: TabsService,
         private readonly authState: AuthState,
         private readonly rolePermissionService: RolePermissionService,
         private readonly router: Router,
+        private readonly modalCtrl: ModalController,
+        private readonly actionSheetCtrl: ActionSheetController
     ) { }
 
     ngOnInit(): void {
@@ -52,6 +79,10 @@ export class MainTabsComponent implements OnInit {
             } else {
                 this.tabState.show();
             }
+
+            // No longer hiding global FABs for social routes here as we're moving the social button
+            // into the Communities page content itself.
+            this.hideGlobalFab = false;
         });
     }
 
@@ -69,8 +100,8 @@ export class MainTabsComponent implements OnInit {
         return false;
     }
 
-    trackByTab(_index: number, tab: AppTabConfig): string {
-        return tab.tab;
+    trackByTab(index: number, _tab: AppTabConfig): number {
+        return index;
     }
 
     toggleLandlordMenu(): void {
@@ -87,5 +118,55 @@ export class MainTabsComponent implements OnInit {
 
     closeAdminMenu(): void {
         this.isAdminMenuOpen = false;
+    }
+
+    async openSocialCreateMenu() {
+        const actionSheet = await this.actionSheetCtrl.create({
+            header: '¿Qué deseas crear?',
+            cssClass: 'app-action-sheet',
+            buttons: [
+                {
+                    text: 'Nueva Comunidad',
+                    icon: 'people-outline',
+                    handler: () => {
+                        this.openCreateCommunityModal();
+                    }
+                },
+                {
+                    text: 'Nuevo Grupo Deportivo',
+                    icon: 'trophy-outline',
+                    handler: () => {
+                        this.openCreateGroupModal();
+                    }
+                },
+                {
+                    text: 'Cancelar',
+                    icon: 'close',
+                    role: 'cancel'
+                }
+            ]
+        });
+        await actionSheet.present();
+    }
+
+    private async openCreateCommunityModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateCommunityModalComponent
+        });
+        await modal.present();
+        const { data } = await modal.onDidDismiss();
+        if (data) {
+            // Logic to refresh if needed, but communities usually reload on enter
+            if (this.router.url.includes('/home/communities')) {
+                // We could emit an event here if we had a shared service for refreshing
+            }
+        }
+    }
+
+    private async openCreateGroupModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateGroupModalComponent
+        });
+        await modal.present();
     }
 }

@@ -46,3 +46,21 @@
 .chats-empty-state {
     min-height: 62vh;
 }
+
+.group-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--app-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+.last-message-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+}

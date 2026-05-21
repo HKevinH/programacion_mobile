@@ -5,6 +5,7 @@ import { envConfig } from '../../shared/env/envConfig';
 import { Logger } from '../../shared/logger/Logger';
 import { UserSocketController } from '../../interfaces/websocket/UserSocketController';
 import { MessageSocketController } from '../../interfaces/websocket/MessageSocketController';
+import { GroupMessageSocketController } from '../../interfaces/websocket/GroupMessageSocketController';
 import { FirebaseInitializer } from '../config/firebase';
 import { SocketGateway } from './SocketGateway';
 import { getUserRoom } from '../../interfaces/websocket/events';
@@ -96,6 +97,9 @@ export class SocketServer {
 
             const messageSocketController = container.resolve(MessageSocketController);
             messageSocketController.register(socket, this.io);
+
+            const groupMessageSocketController = new GroupMessageSocketController();
+            groupMessageSocketController.register(socket, this.io);
 
             socket.on('disconnect', (reason: string) => {
                 this.logger.info(`[WebSocket] Client disconnected: ${socket.id}, reason: ${reason}`);

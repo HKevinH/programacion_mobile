@@ -11,30 +11,56 @@
 
     @if (displayedChats.length > 0) {
       <ion-list class="chats-list">
-        @for (chat of displayedChats; track chat) {
+        @for (chat of displayedChats; track chat.id) {
           <ion-item class="chat-item app-card" (click)="openChat(chat)" button lines="none">
+
+            <!-- Avatar -->
             <div slot="start">
-              <app-avatar
-                [src]="chat.friend.friendPhotoUrl || 'assets/icon/default-avatar.png'"
-                [alt]="chat.friend.friendName"
-                size="md"
-              ></app-avatar>
+              @if (chat.type === 'group') {
+                <div class="group-avatar">
+                  <ion-icon name="people" style="font-size: 22px; color: white;"></ion-icon>
+                </div>
+              } @else {
+                <app-avatar
+                  [src]="chat.photoUrl || 'assets/icon/default-avatar.png'"
+                  [alt]="chat.name"
+                  size="md"
+                ></app-avatar>
+              }
             </div>
+
+            <!-- Info -->
             <ion-label>
-              <h2 class="chat-name">{{ chat.friend.friendName }}</h2>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <h2 class="chat-name">{{ chat.name }}</h2>
+                @if (chat.type === 'group') {
+                  <ion-badge color="primary" style="border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 600;">Grupo</ion-badge>
+                }
+              </div>
               <p class="last-message-row">
-                @if (isOwnLastMessage(chat)) {
+                @if (chat.type === 'private' && chat.lastMessageSenderId === chat.currentUserId) {
                   <ion-icon
-                    [name]="getLastMessageCheckIcon(chat)"
-                    [color]="getLastMessageCheckColor(chat)"
+                    [name]="chat.lastMessageRead ? 'checkmark-done-outline' : 'checkmark-outline'"
+                    [color]="chat.lastMessageRead ? 'primary' : 'medium'"
                   ></ion-icon>
                 }
-                <span>{{ chat.lastMessage.content }}</span>
+                @if (chat.type === 'group' && chat.lastMessageSender) {
+                  <span style="color: var(--ion-color-primary); font-weight: 600;">{{ chat.lastMessageSender }}:</span>
+                }
+                <span class="last-message-text">{{ chat.lastMessageContent }}</span>
               </p>
             </ion-label>
-            @if (chat.unreadCount > 0) {
-              <ion-badge color="danger">{{ chat.unreadCount }}</ion-badge>
-            }
+
+            <!-- Badge & time -->
+            <div slot="end" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+              <span style="font-size: 11px; color: var(--app-text-muted);">
+                {{ chat.lastMessageTime | date:'shortTime' }}
+              </span>
+              @if (chat.unreadCount > 0) {
+                <ion-badge color="danger" style="border-radius: 999px; min-width: 20px;">{{ chat.unreadCount }}</ion-badge>
+              }
+            </div>
+
           </ion-item>
         }
       </ion-list>
@@ -46,7 +72,7 @@
           <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
         </div>
         <h2 class="app-empty-state-title">Sin conversaciones</h2>
-        <p class="app-empty-state-description">Empieza un chat desde la sección de amigos.</p>
+        <p class="app-empty-state-description">Empieza un chat desde la sección de amigos o abre el chat de un grupo.</p>
         <ion-button class="btn-gradient" (click)="goToFriends()">Buscar amigos</ion-button>
       </div>
     }

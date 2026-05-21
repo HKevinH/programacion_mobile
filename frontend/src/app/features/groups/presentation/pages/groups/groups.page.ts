@@ -1,11 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, map, combineLatest, of } from 'rxjs';
 import { GetSportsUseCase } from '../../../../publications/application/use-cases/get-sports.use-case';
 import { Sport } from '../../../../publications/domain/entities/sport.entity';
 import { Group } from '../../../domain/entities/group.entity';
 import { GroupState } from '../../state/group.state';
+import { CreateGroupModalComponent } from '../../components/create-group-modal/create-group-modal.component';
+import { ModalController } from '@ionic/angular';
 
 @Component({
     selector: 'app-groups',
@@ -19,6 +21,7 @@ export class GroupsPage implements OnInit, OnDestroy {
     readonly error$ = this.groupState.error$;
     readonly sports$ = this.getSportsUseCase.execute();
 
+    showOnlyActive = true;
     createForm!: FormGroup;
     isCreateModalOpen = false;
 
@@ -29,6 +32,7 @@ export class GroupsPage implements OnInit, OnDestroy {
         private readonly getSportsUseCase: GetSportsUseCase,
         private readonly fb: FormBuilder,
         private readonly router: Router,
+        private readonly modalCtrl: ModalController
     ) { }
 
     ngOnInit(): void {
@@ -51,38 +55,44 @@ export class GroupsPage implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
-    openCreateModal(): void {
-        this.isCreateModalOpen = true;
-        this.groupState.clearMessages();
+    async openCreateModal() {
+        const modal = await this.modalCtrl.create({
+            component: CreateGroupModalComponent
+        });
+        await modal.present();
+        const { data } = await modal.onDidDismiss();
+        if (data) {
+            this.groupState.loadMyGroups().pipe(takeUntil(this.destroy$)).subscribe();
+        }
     }
 
     closeCreateModal(): void {
-        this.isCreateModalOpen = false;
-        this.createForm.reset();
+        // This is now handled by the modal component itself
     }
 
     createGroup(): void {
-        if (this.createForm.invalid) {
-            this.createForm.markAllAsTouched();
-            return;
-        }
-
-        const { name, description, sportId, eventDateTime } = this.createForm.value;
-        this.groupState
-            .createGroup({
-                name,
-                description: description?.trim() || undefined,
-                sportId,
-                eventDateTime: new Date(eventDateTime).toISOString(),
-            })
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-                next: () => this.closeCreateModal(),
-            });
+        // Handled in modal
     }
 
     openGroup(groupId: string): void {
         this.router.navigate(['/home/groups', groupId]);
+    }
+
+    isGroupActive(group: Group): boolean {
+        if (!group.isActive) return false;
+        const now = Date.now();
+        const eventDate = new Date(group.eventDateTime).getTime();
+        const threeHours = 3 * 60 * 60 * 1000;
+        return now <= eventDate + threeHours;
+    }
+
+    filteredGroups(groups: Group[]): Group[] {
+        if (!this.showOnlyActive) return groups;
+        return groups.filter(g => this.isGroupActive(g));
+    }
+
+    toggleFilter(): void {
+        this.showOnlyActive = !this.showOnlyActive;
     }
 
     trackByGroupId(_index: number, group: Group): string {

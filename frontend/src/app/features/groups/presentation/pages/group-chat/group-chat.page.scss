@@ -1,0 +1,93 @@
+.group-chat-content {
+  --background: var(--app-bg);
+}
+
+.messages-wrapper {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+
+.message-row.own {
+  flex-direction: row-reverse;
+}
+
+.message-bubble-wrap {
+  max-width: 72%;
+}
+
+.message-bubble {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  padding: 10px 14px;
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--app-text-primary);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+}
+
+.message-row.own .message-bubble {
+  background: var(--ion-color-primary);
+  border-color: transparent;
+
+  p {
+    color: #fff;
+  }
+
+  .message-meta {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+.message-meta {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: var(--app-text-muted);
+  margin-top: 4px;
+}
+
+.empty-chat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.chat-footer ion-toolbar {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  padding: 4px 8px;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.composer-input {
+  flex: 1;
+  --background: var(--app-surface-hover);
+  --padding-start: 16px;
+  --padding-end: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  font-size: 15px;
+  --color: var(--app-text-primary);
+}

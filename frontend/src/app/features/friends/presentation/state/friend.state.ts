@@ -46,33 +46,13 @@ export class FriendState {
     readonly friendRequestAccepted$ = this.friendRequestAcceptedSubject.asObservable();
 
     // Selectors
-    readonly friends$: Observable<Friend[]> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.friends));
-    });
-
-    readonly pendingRequests$: Observable<FriendRequest[]> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.pendingRequests));
-    });
-
-    readonly sentRequests$: Observable<FriendRequest[]> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.sentRequests));
-    });
-
-    readonly isLoading$: Observable<boolean> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.isLoading));
-    });
-
-    readonly error$: Observable<string | null> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.error));
-    });
-
-    readonly successMessage$: Observable<string | null> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.successMessage));
-    });
-
-    readonly pendingRequestsCount$: Observable<number> = new Observable(subscriber => {
-        this.state$.subscribe(state => subscriber.next(state.pendingRequests.length));
-    });
+    readonly friends$ = this.state$.pipe(map(s => s.friends));
+    readonly pendingRequests$ = this.state$.pipe(map(s => s.pendingRequests));
+    readonly sentRequests$ = this.state$.pipe(map(s => s.sentRequests));
+    readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+    readonly error$ = this.state$.pipe(map(s => s.error));
+    readonly successMessage$ = this.state$.pipe(map(s => s.successMessage));
+    readonly pendingRequestsCount$ = this.state$.pipe(map(s => s.pendingRequests.length));
 
     constructor(
         private readonly sendFriendRequestUseCase: SendFriendRequestUseCase,

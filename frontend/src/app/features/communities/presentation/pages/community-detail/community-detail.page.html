@@ -1,0 +1,201 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home/communities" class="app-header-button"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="app-header-title">{{ community?.name || 'Comunidad' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page-content">
+  <div *ngIf="loading" class="flex justify-center p-8">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && community" class="app-page-container pt-4 px-4 pb-12">
+
+    <!-- Header Info -->
+    <div class="app-card mb-4" style="padding: 0; overflow: hidden;">
+      <!-- Banner gradient -->
+      <div style="height: 8px; background: var(--app-gradient-primary);"></div>
+      <div style="padding: 20px;">
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <!-- Community avatar/photo -->
+          <div style="width: 72px; height: 72px; min-width: 72px; border-radius: 18px; overflow: hidden; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 32px; box-shadow: 0 4px 16px rgba(var(--ion-color-primary-rgb), 0.35);">
+            <img *ngIf="community.imageUrl" [src]="community.imageUrl" style="width: 100%; height: 100%; object-fit: cover;" />
+            <span *ngIf="!community.imageUrl">{{ community.name.charAt(0).toUpperCase() }}</span>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <h1 class="text-2xl font-bold text-white m-0" style="margin-bottom: 6px;">{{ community.name }}</h1>
+            <ion-badge [color]="community.privacy === 'public' ? 'success' : 'warning'" style="border-radius: 999px; padding: 4px 10px; font-weight: 600; font-size: 12px;">
+              <ion-icon [name]="community.privacy === 'public' ? 'globe-outline' : 'lock-closed-outline'" style="font-size: 11px; margin-right: 3px; vertical-align: middle;"></ion-icon>
+              {{ community.privacy === 'public' ? 'Pública' : 'Privada' }}
+            </ion-badge>
+          </div>
+        </div>
+
+        <p class="text-gray-300 m-0" style="margin-top: 14px; font-size: 15px; line-height: 1.5;">{{ community.description }}</p>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--app-border);">
+              <ion-icon name="people" color="primary" style="font-size: 16px;"></ion-icon>
+              <span style="font-size: 13px; font-weight: 600; color: var(--app-text-secondary);">{{ community.membersCount }} {{ community.membersCount === 1 ? 'miembro' : 'miembros' }}</span>
+            </div>
+            <div *ngIf="community.myRole === 'admin'" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(var(--ion-color-primary-rgb), 0.15); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(var(--ion-color-primary-rgb), 0.3);">
+              <ion-icon name="shield-checkmark" color="primary" style="font-size: 14px;"></ion-icon>
+              <span style="font-size: 13px; font-weight: 600; color: var(--ion-color-primary);">Administrador</span>
+            </div>
+          </div>
+
+          <!-- Settings button (admin only) -->
+          <ion-button *ngIf="isAdmin" fill="outline" size="small" (click)="openEditModal()"
+            style="--border-radius: 999px; --border-color: var(--app-border); --color: var(--app-text-secondary); text-transform: none; font-size: 13px; font-weight: 600; height: 34px; margin: 0;">
+            <ion-icon name="settings-outline" slot="start" style="font-size: 15px;"></ion-icon>
+            Configurar
+          </ion-button>
+        </div>
+
+        <!-- Join / Pending button -->
+        <div *ngIf="!community.myRole || community.myStatus === 'pending'" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--app-border);">
+          <ion-button *ngIf="!community.myRole" expand="block" (click)="join()" [disabled]="actionLoading" class="btn-gradient" style="--border-radius: 12px; height: 48px; font-weight: 600; text-transform: none; margin: 0;">
+            <ion-spinner *ngIf="actionLoading" name="crescent" style="margin-right: 8px;"></ion-spinner>
+            <ion-icon [name]="community.privacy === 'public' ? 'enter-outline' : 'mail-outline'" slot="start"></ion-icon>
+            {{ community.privacy === 'public' ? 'Unirse a la comunidad' : 'Solicitar Acceso' }}
+          </ion-button>
+          <ion-button *ngIf="community.myStatus === 'pending'" expand="block" disabled fill="outline" style="--border-radius: 12px; height: 48px; font-weight: 600; text-transform: none; margin: 0; --color: var(--app-text-muted); --border-color: var(--app-border);">
+            <ion-icon name="time-outline" slot="start"></ion-icon>
+            Solicitud Pendiente
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Requests Section (Admin only) -->
+    <div *ngIf="isAdmin && pendingMembers.length > 0" class="app-card mb-4" style="padding: 16px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <ion-icon name="people-outline" color="warning" style="font-size: 20px;"></ion-icon>
+        <h3 class="font-bold text-white m-0" style="font-size: 16px;">Solicitudes Pendientes</h3>
+        <ion-badge color="warning" style="border-radius: 999px; padding: 3px 8px; font-weight: 700;">{{ pendingMembers.length }}</ion-badge>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div *ngFor="let member of pendingMembers" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--app-surface-hover); border-radius: 12px; border: 1px solid var(--app-border);">
+          <ion-avatar style="width: 38px; height: 38px; min-width: 38px; border: 1.5px solid var(--app-border);">
+            <img *ngIf="member.userImageUrl" [src]="member.userImageUrl" />
+            <div *ngIf="!member.userImageUrl" style="width: 100%; height: 100%; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 15px; border-radius: 50%;">
+              {{ (member.userName || 'U').charAt(0).toUpperCase() }}
+            </div>
+          </ion-avatar>
+          <span style="flex: 1; font-weight: 600; font-size: 14px; color: var(--app-text-primary);">{{ member.userName || 'Usuario' }}</span>
+          <ion-button size="small" color="success" fill="solid" (click)="approveRequest(member)" style="--border-radius: 8px; text-transform: none; font-weight: 600; height: 32px;">
+            <ion-icon name="checkmark" slot="start"></ion-icon>
+            Aprobar
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Members Section -->
+    <div *ngIf="community.myStatus === 'approved'" class="app-card mb-4" style="padding: 16px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;" (click)="toggleMembers()">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <ion-icon name="people-outline" color="primary" style="font-size: 20px;"></ion-icon>
+          <h3 class="font-bold text-white m-0" style="font-size: 16px;">Miembros</h3>
+          <ion-badge color="primary" style="border-radius: 999px; padding: 3px 8px; font-weight: 700; opacity: 0.8;">{{ members.length }}</ion-badge>
+        </div>
+        <ion-icon [name]="showMembers ? 'chevron-up' : 'chevron-down'" color="medium"></ion-icon>
+      </div>
+
+      <div *ngIf="showMembers" style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <div *ngFor="let member of members" style="display: flex; align-items: center; gap: 12px; padding: 8px 0;">
+          <ion-avatar style="width: 36px; height: 36px; min-width: 36px; border: 1.5px solid var(--app-border);">
+            <img *ngIf="member.userImageUrl" [src]="member.userImageUrl" />
+            <div *ngIf="!member.userImageUrl" style="width: 100%; height: 100%; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 14px; border-radius: 50%;">
+              {{ (member.userName || 'U').charAt(0).toUpperCase() }}
+            </div>
+          </ion-avatar>
+          <div style="flex: 1; min-width: 0;">
+            <span style="font-weight: 600; font-size: 14px; color: var(--app-text-primary);">{{ member.userName || 'Usuario' }}</span>
+          </div>
+          <ion-badge [color]="member.role === 'admin' ? 'primary' : 'medium'" style="border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600;">
+            {{ member.role === 'admin' ? 'Admin' : 'Miembro' }}
+          </ion-badge>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posts Area -->
+    <div *ngIf="community.myStatus === 'approved'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px;">
+        <h2 class="text-xl font-bold text-white m-0">Muro de Publicaciones</h2>
+        <ion-badge color="primary" style="border-radius: 999px; padding: 4px 10px; font-weight: 600; opacity: 0.9;">Miembro</ion-badge>
+      </div>
+
+      <!-- Create Post -->
+      <div class="app-card mb-6" style="padding: 16px;">
+        <ion-textarea [(ngModel)]="newPostContent" placeholder="¿Qué quieres compartir?" rows="3"
+          class="app-textarea" style="margin-bottom: 12px; min-height: 90px; --padding-start: 16px; --padding-end: 16px; --padding-top: 16px; --background: var(--app-surface-hover); border-radius: 14px; border: 1px solid var(--app-border);"></ion-textarea>
+
+        <!-- Image file picker -->
+        <div *ngIf="showImageInput" style="margin-bottom: 12px;">
+          <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" style="display:none" (change)="onImageFileSelected($event)" />
+          <div *ngIf="!selectedImageFile"
+            (click)="fileInput.click()"
+            style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: var(--app-surface-hover); border: 2px dashed var(--app-border); border-radius: 12px; cursor: pointer;">
+            <ion-icon name="cloud-upload-outline" style="font-size: 24px; color: var(--ion-color-primary);"></ion-icon>
+            <span style="font-size: 14px; color: var(--app-text-secondary);">Toca para seleccionar imagen</span>
+          </div>
+          <div *ngIf="selectedImageFile" style="position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--app-border);">
+            <img [src]="imagePreviewUrl" style="width: 100%; max-height: 200px; object-fit: cover; display: block;" />
+            <ion-button fill="clear" size="small" color="danger"
+              style="position: absolute; top: 6px; right: 6px; --background: rgba(0,0,0,0.5); --border-radius: 50%; width: 32px; height: 32px; margin: 0;"
+              (click)="selectedImageFile = null; imagePreviewUrl = ''">
+              <ion-icon name="close" slot="icon-only" style="font-size: 16px;"></ion-icon>
+            </ion-button>
+          </div>
+          <div *ngIf="uploadingImage" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; background: var(--app-surface-hover); border-radius: 8px;">
+            <ion-spinner name="crescent" style="width: 16px; height: 16px;"></ion-spinner>
+            <span style="font-size: 13px; color: var(--app-text-secondary);">Subiendo imagen...</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <ion-button fill="clear" size="small" (click)="toggleImageInput()" style="--color: var(--app-text-secondary); text-transform: none; font-size: 13px;">
+            <ion-icon [name]="showImageInput ? 'image' : 'image-outline'" slot="start"></ion-icon>
+            {{ showImageInput ? 'Quitar imagen' : 'Agregar imagen' }}
+          </ion-button>
+          <ion-button (click)="createPost()" [disabled]="!newPostContent.trim() || actionLoading || uploadingImage" class="btn-gradient" style="--border-radius: 999px; height: 38px; text-transform: none; font-weight: 600; margin: 0; padding: 0 18px;">
+            <ion-spinner *ngIf="actionLoading || uploadingImage" name="crescent" style="width: 16px; height: 16px; margin-right: 6px;"></ion-spinner>
+            <ion-icon *ngIf="!actionLoading && !uploadingImage" name="send" slot="start"></ion-icon>
+            Publicar
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Feed -->
+      <div *ngIf="posts.length === 0" style="text-align: center; padding: 48px 20px; color: var(--app-text-muted);">
+        <ion-icon name="chatbubbles-outline" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></ion-icon>
+        <p style="margin: 0; font-size: 15px;">No hay publicaciones aún. ¡Sé el primero en compartir!</p>
+      </div>
+
+      <div *ngIf="posts.length > 0" style="display: flex; flex-direction: column; gap: 4px;">
+        <app-community-post
+          *ngFor="let post of posts"
+          [post]="post"
+          [canDelete]="canDeletePost(post)"
+          (deleted)="deletePost($event)">
+        </app-community-post>
+      </div>
+    </div>
+
+    <!-- For non-members in private group -->
+    <div *ngIf="community.myStatus !== 'approved' && community.privacy === 'private'"
+      class="app-card" style="text-align: center; padding: 40px 20px;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--app-surface-hover); border: 1px solid var(--app-border); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+        <ion-icon name="lock-closed" color="warning" style="font-size: 32px;"></ion-icon>
+      </div>
+      <h3 class="text-white font-bold text-lg m-0" style="margin-bottom: 8px;">Comunidad Privada</h3>
+      <p style="color: var(--app-text-secondary); margin: 0; font-size: 15px; line-height: 1.5;">Debes solicitar acceso y ser aprobado para ver el contenido de esta comunidad.</p>
+    </div>
+  </div>
+</ion-content>

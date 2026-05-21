@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { BehaviorSubject, EMPTY, Observable } from "rxjs";
-import { catchError, finalize, tap } from "rxjs/operators";
+import { catchError, finalize, map, tap } from "rxjs/operators";
 import { CreateCourtUseCase } from "../../application/use-cases/create-court.use-case";
 import { UpdateCourtUseCase } from "../../application/use-cases/update-court.use-case";
 import { GetMyCourtsUseCase } from "../../application/use-cases/get-my-courts.use-case";
@@ -27,23 +27,10 @@ export class CourtManagementState {
   );
   readonly state$ = this.stateSubject.asObservable();
 
-  readonly courts$: Observable<Court[]> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.courts));
-  });
-
-  readonly isLoading$: Observable<boolean> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.isLoading));
-  });
-
-  readonly error$: Observable<string | null> = new Observable((subscriber) => {
-    this.state$.subscribe((state) => subscriber.next(state.error));
-  });
-
-  readonly successMessage$: Observable<string | null> = new Observable(
-    (subscriber) => {
-      this.state$.subscribe((state) => subscriber.next(state.successMessage));
-    },
-  );
+  readonly courts$ = this.state$.pipe(map(s => s.courts));
+  readonly isLoading$ = this.state$.pipe(map(s => s.isLoading));
+  readonly error$ = this.state$.pipe(map(s => s.error));
+  readonly successMessage$ = this.state$.pipe(map(s => s.successMessage));
 
   constructor(
     private readonly createCourtUseCase: CreateCourtUseCase,

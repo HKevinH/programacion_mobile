@@ -1,0 +1,53 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="app-header-toolbar">
+    <ion-title class="app-header-title">Crear Grupo Deportivo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()" class="text-gray-400">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page-content ion-padding">
+  <div class="app-page-container">
+    <form [formGroup]="createForm" (ngSubmit)="createGroup()" class="flex flex-col gap-6 pt-4">
+      <div class="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-lg">
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Nombre del Grupo <span class="text-red-500">*</span></ion-label>
+          <ion-input formControlName="name" placeholder="Ej. Partido de Tenis Viernes" class="app-input mt-1"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Descripción (opcional)</ion-label>
+          <ion-textarea formControlName="description" placeholder="Detalles del encuentro..." rows="3" class="app-textarea mt-1"></ion-textarea>
+        </ion-item>
+
+        <ion-item lines="none" class="bg-transparent mb-4">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Deporte <span class="text-red-500">*</span></ion-label>
+          <ion-select formControlName="sportId" interface="action-sheet" placeholder="Selecciona un deporte" class="app-select mt-1 w-full">
+            @for (sport of (sports$ | async); track sport.id) {
+              <ion-select-option [value]="sport.id">
+                {{ sport.name }}
+              </ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none" class="bg-transparent">
+          <ion-label position="stacked" class="text-primary font-bold mb-2">Fecha y Hora <span class="text-red-500">*</span></ion-label>
+          <ion-datetime
+            formControlName="eventDateTime"
+            presentation="date-time"
+            [preferWheel]="true"
+            hourCycle="h12"
+            class="mt-2 rounded-xl bg-gray-900 border border-gray-700"
+          ></ion-datetime>
+        </ion-item>
+      </div>
+
+      <ion-button type="submit" expand="block" class="app-primary-button h-14" [disabled]="createForm.invalid || loading">
+        <ion-spinner *ngIf="loading" name="crescent" class="mr-2"></ion-spinner>
+        {{ loading ? 'Procesando...' : 'Crear Grupo' }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

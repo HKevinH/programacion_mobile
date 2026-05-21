@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 import {
   FriendRequestSocketPayload,
   getConversationRoom,
+  getGroupRoom,
   getUserRoom,
   MessageCreatedPayload,
   MessageDeliveredPayload,
@@ -87,5 +88,10 @@ export class SocketGateway {
     this.io
       .to(getUserRoom(payload.senderId))
       .emit(SOCKET_EVENTS.FRIEND_REQUEST_ACCEPTED, payload);
+  }
+
+  static emitGroupMessage(groupId: string, message: unknown): void {
+    if (!this.io) return;
+    this.io.to(getGroupRoom(groupId)).emit(SOCKET_EVENTS.GROUP_MESSAGE_CREATED, message);
   }
 }

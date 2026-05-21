@@ -1,13 +1,13 @@
 // ═══ MAIN TABS - Modern Airbnb-inspired Navigation ═══
 
 :host {
-  --app-main-tabs-height: 64px;
+  --app-main-tabs-height: 72px;
   --app-main-tabs-gap: 12px;
   --app-main-tabs-content-offset: calc(
     var(--app-main-tabs-height) +
     var(--app-main-tabs-gap) +
     env(safe-area-inset-bottom, 0px) +
-    18px
+    20px
   );
 }
 
@@ -28,7 +28,8 @@
   min-height: var(--app-main-tabs-height);
   border: 1px solid var(--app-border);
   border-radius: 24px;
-  padding: 6px 12px;
+  padding: 4px 10px;
+  gap: 6px;
   transition:
     background-color 0.3s ease,
     border-color 0.3s ease,
@@ -52,8 +53,9 @@
   --padding-end: 0;
   
   flex: 1;
-  max-width: 72px;
-  height: 48px;
+  min-width: 0;
+  max-width: 64px;
+  height: 54px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -76,14 +78,14 @@
   }
 
   ion-icon {
-    font-size: 22px;
+    font-size: 20px;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     z-index: 1;
   }
 
   ion-label {
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 600;
     position: relative;
     z-index: 1;
@@ -132,6 +134,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .landlord-fab__backdrop {
@@ -230,6 +234,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .athlete-fab__fab {
@@ -265,6 +271,8 @@
   bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
   z-index: 90;
   display: block;
+  width: 56px;
+  height: 56px;
 }
 
 .admin-fab__fab {
@@ -292,6 +300,43 @@
   ion-icon {
     font-size: 24px;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+.social-fab-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--app-main-tabs-height) + env(safe-area-inset-bottom, 0px) + 36px);
+  z-index: 90;
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+.social-fab__fab {
+  position: relative;
+  z-index: 92;
+}
+
+.social-fab__trigger {
+  --background: var(--app-gradient-primary);
+  --color: #fff;
+  --box-shadow: var(--app-shadow-xl);
+  --border-radius: 50%;
+
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  ion-icon {
+    font-size: 28px;
   }
 }
 

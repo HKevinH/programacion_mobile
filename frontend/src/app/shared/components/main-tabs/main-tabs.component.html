@@ -2,15 +2,14 @@
   <ion-tab-bar slot="bottom" class="app-tab-bar" role="navigation" aria-label="Navegación principal"
     [style.display]="showTabs() ? 'flex' : 'none'">
     @for (tab of (tabs$ | async); track trackByTab($index, tab)) {
-      <ion-tab-button class="app-tab-button" [tab]="tab.tab"
-        [attr.aria-label]="tab.label">
+      <ion-tab-button class="app-tab-button" [tab]="tab.tab">
         <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
         <ion-label>{{ tab.label }}</ion-label>
       </ion-tab-button>
     }
   </ion-tab-bar>
 
-  @if (showLandlordFab$ | async) {
+  @if ((showLandlordFab$ | async) && !hideGlobalFab) {
     <div class="landlord-fab-wrap" role="navigation" aria-label="Opciones de arrendador" [style.display]="showTabs() ? 'block' : 'none'">
 
       @if (isLandlordMenuOpen) {
@@ -32,15 +31,14 @@
       }
 
       <ion-fab class="landlord-fab__fab" aria-label="Menú de arrendador">
-        <ion-fab-button class="landlord-fab__trigger" (click)="toggleLandlordMenu()"
-          [attr.aria-expanded]="isLandlordMenuOpen" [attr.aria-label]="isLandlordMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+        <ion-fab-button class="landlord-fab__trigger" (click)="toggleLandlordMenu()">
           <ion-icon [name]="isLandlordMenuOpen ? 'close' : 'add'" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>
     </div>
   }
 
-  @if (showAthleteReservationsFab$ | async) {
+  @if ((showAthleteReservationsFab$ | async) && !hideGlobalFab) {
     <div class="athlete-fab-wrap" role="navigation" aria-label="Acceso a mis reservas" [style.display]="showTabs() ? 'block' : 'none'">
       <ion-fab class="athlete-fab__fab">
         <ion-fab-button class="athlete-fab__trigger" routerLink="/home/publications/reservations/mine"
@@ -51,7 +49,7 @@
     </div>
   }
 
-  @if (showAdminSportFab$ | async) {
+  @if ((showAdminSportFab$ | async) && !hideGlobalFab) {
     <div class="admin-fab-wrap" role="navigation" aria-label="Acceso admin" [style.display]="showTabs() ? 'block' : 'none'">
       
       @if (isAdminMenuOpen) {
@@ -73,8 +71,7 @@
       }
 
       <ion-fab class="admin-fab__fab">
-        <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()"
-          [attr.aria-expanded]="isAdminMenuOpen" [attr.aria-label]="isAdminMenuOpen ? 'Cerrar menú' : 'Abrir menú'">
+        <ion-fab-button class="admin-fab__trigger" (click)="toggleAdminMenu()">
           <ion-icon [name]="isAdminMenuOpen ? 'close' : 'shield-checkmark-outline'" aria-hidden="true"></ion-icon>
         </ion-fab-button>
       </ion-fab>

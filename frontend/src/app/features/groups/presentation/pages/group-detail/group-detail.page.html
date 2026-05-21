@@ -41,6 +41,17 @@
           <p class="group-hero__description">
             {{ selected.description || 'Grupo deportivo sin descripción' }}
           </p>
+          <!-- Chat button -->
+          <ion-button
+            expand="block"
+            fill="outline"
+            color="primary"
+            style="margin-top: 16px; --border-radius: 12px; text-transform: none; font-weight: 600;"
+            [routerLink]="['/home/groups', groupId, 'chat']"
+            [queryParams]="{ name: selected.name }">
+            <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>
+            Chat del Grupo
+          </ion-button>
         </div>
         @if (sports$ | async; as sports) {
           <div class="group-hero__meta-grid">

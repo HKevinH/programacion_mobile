@@ -13,9 +13,8 @@ const routes: Routes = [
   },
   {
     path: 'home',
-    loadChildren: () =>
-      import('./features/home/presentation/pages/home.module').then(m => m.HomePageModule),
-    canActivate: [AuthGuard],
+    loadChildren: () => import('./features/home/presentation/pages/home.module').then(m => m.HomePageModule),
+    canActivate: [AuthGuard]
   },
   {
     path: 'chats',
