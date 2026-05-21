@@ -42,12 +42,12 @@
                   <ion-icon
                     [name]="chat.lastMessageRead ? 'checkmark-done-outline' : 'checkmark-outline'"
                     [color]="chat.lastMessageRead ? 'primary' : 'medium'"
+                    style="flex-shrink: 0;"
                   ></ion-icon>
                 }
                 @if (chat.type === 'group' && chat.lastMessageSender) {
-                  <span style="color: var(--ion-color-primary); font-weight: 600;">{{ chat.lastMessageSender }}:</span>
-                }
-                <span class="last-message-text">{{ chat.lastMessageContent }}</span>
+                  <span class="sender-prefix">{{ chat.lastMessageSender }}: </span>
+                }{{ chat.lastMessageContent }}
               </p>
             </ion-label>
 
