@@ -116,23 +116,25 @@ export class FirestoreCommunityPostRepository implements CommunityPostRepository
   async getComments(postId: string): Promise<{ id: string; postId: string; authorId: string; content: string; createdAt: Date }[]> {
     const snapshot = await this.commentsCollection
       .where("postId", "==", postId)
-      .orderBy("createdAt", "asc")
       .get();
 
-    return snapshot.docs.map((doc) => {
-      const data = doc.data();
-      const toDate = (v: unknown): Date => {
-        if (v instanceof admin.firestore.Timestamp) return v.toDate();
-        return new Date(v as string | number | Date);
-      };
-      return {
-        id: doc.id,
-        postId: data.postId,
-        authorId: data.authorId,
-        content: data.content,
-        createdAt: toDate(data.createdAt),
-      };
-    });
+    const toDate = (v: unknown): Date => {
+      if (v instanceof admin.firestore.Timestamp) return v.toDate();
+      return new Date(v as string | number | Date);
+    };
+
+    return snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          postId: data.postId,
+          authorId: data.authorId,
+          content: data.content,
+          createdAt: toDate(data.createdAt),
+        };
+      })
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   }
 
   async enrichPostsWithInteractions(
