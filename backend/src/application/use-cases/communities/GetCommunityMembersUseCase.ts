@@ -36,7 +36,7 @@ export class GetCommunityMembersUseCase {
         role: m.role,
         status: m.status,
         userName: userInfo?.name,
-        userImageUrl: userInfo?.imageUrl,
+        userImageUrl: userInfo?.imageUrl ?? undefined,
         joinedAt: m.joinedAt,
       };
     });
