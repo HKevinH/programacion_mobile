@@ -56,12 +56,10 @@
 
     @if (groups$ | async; as groups) {
     @if (filteredGroups(groups).length > 0) {
-    <div class="px-4 pb-8">
+    <div class="groups-list-container">
       @if (sports$ | async; as sports) {
       @for (group of filteredGroups(groups); track trackByGroupId($index, group)) {
-      <div class="mb-2">
         <app-group-card [group]="group" [sports]="sports" (open)="openGroup($event)"></app-group-card>
-      </div>
       }
       }
     </div>

@@ -1,4 +1,5 @@
 import { AfterViewChecked, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { Subject } from 'rxjs';
@@ -38,6 +39,7 @@ export class GroupChatPage implements OnInit, OnDestroy, AfterViewChecked {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private location: Location,
     private authState: AuthState,
     private socketService: SocketService,
     private http: HttpClient
@@ -132,7 +134,7 @@ export class GroupChatPage implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   goBack() {
-    this.router.navigate(['/home/groups', this.groupId]);
+    this.location.back();
   }
 
   getInitial(name: string): string {

@@ -7,6 +7,58 @@
   gap: 18px;
 }
 
+.reservations-filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.filter-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-hover);
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  &:active { transform: scale(0.96); }
+
+  &--active {
+    background: var(--ion-color-primary);
+    border-color: var(--ion-color-primary);
+    color: #fff;
+    box-shadow: var(--app-shadow-brand);
+  }
+}
+
+.filter-chip__count {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.12);
+
+  .filter-chip--active & {
+    background: rgba(255, 255, 255, 0.25);
+  }
+}
+
 .btn__back {
   --color: var(--app-text-secondary);
   --background: rgba(var(--ion-color-medium-rgb), 0.06);

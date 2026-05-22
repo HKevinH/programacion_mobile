@@ -37,4 +37,10 @@ export class GroupCardComponent {
         if (this.group.myAttendanceStatus === 'DECLINED') return 'chip--declined';
         return 'chip--pending';
     }
+
+    shortReservationId(): string {
+        const id = this.group.courtReservationId;
+        if (!id) return '';
+        return '#' + id.slice(-8);
+    }
 }

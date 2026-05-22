@@ -17,6 +17,15 @@
         <ion-label>Todas</ion-label>
       </ion-segment-button>
     </ion-segment>
+    <button
+      class="refresh-btn"
+      [class.refresh-btn--spinning]="loading"
+      [disabled]="loading"
+      (click)="state.loadReservations()"
+      aria-label="Recargar reservas"
+    >
+      <ion-icon name="refresh-outline"></ion-icon>
+    </button>
   </div>
 
   @if (loading && reservations.length === 0) {

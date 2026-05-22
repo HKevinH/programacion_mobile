@@ -1,3 +1,8 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
 .group-card {
     border: 1px solid var(--app-border);
     border-radius: 18px;
@@ -8,6 +13,9 @@
     cursor: pointer;
     box-shadow: var(--app-shadow-sm);
     transition: transform 180ms ease, box-shadow 180ms ease;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .group-card:hover {
@@ -53,32 +61,35 @@
 
 .group-card__meta {
     display: grid;
-    gap: 8px;
+    gap: 4px;
 }
 
 .group-card__meta p {
     margin: 0;
     color: var(--app-text-secondary);
-    font-size: 0.88rem;
-    line-height: 1.45;
+    font-size: 0.85rem;
+    line-height: 1.5;
 }
 
 .group-card__footer {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    padding-top: 2px;
+    padding-top: 12px;
+    border-top: 1px solid var(--app-border-light, var(--app-border));
 }
 
 .group-card__status-chip {
-    width: fit-content;
-    min-height: 36px;
+    flex-shrink: 0;
+    height: 28px;
     border-radius: 999px;
-    padding: 10px 16px;
-    font-size: 0.84rem;
-    font-weight: 600;
+    padding: 0 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    letter-spacing: 0.01em;
 }
 
 .chip--confirmed {
@@ -97,7 +108,12 @@
 }
 
 .group-card__reservation {
-    color: var(--app-text-secondary);
-    font-size: 0.84rem;
-    line-height: 1.45;
+    color: var(--app-text-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    text-align: right;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

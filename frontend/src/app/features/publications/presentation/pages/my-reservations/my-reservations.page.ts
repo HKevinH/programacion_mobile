@@ -18,7 +18,17 @@ import { trackById } from "src/app/shared/track-by.utils";
 export class MyReservationsPage implements OnInit, OnDestroy {
   readonly isAthlete = this.authState.snapshot.user?.role === "athlete";
 
+  readonly filterTabs = [
+    { value: 'all',       label: 'Todas' },
+    { value: 'pending',   label: 'Pendientes' },
+    { value: 'confirmed', label: 'Confirmadas' },
+    { value: 'finished',  label: 'Finalizadas' },
+    { value: 'cancelled', label: 'Canceladas' },
+  ] as const;
+
   myReservations: CourtReservation[] = [];
+  filteredReservations: CourtReservation[] = [];
+  activeFilter: 'all' | 'pending' | 'confirmed' | 'finished' | 'cancelled' = 'all';
   loadingMyReservations = false;
   myReservationsError: string | null = null;
   reviewDraftByReservationId: Record<string, { rating: number; comment: string }> = {};
@@ -59,6 +69,18 @@ export class MyReservationsPage implements OnInit, OnDestroy {
 
   goToDiscover(): void {
     this.router.navigate(["/home/publications"]);
+  }
+
+  setFilter(filter: 'all' | 'pending' | 'confirmed' | 'finished' | 'cancelled'): void {
+    this.activeFilter = filter;
+    this.applyFilter();
+  }
+
+  countByFilter(filter: string): number {
+    if (filter === 'all') return this.myReservations.length;
+    return this.myReservations.filter(r =>
+      (r.displayStatus ?? this.resolveDisplayStatus(r)) === filter
+    ).length;
   }
 
   reservationStatusLabel(reservation: CourtReservation): string {
@@ -146,6 +168,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
           this.myReservations = this.myReservations.map((item) =>
             item.id === reservation.id ? updated : item,
           );
+          this.applyFilter();
         },
         error: (error: unknown) => {
           const message = error instanceof Error ? error.message : "Error al cancelar";
@@ -217,6 +240,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
       .subscribe({
         next: (reservations) => {
           this.myReservations = reservations;
+          this.applyFilter();
         },
         error: (error: unknown) => {
           this.myReservationsError = error instanceof Error ? error.message : "No se pudieron cargar tus reservas";
@@ -224,10 +248,20 @@ export class MyReservationsPage implements OnInit, OnDestroy {
       });
   }
 
+  private applyFilter(): void {
+    if (this.activeFilter === 'all') {
+      this.filteredReservations = this.myReservations;
+      return;
+    }
+    this.filteredReservations = this.myReservations.filter(r =>
+      (r.displayStatus ?? this.resolveDisplayStatus(r)) === this.activeFilter
+    );
+  }
+
   private resolveDisplayStatus(
     reservation: CourtReservation,
   ): "confirmed" | "pending" | "cancelled" | "finished" {
-    if (reservation.status === "cancelled") {
+    if (reservation.status === "cancelled" || reservation.status === "rejected") {
       return "cancelled";
     }
     if (reservation.status === "pending") {

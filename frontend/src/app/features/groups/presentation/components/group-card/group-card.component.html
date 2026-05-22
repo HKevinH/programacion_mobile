@@ -21,7 +21,7 @@
     </span>
 
     <small class="group-card__reservation">
-      {{ group.courtReservationId ? ('Reserva asociada: ' + group.courtReservationId) : 'Sin reserva asociada' }}
+      {{ group.courtReservationId ? ('Reserva ' + shortReservationId()) : 'Sin reserva asociada' }}
     </small>
   </footer>
 </article>

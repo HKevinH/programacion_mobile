@@ -22,6 +22,21 @@
         }
       </header>
 
+      @if (!loadingMyReservations && myReservations.length > 0) {
+        <div class="reservations-filter-row">
+          @for (tab of filterTabs; track tab.value) {
+            <button
+              class="filter-chip"
+              [class.filter-chip--active]="activeFilter === tab.value"
+              (click)="setFilter(tab.value)"
+            >
+              {{ tab.label }}
+              <span class="filter-chip__count">{{ countByFilter(tab.value) }}</span>
+            </button>
+          }
+        </div>
+      }
+
       @if (myReservationsError) {
         <ion-note class="my-reservations-page__error">
           {{ myReservationsError }}
@@ -34,9 +49,9 @@
         </div>
       }
 
-      @if (!loadingMyReservations && myReservations.length > 0) {
+      @if (!loadingMyReservations && filteredReservations.length > 0) {
         <div class="my-reservations-page__list">
-          @for (reservation of myReservations; track trackByReservationId($index, reservation)) {
+          @for (reservation of filteredReservations; track trackByReservationId($index, reservation)) {
             <article class="my-reservations-page__item app-list-card">
               <div class="my-reservations-page__item-content">
                 <div class="my-reservations-page__item-headline">
@@ -133,6 +148,13 @@
         <div class="my-reservations-page__empty">
           <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
           <p>Aun no tienes reservas registradas.</p>
+        </div>
+      }
+
+      @if (!loadingMyReservations && myReservations.length > 0 && filteredReservations.length === 0) {
+        <div class="my-reservations-page__empty">
+          <ion-icon name="filter-outline" aria-hidden="true"></ion-icon>
+          <p>No hay reservas en esta categoría.</p>
         </div>
       }
     </section>

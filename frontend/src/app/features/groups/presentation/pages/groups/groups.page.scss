@@ -2,6 +2,12 @@
     --background: var(--ion-background-color);
 }
 
+.groups-list-container {
+    padding: 20px 16px 32px;
+    display: grid;
+    gap: 14px;
+}
+
 .empty-state {
     min-height: 62vh;
 }
