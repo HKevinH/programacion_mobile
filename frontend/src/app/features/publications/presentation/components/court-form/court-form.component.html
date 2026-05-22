@@ -182,7 +182,7 @@
             <div class="court-form__preview-grid">
               @for (url of initialData?.imageUrls; track url) {
                 <article class="court-form__preview-item">
-                  <img [src]="url" alt="Foto actual" />
+                  <img [src]="url" alt="Foto actual" appImageFallback />
                 </article>
               }
             </div>

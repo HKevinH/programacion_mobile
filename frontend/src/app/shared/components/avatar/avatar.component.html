@@ -1,5 +1,5 @@
 <div class="avatar" [ngClass]="size">
-    <img [src]="src || defaultAvatar" [alt]="alt" (error)="onImageError($event)" />
+    <img [src]="src || defaultAvatar" [alt]="alt" [appImageFallback]="defaultAvatar" />
     @if (showOnlineStatus) {
     <span class="online-indicator" [class.online]="isOnline"></span>
     }

@@ -479,9 +479,11 @@
 }
 
 .my-courts__images img {
+    display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
+    object-position: center;
     border-radius: var(--app-radius-md);
     border: 1px solid var(--app-border);
     transition: transform 0.2s ease;
@@ -669,9 +671,11 @@ body.dark {
     gap: 8px;
 
     img {
+        display: block;
         width: 100%;
         aspect-ratio: 1 / 1;
         object-fit: cover;
+        object-position: center;
         border-radius: 10px;
         border: 1px solid var(--app-border);
     }

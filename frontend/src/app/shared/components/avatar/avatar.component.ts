@@ -15,8 +15,4 @@ export class AvatarComponent {
     @Input() isOnline = false;
 
     readonly defaultAvatar = 'assets/icon/default-avatar.png';
-
-    onImageError(event: Event): void {
-        (event.target as HTMLImageElement).src = this.defaultAvatar;
-    }
 }

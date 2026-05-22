@@ -57,7 +57,7 @@
             (click)="onCourtSelect(court)">
             <div class="discover-card__image" [class.discover-card__image--empty]="!getPrimaryImage(court)">
               @if (getPrimaryImage(court); as image) {
-              <img [src]="image" alt="Imagen de cancha" />
+              <img [src]="image" alt="Imagen de cancha" appImageFallback />
               } @else {
               <ion-icon name="image-outline"></ion-icon>
               }

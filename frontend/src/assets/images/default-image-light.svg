@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Imagen no disponible</title>
+  <desc id="desc">Fondo visual claro para imagenes que no cargan.</desc>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f7f7f7"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5a5f"/>
+      <stop offset="1" stop-color="#ff385c"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00a699"/>
+      <stop offset="1" stop-color="#00d4aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#surface)"/>
+  <rect x="42" y="34" width="556" height="352" rx="32" fill="#ffffff" stroke="#ebebeb" stroke-width="3"/>
+  <circle cx="504" cy="102" r="46" fill="#f59e0b" opacity="0.78"/>
+  <circle cx="120" cy="88" r="74" fill="#ff5a5f" opacity="0.08"/>
+  <circle cx="548" cy="330" r="118" fill="#00a699" opacity="0.1"/>
+  <path d="M72 324 218 186l92 88 62-58 196 108H72z" fill="url(#teal)" opacity="0.74"/>
+  <path d="M72 324 236 240l102 84H72z" fill="url(#coral)" opacity="0.78"/>
+  <path d="M72 324h496v34H72z" fill="#ffffff" opacity="0.42"/>
+  <path d="M112 116h196" stroke="#ff5a5f" stroke-width="10" stroke-linecap="round" opacity="0.18"/>
+  <path d="M112 144h136" stroke="#00a699" stroke-width="10" stroke-linecap="round" opacity="0.18"/>
+</svg>

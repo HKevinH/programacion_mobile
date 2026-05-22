@@ -229,7 +229,7 @@
                   @if (court.imageUrls.length > 0) {
                     <div class="my-courts__images">
                       @for (image of court.imageUrls; track image) {
-                        <img [src]="image" alt="Foto cancha" />
+                        <img [src]="image" alt="Foto cancha" appImageFallback />
                       }
                     </div>
                   }
@@ -283,7 +283,7 @@
                     @if (selectedCourt.imageUrls.length > 0) {
                       <div class="my-court-modal__gallery">
                         @for (image of selectedCourt.imageUrls; track image) {
-                          <img [src]="image" alt="Foto de cancha" />
+                          <img [src]="image" alt="Foto de cancha" appImageFallback />
                         }
                       </div>
                     }

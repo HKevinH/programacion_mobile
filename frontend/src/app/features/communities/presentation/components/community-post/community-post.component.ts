@@ -10,7 +10,7 @@ import { CommunityService } from '../../../application/community.service';
       <div class="app-post-header">
         <div style="display: flex; align-items: center; gap: 12px;">
           <ion-avatar class="app-post-avatar">
-            <img *ngIf="post.authorImageUrl" [src]="post.authorImageUrl" />
+            <img *ngIf="post.authorImageUrl" [src]="post.authorImageUrl" [appImageFallback]="'assets/icon/default-avatar.png'" />
             <div *ngIf="!post.authorImageUrl" class="app-avatar-placeholder">
               {{ getAuthorInitial() }}
             </div>
@@ -30,7 +30,7 @@ import { CommunityService } from '../../../application/community.service';
       <div class="app-post-content">
         <p [innerHTML]="post.content | linkify"></p>
         <div *ngIf="post.imageUrl" class="app-post-image-wrap mt-3">
-          <img [src]="post.imageUrl" class="app-post-image" />
+          <img [src]="post.imageUrl" class="app-post-image" appImageFallback />
         </div>
       </div>
 
@@ -57,7 +57,7 @@ import { CommunityService } from '../../../application/community.service';
 
           <div *ngFor="let comment of comments" class="app-post-comment">
             <ion-avatar style="width: 28px; height: 28px; min-width: 28px; border: 1px solid var(--app-border);">
-              <img *ngIf="comment.authorImageUrl" [src]="comment.authorImageUrl" />
+              <img *ngIf="comment.authorImageUrl" [src]="comment.authorImageUrl" [appImageFallback]="'assets/icon/default-avatar.png'" />
               <div *ngIf="!comment.authorImageUrl" style="width: 100%; height: 100%; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 11px; border-radius: 50%;">
                 {{ (comment.authorName || 'U').charAt(0).toUpperCase() }}
               </div>
@@ -146,6 +146,7 @@ import { CommunityService } from '../../../application/community.service';
       width: 100%;
       display: block;
       object-fit: cover;
+      object-position: center;
       max-height: 300px;
     }
 

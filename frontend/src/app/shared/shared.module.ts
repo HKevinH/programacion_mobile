@@ -10,6 +10,7 @@ import { SportMultiSelectComponent } from '../features/publications/presentation
 import { ServiceMultiSelectComponent } from '../features/publications/presentation/components/service-multi-select/service-multi-select.component';
 import { MapPickerComponent } from '../features/publications/presentation/components/map-picker/map-picker.component';
 import { ColombianCurrencyPipe } from './pipes/colombian-currency.pipe';
+import { ImageFallbackDirective } from './directives/image-fallback.directive';
 
 /**
  * SharedModule — shared components, directives, and pipes.
@@ -36,7 +37,8 @@ import { ColombianCurrencyPipe } from './pipes/colombian-currency.pipe';
         SportMultiSelectComponent,
         ServiceMultiSelectComponent,
         MapPickerComponent,
-        ColombianCurrencyPipe
+        ColombianCurrencyPipe,
+        ImageFallbackDirective
     ],
     declarations: [
         // Add shared components, pipes, and directives here
@@ -47,6 +49,7 @@ import { ColombianCurrencyPipe } from './pipes/colombian-currency.pipe';
         SportMultiSelectComponent,
         ServiceMultiSelectComponent,
         MapPickerComponent,
+        ImageFallbackDirective,
     ],
 })
 export class SharedModule { }

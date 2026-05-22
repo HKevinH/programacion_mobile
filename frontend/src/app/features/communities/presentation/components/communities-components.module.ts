@@ -6,6 +6,7 @@ import { CreateCommunityModalComponent } from './create-community-modal/create-c
 import { EditCommunityModalComponent } from './edit-community-modal/edit-community-modal.component';
 import { LinkifyPipe } from '../pipes/linkify.pipe';
 import { FormsModule } from '@angular/forms';
+import { SharedModule } from '../../../../shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -17,7 +18,8 @@ import { FormsModule } from '@angular/forms';
   imports: [
     CommonModule,
     IonicModule,
-    FormsModule
+    FormsModule,
+    SharedModule
   ],
   exports: [
     CommunityPostComponent,

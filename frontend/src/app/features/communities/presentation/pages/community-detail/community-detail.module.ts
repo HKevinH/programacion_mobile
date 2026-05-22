@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommunityDetailPage } from './community-detail.page';
 import { CommunitiesComponentsModule } from '../../components/communities-components.module';
+import { SharedModule } from '../../../../../shared/shared.module';
 import { CommunityService } from '../../../application/community.service';
 import { CommunityRepository } from '../../../domain/repositories/community.repository';
 import { HttpCommunityRepository } from '../../../infrastructure/repositories/http-community.repository';
@@ -14,6 +15,7 @@ import { HttpCommunityRepository } from '../../../infrastructure/repositories/ht
     CommonModule,
     FormsModule,
     IonicModule,
+    SharedModule,
     CommunitiesComponentsModule,
     RouterModule.forChild([{ path: '', component: CommunityDetailPage }])
   ],
