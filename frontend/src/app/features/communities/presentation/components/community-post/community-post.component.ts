@@ -20,7 +20,7 @@ import { CommunityService } from '../../../application/community.service';
             <span class="app-post-community" *ngIf="post.communityName">en {{ post.communityName }}</span>
           </div>
           <span class="flex-grow"></span>
-          <span class="app-post-time">{{ post.createdAt | date:'shortTime' }}</span>
+          <span class="app-post-time">{{ formatPostDate(post.createdAt) }}</span>
           <ion-button *ngIf="canDelete" fill="clear" size="small" color="danger" (click)="onDelete()" class="app-post-action" style="margin: 0;">
             <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
           </ion-button>
