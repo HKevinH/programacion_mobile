@@ -213,6 +213,25 @@ export class CommunityPostComponent implements OnInit {
     return this.post.authorName ? this.post.authorName.charAt(0).toUpperCase() : 'U';
   }
 
+  formatPostDate(date: Date | string): string {
+    const postDate = new Date(date);
+    const now = new Date();
+
+    const isToday = postDate.toDateString() === now.toDateString();
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const isYesterday = postDate.toDateString() === yesterday.toDateString();
+
+    const diffDays = (now.getTime() - postDate.getTime()) / (1000 * 60 * 60 * 24);
+    const timeStr = postDate.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+
+    if (isToday) return timeStr;
+    if (isYesterday) return `Ayer ${timeStr}`;
+    if (diffDays < 7) return postDate.toLocaleDateString('es', { weekday: 'short' }) + ` ${timeStr}`;
+    return postDate.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  }
+
   onLike() {
     if (this.likeLoading) return;
     this.likeLoading = true;
