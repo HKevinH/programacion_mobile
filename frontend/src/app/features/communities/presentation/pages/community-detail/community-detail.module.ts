@@ -25,4 +25,4 @@ import { HttpCommunityRepository } from '../../../infrastructure/repositories/ht
     { provide: CommunityRepository, useClass: HttpCommunityRepository }
   ]
 })
-export class CommunityDetailPageModule {}
+export class CommunityDetailPageModule { }

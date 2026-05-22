@@ -26,7 +26,7 @@
                         type="button"
                         class="court-hero__icon-btn"
                         [attr.aria-label]="isCourtDetailsCollapsed(court.id) ? 'Mostrar detalles' : 'Ocultar detalles'"
-                        (click)="toggleCourtDetails(court.id)"
+                        (click)="toggleCourtDetails(court)"
                       >
                         <ion-icon [name]="isCourtDetailsCollapsed(court.id) ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
                       </button>
@@ -202,21 +202,7 @@
                         }
                       </div>
                       
-                      @if (reviewsData.reviews.length > 0) {
-                        <div class="reviews-block__list">
-                          @for (review of reviewsData.reviews.slice(0, 3); track review.id) {
-                            <article class="reviews-block__item">
-                              <div class="reviews-block__item-header">
-                                <strong>{{ review.athleteName }}</strong>
-                                <app-star-rating [rating]="review.rating" [readonly]="true" size="sm"></app-star-rating>
-                              </div>
-                              @if (review.comment) {
-                                <p class="reviews-block__comment">{{ review.comment }}</p>
-                              }
-                            </article>
-                          }
-                        </div>
-                      } @else {
+                      @if (reviewsData.reviews.length === 0) {
                         <p class="reviews-empty">Aún no hay reseñas para esta cancha.</p>
                       }
                     }

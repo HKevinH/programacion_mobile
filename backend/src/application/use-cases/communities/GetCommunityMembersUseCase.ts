@@ -10,7 +10,7 @@ export class GetCommunityMembersUseCase {
     private readonly communityMemberRepository: CommunityMemberRepository,
     @inject("UserRepository")
     private readonly userRepository: UserRepository,
-  ) {}
+  ) { }
 
   async execute(requesterUserId: string, communityId: string): Promise<CommunityMemberDTO[]> {
     const requesterMember = await this.communityMemberRepository.findByCommunityAndUser(communityId, requesterUserId);
@@ -36,7 +36,7 @@ export class GetCommunityMembersUseCase {
         role: m.role,
         status: m.status,
         userName: userInfo?.name,
-        userImageUrl: userInfo?.imageUrl,
+        userImageUrl: userInfo?.imageUrl ?? undefined,
         joinedAt: m.joinedAt,
       };
     });

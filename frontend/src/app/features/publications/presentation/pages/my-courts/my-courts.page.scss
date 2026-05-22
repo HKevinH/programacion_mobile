@@ -171,7 +171,8 @@
 
 // ─── Availability & Metrics Blocks ───
 .availability-block,
-.metrics-block {
+.metrics-block,
+.reviews-block {
     padding: 20px;
     background: var(--app-surface);
     border-top: 1px solid var(--app-border-light);
@@ -412,9 +413,9 @@
 }
 
 .metrics-segment__btn--active {
-    background: var(--app-surface);
-    color: var(--ion-color-primary);
-    box-shadow: var(--app-shadow-sm);
+    background: var(--ion-color-primary);
+    color: #fff;
+    box-shadow: var(--app-shadow-brand);
 }
 
 // ─── Metrics Grid ───
@@ -513,7 +514,8 @@
     
     .court-hero,
     .availability-block,
-    .metrics-block {
+    .metrics-block,
+    .reviews-block {
         padding: 16px;
     }
     
@@ -540,7 +542,8 @@ body.dark {
     .my-courts__item,
     .court-hero,
     .availability-block,
-    .metrics-block {
+    .metrics-block,
+    .reviews-block {
         background: var(--app-surface);
     }
     
@@ -707,5 +710,186 @@ body.dark {
 
     .my-court-modal__actions {
         flex-direction: column;
+    }
+}
+
+// ─── Reviews Block (Inline) ───
+.reviews-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reviews-block__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--app-surface-hover);
+    padding: 12px 16px;
+    border-radius: var(--app-radius-lg);
+    border: 1px solid var(--app-border);
+}
+
+.reviews-block__score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--app-text-primary);
+    }
+
+    span {
+        font-size: 13px;
+        color: var(--app-text-secondary);
+        font-weight: 500;
+    }
+}
+
+.reviews-block__view-all {
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    color: var(--ion-color-primary);
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.2);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:active {
+        transform: scale(0.95);
+        background: rgba(var(--ion-color-primary-rgb), 0.15);
+    }
+}
+
+.reviews-empty {
+    font-size: 13px;
+    color: var(--app-text-muted);
+    text-align: center;
+    padding: 16px;
+    background: var(--app-surface-hover);
+    border-radius: var(--app-radius-lg);
+    border: 1px dashed var(--app-border);
+}
+
+// ─── Reviews Modal ───
+.reviews-modal {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.reviews-modal__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 12px;
+    color: var(--app-text-secondary);
+}
+
+.reviews-modal__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.reviews-modal__summary-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    h2 {
+        margin: 0;
+        font-size: 48px;
+        font-weight: 800;
+        color: var(--app-text-primary);
+        line-height: 1;
+    }
+}
+
+.reviews-modal__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.reviews-modal__item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--app-surface-hover);
+    border-radius: 12px;
+}
+
+.reviews-modal__item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reviews-modal__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ion-color-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.reviews-modal__author {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+        font-size: 14px;
+        color: var(--app-text-primary);
+    }
+
+    span {
+        font-size: 12px;
+        color: var(--app-text-secondary);
+    }
+}
+
+.reviews-modal__comment {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--app-text-primary);
+    line-height: 1.5;
+}
+
+.reviews-modal__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--app-text-muted);
+
+    ion-icon {
+        font-size: 48px;
+        color: var(--app-border);
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
     }
 }

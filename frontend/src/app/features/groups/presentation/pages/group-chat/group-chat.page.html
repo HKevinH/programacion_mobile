@@ -12,14 +12,18 @@
 <ion-content [fullscreen]="true" class="app-page-content group-chat-content">
   <div class="messages-wrapper">
     <div *ngFor="let msg of messages" class="message-row" [class.own]="isOwnMessage(msg)">
-      <ion-avatar *ngIf="!isOwnMessage(msg)" style="width: 32px; height: 32px; min-width: 32px; margin-right: 8px; align-self: flex-end;">
-        <img *ngIf="msg.senderImageUrl" [src]="msg.senderImageUrl" [appImageFallback]="'assets/icon/default-avatar.png'" />
-        <div *ngIf="!msg.senderImageUrl" style="width: 100%; height: 100%; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; border-radius: 50%;">
+      <ion-avatar *ngIf="!isOwnMessage(msg)"
+        style="width: 32px; height: 32px; min-width: 32px; margin-right: 8px; align-self: flex-end;">
+        <img *ngIf="msg.senderImageUrl" [src]="msg.senderImageUrl" />
+        <div *ngIf="!msg.senderImageUrl"
+          style="width: 100%; height: 100%; background: var(--app-gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; border-radius: 50%;">
           {{ getInitial(msg.senderName) }}
         </div>
       </ion-avatar>
       <div class="message-bubble-wrap">
-        <small *ngIf="!isOwnMessage(msg)" style="color: var(--app-text-muted); font-size: 11px; margin-bottom: 3px; display: block;">{{ msg.senderName }}</small>
+        <small *ngIf="!isOwnMessage(msg)"
+          style="color: var(--app-text-muted); font-size: 11px; margin-bottom: 3px; display: block;">{{ msg.senderName
+          }}</small>
         <div class="message-bubble">
           <p>{{ msg.content }}</p>
           <small class="message-meta">{{ msg.createdAt | date:'shortTime' }}</small>
@@ -29,7 +33,8 @@
 
     <div *ngIf="messages.length === 0" class="empty-chat">
       <ion-icon name="chatbubbles-outline" style="font-size: 48px; opacity: 0.3; margin-bottom: 12px;"></ion-icon>
-      <p style="color: var(--app-text-muted); font-size: 15px; margin: 0;">Sin mensajes aún. ¡Sé el primero en escribir!</p>
+      <p style="color: var(--app-text-muted); font-size: 15px; margin: 0;">Sin mensajes aún. ¡Sé el primero en escribir!
+      </p>
     </div>
   </div>
 </ion-content>
@@ -37,11 +42,7 @@
 <ion-footer class="chat-footer">
   <ion-toolbar>
     <form class="composer" (ngSubmit)="sendMessage()">
-      <ion-input
-        class="composer-input"
-        [(ngModel)]="messageText"
-        name="messageText"
-        placeholder="Escribe un mensaje..."
+      <ion-input class="composer-input" [(ngModel)]="messageText" name="messageText" placeholder="Escribe un mensaje..."
         maxlength="1000">
       </ion-input>
       <ion-button type="submit" [disabled]="!messageText.trim()">

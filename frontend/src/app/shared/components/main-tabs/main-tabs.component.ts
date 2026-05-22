@@ -66,7 +66,7 @@ export class MainTabsComponent implements OnInit {
         private readonly router: Router,
         private readonly modalCtrl: ModalController,
         private readonly actionSheetCtrl: ActionSheetController,
-        private readonly navCtrl: NavController,
+        private readonly navCtrl: NavController
     ) { }
 
     ngOnInit(): void {

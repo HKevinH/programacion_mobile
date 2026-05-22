@@ -261,13 +261,15 @@ export class MyCourtsPage implements OnInit, OnDestroy {
     return court.rentalPrice * metrics.totalHoursBooked;
   }
 
-  toggleCourtDetails(courtId: string): void {
+  toggleCourtDetails(court: Court): void {
+    const courtId = court.id;
     const isExpanding = this.isCourtDetailsCollapsed(courtId);
     this.collapsedDetailsByCourt[courtId] = !this.isCourtDetailsCollapsed(courtId);
 
     if (isExpanding) {
-        this.loadCourtAvailabilityConfig(courtId);
-        this.loadCourtReviews(courtId);
+      this.loadCourtAvailabilityConfig(courtId);
+      this.loadCourtReviews(courtId);
+      this.selectMetricRange(court, 'week');
     }
   }
 

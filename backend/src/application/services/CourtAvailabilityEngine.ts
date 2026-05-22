@@ -81,9 +81,9 @@ function getMinutesInTimezone(date: Date, timezone: string): number {
 export function generateDailySlots(params: {
   date: Date;
   config: CourtAvailability;
-  confirmedReservations: CourtReservation[];
+  blockedReservations: CourtReservation[];
 }): GeneratedSlot[] {
-  const { date, config, confirmedReservations } = params;
+  const { date, config, blockedReservations } = params;
   const dayOfWeek = date.getUTCDay();
   const dayRule = config.weeklyRules.find((rule) => rule.dayOfWeek === dayOfWeek);
   const now = new Date();
@@ -120,7 +120,7 @@ export function generateDailySlots(params: {
       continue;
     }
 
-    const isOccupied = confirmedReservations.some(
+    const isOccupied = blockedReservations.some(
       (reservation) =>
         reservation.startAt.getTime() < endAt.getTime() &&
         reservation.endAt.getTime() > startAt.getTime(),

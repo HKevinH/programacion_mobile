@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router, Response } from "express";
 import { container } from "tsyringe";
 import { GroupController } from "interfaces/http/GroupController";
 import {
@@ -11,7 +11,7 @@ import {
   updateGroupReservationSchema,
   updateGroupSchema,
 } from "application/schemas/group.schema";
-import { firebaseAuthMiddleware } from "../middleware/authMiddleware";
+import { firebaseAuthMiddleware, AuthenticatedRequest } from "../middleware/authMiddleware";
 import {
   validateBody,
   validateParams,
@@ -43,7 +43,7 @@ export function createGroupRoutes(): Router {
   router.get(
     "/groups/my-chats",
     firebaseAuthMiddleware(),
-    async (req: Request, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       try {
         const userId = req.user!.uid;
         const firestore = FirebaseInitializer.getFirestore();
@@ -155,9 +155,9 @@ export function createGroupRoutes(): Router {
   router.post(
     "/groups/:id/messages",
     firebaseAuthMiddleware(),
-    async (req: Request, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       try {
-        const groupId = req.params.id;
+        const groupId = String(req.params['id']);
         const senderId = req.user!.uid;
         const { content } = req.body;
 
@@ -195,7 +195,7 @@ export function createGroupRoutes(): Router {
             createdAt: admin.firestore.Timestamp.fromDate(now),
           },
           lastMessageAt: admin.firestore.Timestamp.fromDate(now),
-        }).catch(() => {});
+        }).catch(() => { });
 
         const responseMessage = { ...message, createdAt: now };
 
@@ -211,9 +211,9 @@ export function createGroupRoutes(): Router {
   router.get(
     "/groups/:id/messages",
     firebaseAuthMiddleware(),
-    async (req: Request, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       try {
-        const groupId = req.params.id;
+        const groupId = String(req.params['id']);
         const firestore = FirebaseInitializer.getFirestore();
         const snapshot = await firestore
           .collection("groupMessages")

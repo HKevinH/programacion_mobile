@@ -55,10 +55,11 @@ export class FirestoreCommunityMemberRepository implements CommunityMemberReposi
     for (const chunk of chunks) {
       const snapshot = await this.collection
         .where("communityId", "in", chunk)
-        .where("status", "==", "approved")
         .get();
       for (const doc of snapshot.docs) {
-        const cId = doc.data().communityId as string;
+        const data = doc.data();
+        if (data.status !== "approved") continue;
+        const cId = data.communityId as string;
         counts.set(cId, (counts.get(cId) ?? 0) + 1);
       }
     }
@@ -68,12 +69,11 @@ export class FirestoreCommunityMemberRepository implements CommunityMemberReposi
 
   async findByCommunityAndUser(communityId: string, userId: string): Promise<CommunityMember | null> {
     const snapshot = await this.collection
-      .where("communityId", "==", communityId)
       .where("userId", "==", userId)
-      .limit(1)
       .get();
-    if (snapshot.empty) return null;
-    return this.toDomain(snapshot.docs[0]);
+    const doc = snapshot.docs.find((d) => d.data().communityId === communityId);
+    if (!doc) return null;
+    return this.toDomain(doc);
   }
 
   private toDomain(doc: admin.firestore.DocumentSnapshot): CommunityMember {

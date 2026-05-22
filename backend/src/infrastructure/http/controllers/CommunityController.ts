@@ -1,7 +1,8 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import { container } from "tsyringe";
 import { v4 as uuidv4 } from "uuid";
 import { FirebaseInitializer } from "infrastructure/config/firebase";
+import { AuthenticatedRequest } from "@infrastructure/http/middleware/authMiddleware";
 import { CreateCommunityUseCase } from "application/use-cases/communities/CreateCommunityUseCase";
 import { JoinCommunityUseCase } from "application/use-cases/communities/JoinCommunityUseCase";
 import { ApproveJoinRequestUseCase } from "application/use-cases/communities/ApproveJoinRequestUseCase";
@@ -25,7 +26,7 @@ const MIME_TO_EXT: Record<string, string> = {
 };
 
 export class CommunityController {
-  async createCommunity(req: Request, res: Response): Promise<void> {
+  async createCommunity(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
       const useCase = container.resolve(CreateCommunityUseCase);
@@ -36,10 +37,10 @@ export class CommunityController {
     }
   }
 
-  async joinCommunity(req: Request, res: Response): Promise<void> {
+  async joinCommunity(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(JoinCommunityUseCase);
       const result = await useCase.execute(userId, communityId);
       res.status(200).json(result);
@@ -48,11 +49,11 @@ export class CommunityController {
     }
   }
 
-  async approveJoinRequest(req: Request, res: Response): Promise<void> {
+  async approveJoinRequest(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
-      const memberIdToApprove = req.params.memberId;
+      const communityId = String(req.params['id']);
+      const memberIdToApprove = String(req.params['memberId']);
       const useCase = container.resolve(ApproveJoinRequestUseCase);
       await useCase.execute(userId, communityId, memberIdToApprove);
       res.status(200).json({ success: true });
@@ -61,10 +62,10 @@ export class CommunityController {
     }
   }
 
-  async createPost(req: Request, res: Response): Promise<void> {
+  async createPost(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(CreateCommunityPostUseCase);
       const result = await useCase.execute(userId, communityId, req.body);
       res.status(201).json(result);
@@ -73,10 +74,10 @@ export class CommunityController {
     }
   }
 
-  async getPosts(req: Request, res: Response): Promise<void> {
+  async getPosts(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(GetCommunityPostsUseCase);
       const result = await useCase.execute(userId, communityId);
       res.status(200).json(result);
@@ -85,10 +86,10 @@ export class CommunityController {
     }
   }
 
-  async deletePost(req: Request, res: Response): Promise<void> {
+  async deletePost(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const { id: communityId, postId } = req.params;
+      const communityId = String(req.params['id']); const postId = String(req.params['postId']);
       const useCase = container.resolve(DeleteCommunityPostUseCase);
       await useCase.execute(userId, communityId, postId);
       res.status(200).json({ success: true });
@@ -97,10 +98,10 @@ export class CommunityController {
     }
   }
 
-  async toggleLike(req: Request, res: Response): Promise<void> {
+  async toggleLike(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const { id: communityId, postId } = req.params;
+      const communityId = String(req.params['id']); const postId = String(req.params['postId']);
       const useCase = container.resolve(ToggleLikePostUseCase);
       const result = await useCase.execute(userId, communityId, postId);
       res.status(200).json(result);
@@ -109,10 +110,10 @@ export class CommunityController {
     }
   }
 
-  async addComment(req: Request, res: Response): Promise<void> {
+  async addComment(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const { id: communityId, postId } = req.params;
+      const communityId = String(req.params['id']); const postId = String(req.params['postId']);
       const { content } = req.body;
       const useCase = container.resolve(AddCommentUseCase);
       const result = await useCase.execute(userId, communityId, postId, content);
@@ -122,10 +123,10 @@ export class CommunityController {
     }
   }
 
-  async getComments(req: Request, res: Response): Promise<void> {
+  async getComments(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const { id: communityId, postId } = req.params;
+      const communityId = String(req.params['id']); const postId = String(req.params['postId']);
       const useCase = container.resolve(GetCommentsUseCase);
       const result = await useCase.execute(userId, communityId, postId);
       res.status(200).json(result);
@@ -134,10 +135,10 @@ export class CommunityController {
     }
   }
 
-  async updateCommunity(req: Request, res: Response): Promise<void> {
+  async updateCommunity(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(UpdateCommunityUseCase);
       const result = await useCase.execute(userId, communityId, req.body);
       res.status(200).json(result);
@@ -147,7 +148,7 @@ export class CommunityController {
     }
   }
 
-  async uploadPostImage(req: Request, res: Response): Promise<void> {
+  async uploadPostImage(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
       if (!req.file) {
@@ -182,7 +183,7 @@ export class CommunityController {
     }
   }
 
-  async getFeed(req: Request, res: Response): Promise<void> {
+  async getFeed(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
       const useCase = container.resolve(GetUserFeedPostsUseCase);
@@ -193,7 +194,7 @@ export class CommunityController {
     }
   }
 
-  async getCommunities(req: Request, res: Response): Promise<void> {
+  async getCommunities(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
       const query = req.query.q as string;
@@ -205,10 +206,10 @@ export class CommunityController {
     }
   }
 
-  async getCommunityDetails(req: Request, res: Response): Promise<void> {
+  async getCommunityDetails(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(GetCommunityDetailsUseCase);
       const result = await useCase.execute(userId, communityId);
       res.status(200).json(result);
@@ -217,10 +218,10 @@ export class CommunityController {
     }
   }
 
-  async getMembers(req: Request, res: Response): Promise<void> {
+  async getMembers(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(GetCommunityMembersUseCase);
       const result = await useCase.execute(userId, communityId);
       res.status(200).json(result);
@@ -229,10 +230,10 @@ export class CommunityController {
     }
   }
 
-  async getPendingMembers(req: Request, res: Response): Promise<void> {
+  async getPendingMembers(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const userId = req.user!.uid;
-      const communityId = req.params.id;
+      const communityId = String(req.params['id']);
       const useCase = container.resolve(GetPendingMembersUseCase);
       const result = await useCase.execute(userId, communityId);
       res.status(200).json(result);

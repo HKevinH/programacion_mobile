@@ -64,13 +64,13 @@ export class GetCourtAvailabilityUseCase {
       courtId,
       queryStart,
       queryEnd,
-      [CourtReservationStatus.CONFIRMED],
+      [CourtReservationStatus.CONFIRMED, CourtReservationStatus.PENDING],
     );
 
     const slots = generateDailySlots({
       date,
       config,
-      confirmedReservations: reservations,
+      blockedReservations: reservations,
     });
 
     return {

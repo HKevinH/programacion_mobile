@@ -86,7 +86,7 @@ export class CreateCourtReservationUseCase {
       court.id,
       startAt,
       endAt,
-      [CourtReservationStatus.CONFIRMED],
+      [CourtReservationStatus.CONFIRMED, CourtReservationStatus.PENDING],
     );
     if (overlaps.length > 0) {
       throw new InvalidUserDataError("El horario seleccionado ya esta ocupado");
