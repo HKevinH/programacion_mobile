@@ -83,7 +83,18 @@ export class GetDiscoverCourtsUseCase {
     const shouldSuggestProfileCompletion = isAthlete && (missingSports || missingLocation);
 
     if (!isAthlete || missingSports || missingLocation) {
-      const courts = await this.courtRepository.findRecentActive(safeLimit);
+      let courts: Court[] = [];
+      if (sportId) {
+        courts = await this.courtRepository.findActiveBySports([sportId], safeLimit * 3);
+      } else {
+        courts = await this.courtRepository.findRecentActive(safeLimit * 3);
+      }
+
+      if (maxPrice !== undefined) {
+        courts = courts.filter((c) => c.rentalPrice <= maxPrice);
+      }
+      courts = courts.slice(0, safeLimit);
+
       const reviewSignals = await this.courtReviewRepository.findSignalsByCourtIds(
         courts.map((court) => court.id),
       );
@@ -152,7 +163,7 @@ export class GetDiscoverCourtsUseCase {
       (candidate) =>
         candidate.distanceKm !== null &&
         candidate.distanceKm <= radiusKm &&
-        (!maxPrice || candidate.court.rentalPrice <= maxPrice),
+        (maxPrice === undefined || candidate.court.rentalPrice <= maxPrice),
     );
 
     let ranked = nearbyRanked.sort((a, b) => b.relevanceScore - a.relevanceScore);
@@ -165,7 +176,13 @@ export class GetDiscoverCourtsUseCase {
     const merged: RankedCourt[] = [...ranked];
 
     if (merged.length < safeLimit) {
-      const fallbackCourts = await this.courtRepository.findRecentActive(safeLimit * 2);
+      let fallbackCourts: Court[] = [];
+      if (sportId) {
+        fallbackCourts = await this.courtRepository.findActiveBySports([sportId], safeLimit * 2);
+      } else {
+        fallbackCourts = await this.courtRepository.findRecentActive(safeLimit * 2);
+      }
+
       const selectedIds = new Set(merged.map((item) => item.court.id));
       for (const court of fallbackCourts) {
         if (selectedIds.has(court.id)) {
@@ -177,7 +194,7 @@ export class GetDiscoverCourtsUseCase {
           continue;
         }
 
-        if (maxPrice && court.rentalPrice > maxPrice) {
+        if (maxPrice !== undefined && court.rentalPrice > maxPrice) {
           continue;
         }
 

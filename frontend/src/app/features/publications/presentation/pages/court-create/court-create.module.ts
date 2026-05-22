@@ -10,6 +10,7 @@ import { CourtRepository } from '../../../domain/repositories/court.repository';
 import { HttpCourtRepository } from '../../../infrastructure/repositories/http-court.repository';
 import { GetMyCourtsUseCase } from '../../../application/use-cases/get-my-courts.use-case';
 import { CreateCourtUseCase } from '../../../application/use-cases/create-court.use-case';
+import { UpdateCourtUseCase } from '../../../application/use-cases/update-court.use-case';
 import { CourtManagementState } from '../../state/court-management.state';
 import { GetSportsUseCase } from '../../../application/use-cases/get-sports.use-case';
 import { SportRepository } from '../../../domain/repositories/sport.repository';
@@ -42,6 +43,7 @@ const routes: Routes = [
     { provide: CourtServiceRepository, useClass: HttpCourtServiceRepository },
     GetMyCourtsUseCase,
     CreateCourtUseCase,
+    UpdateCourtUseCase,
     CourtManagementState,
     GetSportsUseCase,
     GetCourtServicesUseCase
