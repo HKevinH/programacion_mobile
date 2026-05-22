@@ -122,6 +122,13 @@ export class ProfilePage implements OnInit, OnDestroy {
         const file = input.files?.[0];
         if (!file) return;
 
+        const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+        if (file.size > MAX_SIZE_BYTES) {
+            input.value = '';
+            this.presentToast('La imagen no puede superar 5MB', 'danger');
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = () => {
             this.selectedImagePreview = typeof reader.result === 'string' ? reader.result : null;
