@@ -1,6 +1,12 @@
 @if (!hideHeader) {
   <ion-header class="ion-no-border">
     <ion-toolbar class="app-header-toolbar">
+      @if (showBackButton) {
+        <ion-buttons slot="start">
+          <ion-back-button [defaultHref]="backDefaultHref" class="app-header-button"></ion-back-button>
+        </ion-buttons>
+      }
+
       <div class="app-header-content">
         <div class="app-header-main">
           @if (contextIcon) {

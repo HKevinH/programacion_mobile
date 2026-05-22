@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationEnd, ActivatedRouteSnapshot } from '@angular/router';
-import { ActionSheetController, ModalController } from '@ionic/angular';
+import { ActionSheetController, ModalController, NavController } from '@ionic/angular';
 import { CreateCommunityModalComponent } from '../../../features/communities/presentation/components/create-community-modal/create-community-modal.component';
 import { CreateGroupModalComponent } from '../../../features/groups/presentation/components/create-group-modal/create-group-modal.component';
 import { combineLatest, filter, map, startWith } from 'rxjs';
@@ -65,7 +65,8 @@ export class MainTabsComponent implements OnInit {
         private readonly rolePermissionService: RolePermissionService,
         private readonly router: Router,
         private readonly modalCtrl: ModalController,
-        private readonly actionSheetCtrl: ActionSheetController
+        private readonly actionSheetCtrl: ActionSheetController,
+        private readonly navCtrl: NavController,
     ) { }
 
     ngOnInit(): void {
@@ -118,6 +119,11 @@ export class MainTabsComponent implements OnInit {
 
     closeAdminMenu(): void {
         this.isAdminMenuOpen = false;
+    }
+
+    goToAdminPage(path: string): void {
+        this.closeAdminMenu();
+        void this.navCtrl.navigateForward(path);
     }
 
     async openSocialCreateMenu() {

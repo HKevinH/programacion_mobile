@@ -57,13 +57,13 @@
         </div>
 
         <div class="admin-fab__menu" role="menu">
-          <button type="button" class="admin-fab__menu-item" routerLink="/home/publications/sports/admin"
-            (click)="closeAdminMenu()" role="menuitem">
+          <button type="button" class="admin-fab__menu-item"
+            (click)="goToAdminPage('/home/publications/sports/admin')" role="menuitem">
             <ion-icon name="trophy-outline" aria-hidden="true"></ion-icon>
             <span>Admin Deportes</span>
           </button>
-          <button type="button" class="admin-fab__menu-item" routerLink="/home/publications/services/admin"
-            (click)="closeAdminMenu()" role="menuitem">
+          <button type="button" class="admin-fab__menu-item"
+            (click)="goToAdminPage('/home/publications/services/admin')" role="menuitem">
             <ion-icon name="list-circle-outline" aria-hidden="true"></ion-icon>
             <span>Admin Servicios</span>
           </button>

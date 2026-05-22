@@ -24,6 +24,8 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
     unreadNotificationsCount$ = this.notificationCenter.unreadCount$;
     @Input() title = 'Chats';
     @Input() contextIcon: string | null = 'notifications-outline';
+    @Input() showBackButton = false;
+    @Input() backDefaultHref = '/home';
     notificationsOpen = false;
     isProfileRoute = false;
     hideHeader = false;
@@ -111,6 +113,12 @@ export class MainHeaderComponent implements OnInit, OnDestroy {
         }
         if (url.startsWith('/home/publications/reservations/mine')) {
             return { title: 'Mis Reservas', contextIcon: 'calendar-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/publications/sports/admin')) {
+            return { title: 'Deportes', contextIcon: 'trophy-outline', hideHeader: false };
+        }
+        if (url.startsWith('/home/publications/services/admin')) {
+            return { title: 'Servicios', contextIcon: 'list-circle-outline', hideHeader: false };
         }
         if (url.startsWith('/home/publications')) {
             return { title: 'Descubrir', contextIcon: 'compass-outline', hideHeader: false };
