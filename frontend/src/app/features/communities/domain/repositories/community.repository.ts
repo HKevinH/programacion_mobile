@@ -7,6 +7,7 @@ export abstract class CommunityRepository {
   abstract getCommunityDetails(id: string): Observable<Community>;
   abstract createCommunity(data: { name: string; description: string; privacy: 'public' | 'private'; imageUrl?: string }): Observable<Community>;
   abstract joinCommunity(communityId: string): Observable<{ status: string }>;
+  abstract leaveCommunity(communityId: string): Observable<void>;
   abstract approveJoinRequest(communityId: string, memberId: string): Observable<void>;
 
   abstract getMembers(communityId: string): Observable<CommunityMember[]>;

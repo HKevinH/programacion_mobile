@@ -29,6 +29,10 @@ export class HttpCommunityRepository implements CommunityRepository {
     return this.http.post<{ status: string }>(`${this.baseUrl}/${communityId}/join`, {});
   }
 
+  leaveCommunity(communityId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${communityId}/leave`);
+  }
+
   approveJoinRequest(communityId: string, memberId: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${communityId}/members/${memberId}/approve`, {});
   }

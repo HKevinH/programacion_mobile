@@ -50,6 +50,7 @@ export function createCommunityRoutes(): Router {
   router.get("/communities/:id", (req, res) => controller.getCommunityDetails(req, res));
   router.patch("/communities/:id", (req, res) => controller.updateCommunity(req, res));
   router.post("/communities/:id/join", (req, res) => controller.joinCommunity(req, res));
+  router.delete("/communities/:id/leave", (req, res) => controller.leaveCommunity(req, res));
 
   // Members
   router.get("/communities/:id/members", (req, res) => controller.getMembers(req, res));

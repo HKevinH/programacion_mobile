@@ -76,6 +76,12 @@ export class FirestoreCommunityMemberRepository implements CommunityMemberReposi
     return this.toDomain(doc);
   }
 
+  async remove(communityId: string, userId: string): Promise<void> {
+    const member = await this.findByCommunityAndUser(communityId, userId);
+    if (!member) return;
+    await this.collection.doc(member.id).delete();
+  }
+
   private toDomain(doc: admin.firestore.DocumentSnapshot): CommunityMember {
     const data = doc.data()!;
 

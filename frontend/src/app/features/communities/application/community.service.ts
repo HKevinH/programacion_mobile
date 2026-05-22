@@ -26,6 +26,10 @@ export class CommunityService {
     return this.repository.joinCommunity(communityId);
   }
 
+  leaveCommunity(communityId: string): Observable<void> {
+    return this.repository.leaveCommunity(communityId);
+  }
+
   approveJoinRequest(communityId: string, memberId: string): Observable<void> {
     return this.repository.approveJoinRequest(communityId, memberId);
   }

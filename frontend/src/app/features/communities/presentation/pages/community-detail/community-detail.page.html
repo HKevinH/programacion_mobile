@@ -65,6 +65,16 @@
           </ion-button>
         </div>
 
+        <!-- Leave button (approved members only) -->
+        <div *ngIf="community.myStatus === 'approved'"
+          style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--app-border);">
+          <ion-button expand="block" fill="outline" color="danger" (click)="leave()" [disabled]="actionLoading"
+            style="--border-radius: 12px; height: 44px; font-weight: 600; text-transform: none; margin: 0;">
+            <ion-icon name="exit-outline" slot="start"></ion-icon>
+            Salir de la comunidad
+          </ion-button>
+        </div>
+
         <!-- Join / Pending button -->
         <div *ngIf="!community.myRole || community.myStatus === 'pending'"
           style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--app-border);">

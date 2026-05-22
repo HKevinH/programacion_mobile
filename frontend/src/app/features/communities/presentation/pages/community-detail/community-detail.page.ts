@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ModalController, ToastController } from '@ionic/angular';
 import { CommunityService } from '../../../application/community.service';
 import { Community, CommunityMember } from '../../../domain/entities/community.entity';
@@ -32,6 +32,7 @@ export class CommunityDetailPage implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private communityService: CommunityService,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController,
@@ -241,6 +242,41 @@ export class CommunityDetailPage implements OnInit {
 
   toggleMembers() {
     this.showMembers = !this.showMembers;
+  }
+
+  async leave() {
+    const alert = await this.alertCtrl.create({
+      header: 'Salir de la comunidad',
+      message: '¿Estás seguro de que deseas salir de esta comunidad?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Salir',
+          role: 'destructive',
+          handler: () => {
+            this.actionLoading = true;
+            this.communityService.leaveCommunity(this.communityId).subscribe({
+              next: async () => {
+                this.actionLoading = false;
+                const toast = await this.toastCtrl.create({ message: 'Saliste de la comunidad', duration: 2000, color: 'success' });
+                toast.present();
+                this.router.navigate(['/home/communities']);
+              },
+              error: async (err) => {
+                this.actionLoading = false;
+                const isOnlyAdmin = err?.error?.error === 'ONLY_ADMIN';
+                const message = isOnlyAdmin
+                  ? 'Eres el único administrador. Asigna otro admin antes de salir.'
+                  : 'No se pudo salir de la comunidad';
+                const toast = await this.toastCtrl.create({ message, duration: 3500, color: 'danger' });
+                toast.present();
+              }
+            });
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   async openEditModal() {
