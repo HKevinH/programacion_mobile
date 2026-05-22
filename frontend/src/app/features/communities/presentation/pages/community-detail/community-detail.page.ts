@@ -262,13 +262,9 @@ export class CommunityDetailPage implements OnInit {
                 toast.present();
                 this.router.navigate(['/home/communities']);
               },
-              error: async (err) => {
+              error: async () => {
                 this.actionLoading = false;
-                const isOnlyAdmin = err?.error?.error === 'ONLY_ADMIN';
-                const message = isOnlyAdmin
-                  ? 'Eres el único administrador. Asigna otro admin antes de salir.'
-                  : 'No se pudo salir de la comunidad';
-                const toast = await this.toastCtrl.create({ message, duration: 3500, color: 'danger' });
+                const toast = await this.toastCtrl.create({ message: 'No se pudo salir de la comunidad', duration: 3000, color: 'danger' });
                 toast.present();
               }
             });

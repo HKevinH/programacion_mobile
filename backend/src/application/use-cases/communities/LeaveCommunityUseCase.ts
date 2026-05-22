@@ -20,8 +20,17 @@ export class LeaveCommunityUseCase {
     if (member.role === "admin") {
       const allMembers = await this.communityMemberRepository.findByCommunityId(communityId);
       const approvedAdmins = allMembers.filter((m) => m.role === "admin" && m.status === "approved");
+
       if (approvedAdmins.length === 1) {
-        throw new Error("ONLY_ADMIN");
+        // Auto-promote the oldest non-admin approved member before leaving
+        const otherMembers = allMembers.filter((m) => m.userId !== userId && m.status === "approved");
+        if (otherMembers.length > 0) {
+          const nextAdmin = otherMembers.sort((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime())[0];
+          nextAdmin.makeAdmin();
+          await this.communityMemberRepository.save(nextAdmin);
+          this.logger.info(`[LeaveCommunity] Auto-promoted user ${nextAdmin.userId} to admin in community ${communityId}`);
+        }
+        // If no other members, leave without replacement (community becomes empty)
       }
     }
 

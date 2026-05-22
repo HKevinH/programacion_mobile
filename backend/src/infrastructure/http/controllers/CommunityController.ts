@@ -251,8 +251,7 @@ export class CommunityController {
       await useCase.execute(userId, communityId);
       res.status(200).json({ success: true });
     } catch (error: any) {
-      const status = error.message === "ONLY_ADMIN" ? 403 : 400;
-      res.status(status).json({ error: error.message });
+      res.status(400).json({ error: error.message });
     }
   }
 }
