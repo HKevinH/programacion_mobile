@@ -62,7 +62,16 @@ export class FirestoreCommunityPostRepository implements CommunityPostRepository
   }
 
   async deletePost(postId: string): Promise<void> {
-    await this.collection.doc(postId).delete();
+    const [likesSnap, commentsSnap] = await Promise.all([
+      this.likesCollection.where("postId", "==", postId).get(),
+      this.commentsCollection.where("postId", "==", postId).get(),
+    ]);
+
+    const batch = this.collection.firestore.batch();
+    batch.delete(this.collection.doc(postId));
+    likesSnap.docs.forEach((doc) => batch.delete(doc.ref));
+    commentsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
   }
 
   async toggleLike(postId: string, userId: string): Promise<{ liked: boolean; likesCount: number }> {
