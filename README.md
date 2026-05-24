@@ -75,20 +75,48 @@ programacion_mobile/
 
 ### 4.1 Flujo de comunicación
 
-```text
-Aplicación Ionic/Angular
-  |-- HTTP Bearer token ----------> Express REST API (/api)
-  |-- Socket.IO con token --------> Eventos en tiempo real
-  |-- Firebase Web SDK -----------> Google Sign-In
-  |-- Capacitor Plugins ----------> Push notifications / plataforma móvil
+```mermaid
+flowchart LR
+    subgraph Cliente["Cliente Kancha"]
+        UI["Ionic / Angular"]
+        CAP["Capacitor Android / iOS"]
+        STATE["Estados y casos de uso frontend"]
+        UI --> STATE
+        CAP --> UI
+    end
 
-Express + Socket.IO
-  |-- Casos de uso --------------> Reglas de negocio
-  |-- Repositorios --------------> Firestore
-  |-- Storage services -----------> Firebase Cloud Storage
-  |-- Push service --------------> Firebase Cloud Messaging
-  `-- AI service -----------------> OpenRouter o Gemini
+    subgraph Servidor["Backend Node.js"]
+        REST["Express REST API /api"]
+        WS["Socket.IO"]
+        APP["Casos de uso"]
+        REST --> APP
+        WS --> APP
+    end
+
+    subgraph Firebase["Servicios Firebase"]
+        AUTH["Authentication"]
+        DB[("Firestore")]
+        STORAGE["Cloud Storage"]
+        FCM["Cloud Messaging"]
+    end
+
+    subgraph Externos["Servicios externos"]
+        MAPS["Mapbox"]
+        AI["OpenRouter o Gemini"]
+    end
+
+    STATE -- "HTTP + Bearer token" --> REST
+    STATE -- "Eventos realtime + token" --> WS
+    UI -- "Google Sign-In" --> AUTH
+    APP -- "Verificar token" --> AUTH
+    APP --> DB
+    APP --> STORAGE
+    APP --> FCM
+    APP --> AI
+    UI --> MAPS
 ```
+
+La API REST gestiona operaciones transaccionales y consultas; Socket.IO mantiene presencia y mensajería inmediata. Firebase concentra identidad, persistencia, archivos y notificaciones, mientras que los proveedores de IA y mapas son integraciones externas especializadas.
 
 ### 4.2 Patrón arquitectónico
 
@@ -102,6 +130,25 @@ El backend y varios módulos del frontend siguen una separación inspirada en Cl
 | Presentación o interfaces | Controladores que reciben solicitudes y delegan a los casos de uso. |
 
 En el backend, `src/infrastructure/config/container.ts` es el composition root: registra implementaciones concretas en `tsyringe` y selecciona el proveedor de recomendaciones. En el frontend, Angular enlaza repositorios HTTP con casos de uso y estados desde `CoreModule`, `AppModule` y los módulos funcionales.
+
+### 4.3 Recorrido de una operación
+
+```mermaid
+flowchart LR
+    CLIENT["Vista Ionic"] --> STATE["Estado o caso de uso frontend"]
+    STATE --> ADAPTER["Repositorio HTTP frontend"]
+    ADAPTER --> ROUTE["Ruta Express"]
+    ROUTE --> MIDDLEWARE["Autenticación y validación Zod"]
+    MIDDLEWARE --> CONTROLLER["Controlador"]
+    CONTROLLER --> USECASE["Caso de uso backend"]
+    USECASE --> DOMAIN["Entidad y reglas de dominio"]
+    USECASE --> PORT["Puerto de repositorio"]
+    PORT --> FIRESTORE["Adaptador Firestore"]
+    FIRESTORE --> DATA[("Datos persistidos")]
+    USECASE -. "evento" .-> PUSH["Push o Socket.IO"]
+```
+
+El cliente no accede directamente a datos administrativos. La solicitud cruza validación y autenticación del backend, donde el caso de uso aplica autorización y reglas de dominio antes de persistir o emitir eventos.
 
 ## 5. Backend
 
@@ -152,6 +199,26 @@ El endpoint de disponibilidad operativa es:
 GET /health
 ```
 
+```mermaid
+sequenceDiagram
+    participant N as Node.js
+    participant E as envConfig
+    participant DI as Container tsyringe
+    participant F as Firebase Admin
+    participant X as Express
+    participant S as Socket.IO
+
+    N->>E: Cargar variables de entorno
+    N->>DI: configureDependencies()
+    DI->>F: Inicializar credenciales y servicios
+    F-->>DI: Firestore, Auth, Storage y Messaging
+    N->>X: Crear servidor y middleware
+    N->>X: Registrar rutas /api y Swagger
+    N->>DI: Registrar suscriptores de eventos
+    N->>S: Montar Socket.IO sobre HTTP
+    N->>N: Escuchar puerto configurado
+```
+
 ### 5.4 Roles y reglas principales
 
 | Rol de usuario | Uso funcional |
@@ -198,6 +265,33 @@ Reglas relevantes implementadas en casos de uso:
 | `push_tokens` | Tokens de dispositivos para notificaciones. |
 
 Firebase Cloud Storage almacena imágenes de perfil, imágenes de canchas e imágenes cargadas para publicaciones.
+
+#### Relación de datos principal
+
+```mermaid
+erDiagram
+    USER ||--o{ FRIENDSHIP : participa
+    USER ||--o{ MESSAGE : envia_o_recibe
+    USER ||--o{ PUSH_TOKEN : registra
+    USER ||--o{ COURT : administra
+    USER ||--o{ COURT_RESERVATION : solicita
+    COURT ||--|| COURT_AVAILABILITY : configura
+    COURT ||--o{ COURT_RESERVATION : recibe
+    COURT ||--o{ REVIEW : obtiene
+    COURT }o--o{ SPORT : ofrece
+    COURT }o--o{ COURT_SERVICE : incluye
+    USER ||--o{ GROUP_MEMBER : integra
+    GROUP ||--o{ GROUP_MEMBER : contiene
+    GROUP ||--o{ GROUP_MESSAGE : registra
+    COURT_RESERVATION o|--o| GROUP : vincula
+    USER ||--o{ COMMUNITY_MEMBER : integra
+    COMMUNITY ||--o{ COMMUNITY_MEMBER : contiene
+    COMMUNITY ||--o{ COMMUNITY_POST : publica
+    COMMUNITY_POST ||--o{ COMMUNITY_COMMENT : recibe
+    COMMUNITY_POST ||--o{ COMMUNITY_LIKE : recibe
+```
+
+El diagrama representa relaciones conceptuales. Firestore implementa parte de ellas como colecciones independientes y parte como subcolecciones, por ejemplo las reseñas en `courts/{courtId}/reviews` y los mensajes privados en `messages/{conversationId}/messages`.
 
 ### 5.6 Configuración de entorno del backend
 
@@ -364,6 +458,50 @@ http://localhost:3000/api-docs.json
 
 Socket.IO usa la misma URL base del backend y acepta el token Firebase en `handshake.auth.token` o en el encabezado `Authorization: Bearer <token>`. Si el token es válido, el socket ingresa a la sala `user:<uid>`.
 
+### 7.1 Conexión y chat privado
+
+```mermaid
+sequenceDiagram
+    actor A as Usuario A
+    participant FA as Frontend A
+    participant IO as Socket.IO Backend
+    participant DB as Firestore
+    participant FB as Frontend B
+    actor B as Usuario B
+
+    A->>FA: Abre sesión y chat
+    FA->>IO: connect(token Firebase)
+    IO->>IO: Verifica token y une a user:A
+    FA->>IO: conversation:join(peerId B)
+    B->>FB: Abre aplicación
+    FB->>IO: connect(token Firebase)
+    IO->>IO: Verifica token y une a user:B
+    A->>FA: Escribe mensaje
+    FA->>IO: typing:start
+    IO-->>FB: typing:start
+    FA->>IO: message:send
+    IO->>DB: Persistir mensaje
+    DB-->>IO: Mensaje creado
+    IO-->>FA: message:created
+    IO-->>FB: message:created
+    FB->>IO: message:mark-read
+    IO->>DB: Actualizar lectura
+    IO-->>FA: message:read
+```
+
+### 7.2 Salas y emisiones
+
+```mermaid
+flowchart TD
+    AUTH["Socket autenticado"] --> USERROOM["Sala privada user:uid"]
+    USERROOM --> PRIVATE["Notificaciones privadas y mensajes"]
+    AUTH --> CONV["Sala conversation:userA_userB"]
+    CONV --> TYPING["Escritura y actividad de conversación"]
+    AUTH --> GROUP["Sala group:groupId"]
+    GROUP --> GROUPMSG["Mensajes grupales"]
+    EVENTS["Eventos de amistad"] --> USERROOM
+```
+
 | Evento | Dirección principal | Propósito |
 | --- | --- | --- |
 | `user:connect` | Cliente a servidor | Registra presencia del usuario. |
@@ -401,6 +539,25 @@ Socket.IO usa la misma URL base del backend y acepta el token Firebase en `hands
 
 ### 8.2 Módulos funcionales
 
+```mermaid
+flowchart TB
+    APP["AppModule"] --> CORE["CoreModule"]
+    APP --> ROUTER["AppRoutingModule"]
+    ROUTER --> AUTH["AuthModule"]
+    ROUTER --> HOME["HomePageModule"]
+    HOME --> TABS["MainTabsComponent"]
+    TABS --> CHATS["Chats"]
+    TABS --> FRIENDS["Friends"]
+    TABS --> PUB["Publications"]
+    TABS --> GROUPS["Groups"]
+    TABS --> COMM["Communities y Feed"]
+    TABS --> PROFILE["Profile"]
+    CORE --> HTTP["ApiService + AuthInterceptor"]
+    CORE --> SOCKET["SocketService"]
+    CORE --> SESSION["AuthState + Guards"]
+    PUB --> ROLES["Guards Athlete, Landlord y Admin"]
+```
+
 | Carpeta de `src/app/features` | Responsabilidad |
 | --- | --- |
 | `auth` | Login, registro, Google Sign-In, sesión, perfil, token service y guards. |
@@ -413,6 +570,23 @@ Socket.IO usa la misma URL base del backend y acepta el token Firebase en `hands
 | `home` | Contenedor de navegación autenticada y pestañas principales. |
 
 ### 8.3 Rutas de navegación
+
+```mermaid
+flowchart TD
+    START["Inicio"] --> LOGIN["/auth/login"]
+    LOGIN -->|Sesión válida| HOME["/home"]
+    LOGIN --> REGISTER["/auth/register"]
+    HOME --> CHATS["chats"]
+    HOME --> FRIENDS["friends"]
+    HOME --> PUBLICATIONS["publications"]
+    HOME --> GROUPS["groups"]
+    HOME --> COMMUNITIES["communities / feed"]
+    HOME --> PROFILE["profile"]
+    PUBLICATIONS -->|athlete| RESERVATIONS["reservations/mine"]
+    PUBLICATIONS -->|admin| ADMIN["sports/admin y services/admin"]
+    HOME -->|court_landlord| LANDLORD["my-courts, create-court y landlord-reservations"]
+    START -->|Ruta inválida| OOPS["/oops"]
+```
 
 | Ruta frontend | Acceso | Vista o módulo |
 | --- | --- | --- |
@@ -579,6 +753,40 @@ La aplicación utiliza conexiones Socket.IO persistentes para presencia y chat. 
 
 `environment.prod.ts` contiene la URL productiva de API y WebSocket. La compilación productiva reemplaza automáticamente `environment.ts` y deja la salida web en `frontend/www/`, que también es consumida por Capacitor.
 
+### 11.4 Topología recomendada
+
+```mermaid
+flowchart LR
+    subgraph Dispositivos
+        WEB["Navegador"]
+        ANDROID["Aplicación Android"]
+        IOS["Aplicación iOS"]
+    end
+
+    subgraph Aplicacion
+        STATIC["Frontend compilado www"]
+        API["Backend Node persistente<br/>Express + Socket.IO"]
+    end
+
+    subgraph Servicios
+        FIREBASE["Firebase"]
+        AI["Proveedor IA"]
+        MAPBOX["Mapbox"]
+    end
+
+    WEB --> STATIC
+    ANDROID --> API
+    IOS --> API
+    STATIC --> API
+    API --> FIREBASE
+    API --> AI
+    WEB --> MAPBOX
+    ANDROID --> MAPBOX
+    IOS --> MAPBOX
+```
+
+Para soportar chat y presencia, la instancia que aloja `Socket.IO` debe aceptar conexiones persistentes y compartir el mismo entorno de datos Firebase que procesa la API REST.
+
 ## 12. Seguridad y operación
 
 - Firebase ID Token protege la mayoría de endpoints funcionales mediante `firebaseAuthMiddleware`.
@@ -600,6 +808,38 @@ La aplicación utiliza conexiones Socket.IO persistentes para presencia y chat. 
 4. `AuthInterceptor` adjunta el token a las llamadas posteriores.
 5. El backend verifica el token con Firebase Admin y agrega la identidad a la solicitud.
 
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant UI as Ionic Angular
+    participant FW as Firebase Web Auth
+    participant API as Backend API
+    participant FI as Firebase Identity Toolkit
+    participant FA as Firebase Admin
+    participant FS as Firestore
+
+    alt Correo y contraseña
+        U->>UI: Ingresa credenciales
+        UI->>API: POST /api/auth/login
+        API->>FI: signInWithPassword
+        FI-->>API: ID token y refresh token
+    else Google Sign-In
+        U->>UI: Selecciona Google
+        UI->>FW: Abrir autenticación
+        FW-->>UI: ID token
+        UI->>API: POST /api/auth/google
+        API->>FA: Verificar ID token
+        API->>FA: Crear custom token
+        API->>FI: Intercambiar custom token
+    end
+    API->>FS: Consultar o crear perfil
+    API-->>UI: Sesión y usuario
+    UI->>UI: Persistir tokens
+    UI->>API: Solicitudes con Bearer token
+    API->>FA: verifyIdToken()
+    FA-->>API: uid autenticado
+```
+
 ### 13.2 Publicación y reserva de cancha
 
 1. Un usuario `court_landlord` registra una cancha con ubicación, deportes, servicios, precio e imágenes.
@@ -609,12 +849,82 @@ La aplicación utiliza conexiones Socket.IO persistentes para presencia y chat. 
 5. El arrendador acepta o rechaza; el propietario de la reserva o de la cancha puede cancelarla según las reglas de negocio.
 6. Una reserva habilita reseña y alimenta métricas de uso.
 
+```mermaid
+sequenceDiagram
+    actor L as Arrendador
+    actor D as Deportista
+    participant FL as Frontend arrendador
+    participant FD as Frontend deportista
+    participant API as Backend
+    participant STORE as Firebase Storage
+    participant DB as Firestore
+
+    L->>FL: Registra cancha e imágenes
+    FL->>API: POST /api/courts/create
+    API->>STORE: Subir imágenes validadas
+    API->>DB: Guardar cancha
+    L->>FL: Define horarios
+    FL->>API: PUT /api/courts/:id/availability
+    API->>DB: Guardar disponibilidad
+    D->>FD: Explora y elige cancha
+    FD->>API: GET /api/courts/:id/availability
+    API-->>FD: Slots disponibles
+    D->>FD: Solicita horario
+    FD->>API: POST /api/courts/:id/reservations
+    API->>DB: Reserva pending
+    L->>FL: Revisa solicitud
+    FL->>API: POST /api/reservations/:id/accept
+    API->>DB: Reserva confirmed
+    D->>FD: Consulta reservas personales
+    FD->>API: GET /api/reservations/me
+    API-->>FD: Reserva confirmed
+    D->>FD: Califica experiencia
+    FD->>API: POST /api/reservations/:id/review
+    API->>DB: Guardar reseña
+```
+
 ### 13.3 Chat y notificaciones
 
 1. Tras autenticarse, el frontend conecta `SocketService` usando el token vigente.
 2. Para chat privado se usan salas de conversación y eventos de envío, entrega, lectura y escritura.
 3. Para chat grupal el usuario entra a `group:<groupId>` y los mensajes nuevos se publican a la sala.
-4. Los eventos de negocio registrados en el backend pueden originar notificaciones push mediante tokens asociados al usuario.
+4. Los eventos registrados para solicitudes de amistad, aceptación de amistad, mensajes y notificaciones de sistema pueden originar notificaciones push mediante tokens asociados al usuario.
+
+### 13.4 Comunidades y grupos
+
+```mermaid
+flowchart LR
+    USER["Usuario autenticado"] --> COMM["Crear o unirse a comunidad"]
+    COMM --> MEMBER["Membresía aprobada"]
+    MEMBER --> POST["Crear publicación"]
+    POST --> LIKE["Reacciones"]
+    POST --> COMMENT["Comentarios"]
+
+    USER --> GROUP["Crear o integrar grupo deportivo"]
+    GROUP --> ATT["Confirmar asistencia"]
+    GROUP --> CHAT["Chat grupal"]
+    GROUP --> BOOKING["Asociar reserva de cancha"]
+```
+
+Las comunidades agrupan interacción social y moderación interna; los grupos representan la coordinación de una actividad concreta y pueden enlazarse con una reserva válida.
+
+### 13.5 Recomendaciones de canchas
+
+```mermaid
+flowchart LR
+    ATHLETE["Deportista"] --> FILTERS["Preferencias, deporte, radio y precio"]
+    FILTERS --> API["Discover / recommendations chat"]
+    API --> DB[("Canchas en Firestore")]
+    API --> PROVIDER{"Proveedor configurado"}
+    PROVIDER -->|Credencial OpenRouter| OPEN["OpenRouter"]
+    PROVIDER -->|Credencial Gemini| GEM["Gemini"]
+    PROVIDER -->|Sin credencial| NOOP["Respuesta sin IA generativa"]
+    DB --> RESULT["Canchas candidatas"]
+    OPEN --> RESULT
+    GEM --> RESULT
+    NOOP --> RESULT
+    RESULT --> ATHLETE
+```
 
 ## 14. Archivos de referencia
 
