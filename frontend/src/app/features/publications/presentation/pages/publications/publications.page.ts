@@ -44,6 +44,9 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   selectedDateByCourt: Record<string, string> = {};
+  displayedCalendarMonthByCourt: Record<string, string> = {};
+  openCalendarCourtId: string | null = null;
+  readonly calendarWeekdays = ["L", "M", "M", "J", "V", "S", "D"];
   availabilityByCourt: Record<string, CourtAvailability | undefined> = {};
   reservationMessageByCourt: Record<string, string | undefined> = {};
   loadingAvailabilityByCourt: Record<string, boolean> = {};
@@ -179,6 +182,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return;
     }
     this.selectedDateByCourt[courtId] = value;
+    this.displayedCalendarMonthByCourt[courtId] = value.slice(0, 7);
     this.selectedSlotStartByCourt[courtId] = undefined;
     this.loadingAvailabilityByCourt[courtId] = true;
     this.reservationMessageByCourt[courtId] = undefined;
@@ -254,6 +258,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     this.selectedCourtId = court.id;
     if (this.expandedCourtId === court.id) {
       this.expandedCourtId = null;
+      this.openCalendarCourtId = null;
       return;
     }
     this.expandedCourtId = court.id;
@@ -318,7 +323,90 @@ export class PublicationsPage implements OnInit, OnDestroy {
     }).format(new Date(`${date}T00:00:00`));
   }
 
+  toggleCalendar(courtId: string): void {
+    if (this.openCalendarCourtId === courtId) {
+      this.openCalendarCourtId = null;
+      return;
+    }
+
+    this.displayedCalendarMonthByCourt[courtId] =
+      (this.selectedDateByCourt[courtId] ?? this.today()).slice(0, 7);
+    this.openCalendarCourtId = courtId;
+  }
+
+  isCalendarOpen(courtId: string): boolean {
+    return this.openCalendarCourtId === courtId;
+  }
+
+  selectedDateLabel(courtId: string): string {
+    const selectedDate = this.selectedDateByCourt[courtId] ?? this.today();
+    return new Intl.DateTimeFormat("es-CO", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(`${selectedDate}T00:00:00`));
+  }
+
+  calendarMonthLabel(courtId: string): string {
+    const month = this.calendarMonth(courtId);
+    return new Intl.DateTimeFormat("es-CO", {
+      month: "long",
+      year: "numeric",
+    }).format(new Date(`${month}-01T00:00:00`));
+  }
+
+  calendarDays(courtId: string): Array<string | null> {
+    const [year, month] = this.calendarMonth(courtId).split("-").map(Number);
+    const firstDay = new Date(year, month - 1, 1);
+    const leadingDays = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const days: Array<string | null> = Array.from({ length: leadingDays }, () => null);
+
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      days.push(this.toDateValue(new Date(year, month - 1, day)));
+    }
+
+    return days;
+  }
+
+  changeCalendarMonth(courtId: string, offset: number): void {
+    const [year, month] = this.calendarMonth(courtId).split("-").map(Number);
+    const nextMonth = new Date(year, month - 1 + offset, 1);
+    const nextValue = this.toDateValue(nextMonth).slice(0, 7);
+
+    if (nextValue < this.today().slice(0, 7)) {
+      return;
+    }
+
+    this.displayedCalendarMonthByCourt[courtId] = nextValue;
+  }
+
+  canGoToPreviousMonth(courtId: string): boolean {
+    return this.calendarMonth(courtId) > this.today().slice(0, 7);
+  }
+
+  isCalendarDateSelected(courtId: string, date: string): boolean {
+    return (this.selectedDateByCourt[courtId] ?? this.today()) === date;
+  }
+
+  isPastDate(date: string): boolean {
+    return date < this.today();
+  }
+
+  onCalendarDateSelect(courtId: string, date: string): void {
+    if (this.isPastDate(date)) {
+      return;
+    }
+
+    this.openCalendarCourtId = null;
+    if (this.selectedDateByCourt[courtId] !== date) {
+      this.onDateChange(courtId, date);
+    }
+  }
+
   onDatePillSelect(courtId: string, date: string): void {
+    this.openCalendarCourtId = null;
     if (this.selectedDateByCourt[courtId] === date) {
       return;
     }
@@ -586,6 +674,16 @@ export class PublicationsPage implements OnInit, OnDestroy {
       return;
     }
     this.onDateChange(courtId, selectedDate);
+  }
+
+  private calendarMonth(courtId: string): string {
+    return this.displayedCalendarMonthByCourt[courtId]
+      ?? (this.selectedDateByCourt[courtId] ?? this.today()).slice(0, 7);
+  }
+
+  private toDateValue(date: Date): string {
+    const offsetMs = date.getTimezoneOffset() * 60 * 1000;
+    return new Date(date.getTime() - offsetMs).toISOString().slice(0, 10);
   }
 
   openMaps(court: Court): void {

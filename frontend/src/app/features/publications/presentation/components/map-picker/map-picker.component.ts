@@ -1,62 +1,22 @@
-﻿import {
+import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
   Input,
+  NgZone,
   OnChanges,
   OnDestroy,
   Output,
   SimpleChanges,
   ViewChild,
 } from "@angular/core";
+import * as L from "leaflet";
 import { Subject, takeUntil } from "rxjs";
 import { GeolocationService } from "../../../../../core/services/geolocation.service";
 import { CourtLocation } from "../../../domain/entities/court.entity";
 import { environment } from "src/environments/environment";
-
-interface LeafletMap {
-  setView(coords: [number, number], zoom: number): LeafletMap;
-  fitWorld(): LeafletMap;
-  invalidateSize(animate?: boolean): LeafletMap;
-  on(
-    eventName: string,
-    handler: (event: { latlng: { lat: number; lng: number } }) => void,
-  ): void;
-  removeLayer?(layer: LeafletTileLayer): void;
-  remove(): void;
-}
-
-interface LeafletMarker {
-  setLatLng(coords: [number, number]): LeafletMarker;
-  addTo(map: LeafletMap): LeafletMarker;
-  on(
-    eventName: string,
-    handler: (event: { target?: { getLatLng?: () => { lat: number; lng: number } } }) => void,
-  ): void;
-}
-
-interface LeafletGlobal {
-  map(container: HTMLElement, options?: Record<string, unknown>): LeafletMap;
-  tileLayer(url: string, options: Record<string, unknown>): LeafletTileLayer;
-  marker(
-    coords: [number, number],
-    options?: Record<string, unknown> & { icon?: unknown },
-  ): LeafletMarker;
-  divIcon(options: Record<string, unknown>): unknown;
-}
-
-interface LeafletTileLayer {
-  addTo(map: LeafletMap): LeafletTileLayer;
-  on(eventName: "load" | "tileerror", handler: () => void): LeafletTileLayer;
-  remove?(): void;
-}
-
-declare global {
-  interface Window {
-    L?: LeafletGlobal;
-  }
-}
 
 @Component({
   selector: "app-map-picker",
@@ -79,20 +39,26 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   isExpandedMapOpen = false;
   locationDenied = false;
 
-  private map?: LeafletMap;
-  private marker?: LeafletMarker;
-  private activeTileLayer?: LeafletTileLayer;
+  private map?: L.Map;
+  private marker?: L.Marker;
+  private activeTileLayer?: L.TileLayer;
   private tileFallbackTimeoutId?: ReturnType<typeof setTimeout>;
   private readonly destroy$ = new Subject<void>();
 
-  constructor(private readonly geolocationService: GeolocationService) { }
+  constructor(
+    private readonly geolocationService: GeolocationService,
+    private readonly ngZone: NgZone,
+    private readonly cdr: ChangeDetectorRef,
+  ) {}
 
-  async ngAfterViewInit(): Promise<void> {
-    await this.ensureLeafletLoaded();
+  ngAfterViewInit(): void {
     this.initMap();
     if (this.autoDetectLocation) {
       this.useDeviceLocation();
     }
+    // Notify Angular of any state changes that happened synchronously
+    // during initMap() / useDeviceLocation() to prevent NG0100.
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy(): void {
@@ -120,17 +86,10 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    const leaflet = window.L;
-    if (!leaflet) {
-      return;
-    }
-
-    this.marker = leaflet
-      .marker([this.value.latitude, this.value.longitude], {
-        draggable: true,
-        icon: this.createPinIcon(leaflet),
-      })
-      .addTo(this.map);
+    this.marker = L.marker([this.value.latitude, this.value.longitude], {
+      draggable: true,
+      icon: this.createPinIcon(),
+    }).addTo(this.map);
     this.bindMarkerDragEvents(this.marker);
   }
 
@@ -156,15 +115,11 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initMap(): void {
-    const leaflet = window.L;
-    if (!leaflet) {
-      return;
-    }
-
-    this.map = leaflet.map(this.mapRoot.nativeElement, {
+    this.map = L.map(this.mapRoot.nativeElement, {
       zoomControl: true,
       preferCanvas: true,
     });
+
     if (this.value) {
       this.map.setView([this.value.latitude, this.value.longitude], 15);
     } else {
@@ -176,30 +131,30 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     if (mapboxToken) {
       const styleId = this.normalizeMapboxStyleId(rawStyle);
-      this.attachMapboxLayerWithFallback(leaflet, mapboxToken, styleId);
+      this.attachMapboxLayerWithFallback(mapboxToken, styleId);
     } else {
-      this.attachOpenStreetMapLayer(leaflet);
+      this.attachOpenStreetMapLayer();
     }
 
     if (this.value) {
-      this.marker = leaflet
-        .marker([this.value.latitude, this.value.longitude], {
-          draggable: true,
-          icon: this.createPinIcon(leaflet),
-        })
-        .addTo(this.map);
+      this.marker = L.marker([this.value.latitude, this.value.longitude], {
+        draggable: true,
+        icon: this.createPinIcon(),
+      }).addTo(this.map);
       this.bindMarkerDragEvents(this.marker);
     }
 
-    this.map.on("click", (event: { latlng: { lat: number; lng: number } }) => {
+    this.map.on("click", (event: L.LeafletMouseEvent) => {
       const coords: CourtLocation = {
         latitude: Number(event.latlng.lat.toFixed(6)),
         longitude: Number(event.latlng.lng.toFixed(6)),
       };
-      this.locationError = null;
-      this.locationDenied = false;
-      this.applyLocation(coords);
-      this.locationChange.emit(coords);
+      this.ngZone.run(() => {
+        this.locationError = null;
+        this.locationDenied = false;
+        this.applyLocation(coords);
+        this.locationChange.emit(coords);
+      });
     });
 
     // The map can mount inside cards/modals; force a size recompute.
@@ -257,11 +212,6 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private applyLocation(location: CourtLocation, centerMap = false): void {
-    const leaflet = window.L;
-    if (!leaflet) {
-      return;
-    }
-
     if (centerMap && this.map) {
       this.map.setView([location.latitude, location.longitude], 15);
     }
@@ -272,26 +222,20 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     if (this.map) {
-      this.marker = leaflet
-        .marker([location.latitude, location.longitude], {
-          draggable: true,
-          icon: this.createPinIcon(leaflet),
-        })
-        .addTo(this.map);
+      this.marker = L.marker([location.latitude, location.longitude], {
+        draggable: true,
+        icon: this.createPinIcon(),
+      }).addTo(this.map);
       this.bindMarkerDragEvents(this.marker);
     }
   }
 
-  private attachMapboxLayerWithFallback(
-    leaflet: LeafletGlobal,
-    mapboxToken: string,
-    styleId: string,
-  ): void {
+  private attachMapboxLayerWithFallback(mapboxToken: string, styleId: string): void {
     if (!this.map) {
       return;
     }
 
-    const mapboxLayer = leaflet.tileLayer(
+    const mapboxLayer = L.tileLayer(
       `https://api.mapbox.com/styles/v1/${styleId}/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
       {
         tileSize: 256,
@@ -301,7 +245,7 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
         updateWhenZooming: false,
         attribution:
           '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      } as Record<string, unknown>,
+      },
     );
 
     let hasLoadedAnyTile = false;
@@ -309,11 +253,13 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (hasLoadedAnyTile || !this.map) {
         return;
       }
+      console.warn("[MapPicker] Mapbox failed to load tiles. Switching to OpenStreetMap fallback...");
       this.detachActiveTileLayer();
-      this.attachOpenStreetMapLayer(leaflet);
+      this.attachOpenStreetMapLayer();
     };
 
-    mapboxLayer.on("load", () => {
+    mapboxLayer.on("tileload", () => {
+      console.log("[MapPicker] Mapbox tile loaded successfully!");
       hasLoadedAnyTile = true;
       if (this.tileFallbackTimeoutId) {
         clearTimeout(this.tileFallbackTimeoutId);
@@ -321,7 +267,8 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
     });
 
-    mapboxLayer.on("tileerror", () => {
+    mapboxLayer.on("tileerror", (event) => {
+      console.error("[MapPicker] Mapbox tile loading error:", event);
       switchToFallback();
     });
 
@@ -330,32 +277,39 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     // If Mapbox is slow or blocked, fail fast to OSM so the user never sees a white map.
     this.tileFallbackTimeoutId = setTimeout(() => {
+      console.warn("[MapPicker] Mapbox loading timed out after 3.5s. Attempting OpenStreetMap fallback...");
       switchToFallback();
     }, 3500);
   }
 
-  private attachOpenStreetMapLayer(leaflet: LeafletGlobal): void {
+  private attachOpenStreetMapLayer(): void {
     if (!this.map) {
       return;
     }
     this.detachActiveTileLayer();
-    this.activeTileLayer = leaflet
-      .tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors",
-      })
-      .addTo(this.map);
+    console.log("[MapPicker] Attaching OpenStreetMap tile layer...");
+
+    const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    });
+
+    osmLayer.on("tileload", () => {
+      console.log("[MapPicker] OpenStreetMap tile loaded successfully!");
+    });
+
+    osmLayer.on("tileerror", (event) => {
+      console.error("[MapPicker] OpenStreetMap tile loading error:", event);
+    });
+
+    this.activeTileLayer = osmLayer.addTo(this.map);
   }
 
   private detachActiveTileLayer(): void {
-    if (!this.activeTileLayer) {
+    if (!this.activeTileLayer || !this.map) {
       return;
     }
-    if (this.map?.removeLayer) {
-      this.map.removeLayer(this.activeTileLayer);
-    } else {
-      this.activeTileLayer.remove?.();
-    }
+    this.map.removeLayer(this.activeTileLayer);
     this.activeTileLayer = undefined;
   }
 
@@ -369,9 +323,9 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     return "Usar ubicacion actual";
   }
 
-  private bindMarkerDragEvents(marker: LeafletMarker): void {
-    marker.on("dragend", (event) => {
-      const latLng = event.target?.getLatLng?.();
+  private bindMarkerDragEvents(marker: L.Marker): void {
+    marker.on("dragend", (event: L.LeafletEvent) => {
+      const latLng = (event.target as L.Marker).getLatLng();
       if (!latLng) {
         return;
       }
@@ -379,58 +333,20 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
         latitude: Number(latLng.lat.toFixed(6)),
         longitude: Number(latLng.lng.toFixed(6)),
       };
-      this.locationError = null;
-      this.locationDenied = false;
-      this.locationChange.emit(coords);
+      this.ngZone.run(() => {
+        this.locationError = null;
+        this.locationDenied = false;
+        this.locationChange.emit(coords);
+      });
     });
   }
 
-  private createPinIcon(leaflet: LeafletGlobal): unknown {
-    return leaflet.divIcon({
+  private createPinIcon(): L.DivIcon {
+    return L.divIcon({
       className: "map-picker-pin",
       html: '<div class="map-picker-pin__dot"></div><div class="map-picker-pin__tip"></div>',
       iconSize: [30, 40],
       iconAnchor: [15, 36],
-    });
-  }
-
-  private async ensureLeafletLoaded(): Promise<void> {
-    if (window.L) {
-      return;
-    }
-
-    this.ensureLeafletStyles();
-    await this.loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
-  }
-
-  private ensureLeafletStyles(): void {
-    const stylesheetId = "leaflet-stylesheet";
-    const existing = document.getElementById(stylesheetId);
-    if (existing) {
-      return;
-    }
-
-    const link = document.createElement("link");
-    link.id = stylesheetId;
-    link.rel = "stylesheet";
-    link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-    document.head.appendChild(link);
-  }
-
-  private loadScript(src: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${src}"]`);
-      if (existing) {
-        resolve();
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("No se pudo cargar el mapa"));
-      document.body.appendChild(script);
     });
   }
 }

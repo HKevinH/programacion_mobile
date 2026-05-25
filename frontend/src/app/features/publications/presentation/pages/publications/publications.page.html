@@ -66,38 +66,45 @@
                   <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
                 </div>
 
-                <h3>{{ court.name }}</h3>
+                <div class="discover-card__body">
+                  <h3>{{ court.name }}</h3>
 
-                @if (services$ | async; as services) {
-                  @if (resolveServiceNames(court.serviceIds, services).length > 0) {
-                    <div class="discover-card__services">
-                      @for (service of resolveServiceNames(court.serviceIds, services); track service.name) {
-                        <div class="discover-card__service-chip">
-                          <ion-icon [name]="service.iconKey"></ion-icon>
-                          <span>{{ service.name }}</span>
-                        </div>
-                      }
-                    </div>
+                  @if (services$ | async; as services) {
+                    @if (resolveServiceNames(court.serviceIds, services).length > 0) {
+                      <div class="discover-card__services">
+                        @for (service of resolveServiceNames(court.serviceIds, services).slice(0, 3); track service.name) {
+                          <div class="discover-card__service-chip">
+                            <ion-icon [name]="service.iconKey"></ion-icon>
+                            <span>{{ service.name }}</span>
+                          </div>
+                        }
+                        @if (resolveServiceNames(court.serviceIds, services).length > 3) {
+                          <div class="discover-card__service-chip discover-card__service-chip--more">
+                            +{{ resolveServiceNames(court.serviceIds, services).length - 3 }}
+                          </div>
+                        }
+                      </div>
+                    }
                   }
-                }
 
-                <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
-                @if (court.address) {
-                  <p class="discover-card__address-row">
-                    <ion-icon name="location-outline"></ion-icon>
-                    <span>{{ court.address }}</span>
+                  <p class="discover-card__location"><span>{{ resolveLocationLabel(court) }}</span></p>
+                  @if (court.address) {
+                    <p class="discover-card__address-row">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <span>{{ court.address }}</span>
+                    </p>
+                  }
+                  <p
+                    class="discover-card__rating"
+                    [class.discover-card__rating--empty]="!hasReviewScore(court)"
+                    (click)="openReviewsModal(court); $event.stopPropagation()"
+                    role="button"
+                    tabindex="0"
+                  >
+                    <ion-icon name="star"></ion-icon>
+                    <span>{{ reviewBadge(court) }}</span>
                   </p>
-                }
-                <p 
-                  class="discover-card__rating"
-                  [class.discover-card__rating--empty]="!hasReviewScore(court)"
-                  (click)="openReviewsModal(court); $event.stopPropagation()"
-                  role="button"
-                  tabindex="0"
-                >
-                  <ion-icon name="star"></ion-icon>
-                  <span>{{ reviewBadge(court) }}</span>
-                </p>
+                </div>
 
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">
@@ -151,8 +158,60 @@
             }
           </div>
 
-          <ion-input class="discover-detail__date-input" type="date" [value]="selectedDateByCourt[court.id] || today()"
-            (ionChange)="onDateChange(court.id, $any($event.detail.value))"></ion-input>
+          <div class="discover-calendar">
+            <button type="button" class="discover-calendar__trigger"
+              [class.discover-calendar__trigger--open]="isCalendarOpen(court.id)"
+              [attr.aria-expanded]="isCalendarOpen(court.id)"
+              aria-label="Elegir una fecha para reservar"
+              (click)="toggleCalendar(court.id)">
+              <span class="discover-calendar__trigger-content">
+                <small>Fecha seleccionada</small>
+                <strong>{{ selectedDateLabel(court.id) }}</strong>
+              </span>
+              <ion-icon name="calendar-outline"></ion-icon>
+            </button>
+
+            @if (isCalendarOpen(court.id)) {
+            <section class="discover-calendar__picker" aria-label="Calendario de disponibilidad">
+              <header class="discover-calendar__header">
+                <button type="button" class="discover-calendar__nav"
+                  [disabled]="!canGoToPreviousMonth(court.id)"
+                  aria-label="Mes anterior"
+                  (click)="changeCalendarMonth(court.id, -1)">
+                  <ion-icon name="chevron-back-outline"></ion-icon>
+                </button>
+                <h4>{{ calendarMonthLabel(court.id) }}</h4>
+                <button type="button" class="discover-calendar__nav"
+                  aria-label="Mes siguiente"
+                  (click)="changeCalendarMonth(court.id, 1)">
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </button>
+              </header>
+
+              <div class="discover-calendar__weekdays" aria-hidden="true">
+                @for (weekday of calendarWeekdays; track $index) {
+                <span>{{ weekday }}</span>
+                }
+              </div>
+
+              <div class="discover-calendar__days">
+                @for (date of calendarDays(court.id); track $index) {
+                  @if (date) {
+                  <button type="button" class="discover-calendar__day"
+                    [class.discover-calendar__day--selected]="isCalendarDateSelected(court.id, date)"
+                    [class.discover-calendar__day--today]="date === today()"
+                    [disabled]="isPastDate(date)"
+                    (click)="onCalendarDateSelect(court.id, date)">
+                    {{ date.slice(8, 10) }}
+                  </button>
+                  } @else {
+                  <span class="discover-calendar__day-spacer"></span>
+                  }
+                }
+              </div>
+            </section>
+            }
+          </div>
 
           @if (loadingAvailabilityByCourt[court.id]) {
           <div class="discover-card__slots-loading">

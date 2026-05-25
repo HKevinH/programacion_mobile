@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AuthState } from './features/auth/presentation/state/auth.state';
 import { PushNotificationsService } from './core/services/push-notifications.service';
+import { Capacitor } from '@capacitor/core';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,10 @@ export class AppComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    if (Capacitor.isNativePlatform()) {
+      this.setupKeyboardHandler();
+    }
+
     // Theme is auto-applied in ThemeService constructor,
     // but we inject it here to ensure it's instantiated at startup.
     console.log(`[App] Theme initialized: ${this.themeService.currentTheme}`);
@@ -47,5 +52,36 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private setupKeyboardHandler(): void {
+    if (!window.visualViewport) return;
+
+    window.visualViewport.addEventListener('resize', () => {
+      const vp = window.visualViewport!;
+      const keyboardHeight = Math.max(0, window.innerHeight - vp.height - vp.offsetTop);
+      document.documentElement.style.setProperty('--keyboard-height', `${keyboardHeight}px`);
+
+      if (keyboardHeight > 100) {
+        setTimeout(() => this.scrollFocusedIntoView(keyboardHeight), 150);
+      }
+    });
+  }
+
+  private scrollFocusedIntoView(keyboardHeight: number): void {
+    const focused = document.activeElement as HTMLElement;
+    if (!focused || focused.tagName === 'BODY') return;
+
+    const visibleBottom = window.innerHeight - keyboardHeight;
+    const rect = focused.getBoundingClientRect();
+
+    if (rect.bottom > visibleBottom - 20) {
+      const ionContent = focused.closest('ion-content') as any;
+      if (ionContent) {
+        ionContent.scrollByPoint(0, rect.bottom - visibleBottom + 80, 300);
+      } else {
+        focused.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
   }
 }

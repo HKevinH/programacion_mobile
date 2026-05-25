@@ -31,7 +31,10 @@ import { GetSportsUseCase } from './features/publications/application/use-cases/
   declarations: [AppComponent, OopsPageComponent],
   imports: [
     BrowserModule,
-    IonicModule.forRoot(),
+    IonicModule.forRoot({
+      scrollPadding: true,
+      scrollAssist: true,
+    }),
     AppRoutingModule,
     CoreModule,
   ],
