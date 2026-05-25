@@ -27,6 +27,8 @@ import { environment } from "src/environments/environment";
 export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild("mapRoot", { static: true })
   mapRoot!: ElementRef<HTMLDivElement>;
+  @ViewChild("expandedMapPicker")
+  private expandedMapPicker?: MapPickerComponent;
 
   @Input() value: CourtLocation | null = null;
   @Input() autoDetectLocation = true;
@@ -42,6 +44,7 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   private map?: L.Map;
   private marker?: L.Marker;
   private activeTileLayer?: L.TileLayer;
+  private readonly initialCenter: L.LatLngExpression = [4.711, -74.0721];
   private tileFallbackTimeoutId?: ReturnType<typeof setTimeout>;
   private readonly destroy$ = new Subject<void>();
 
@@ -66,7 +69,6 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.destroy$.complete();
     if (this.tileFallbackTimeoutId) {
       clearTimeout(this.tileFallbackTimeoutId);
-      this.tileFallbackTimeoutId = undefined;
     }
     if (this.map) {
       this.map.remove();
@@ -93,7 +95,9 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.bindMarkerDragEvents(this.marker);
   }
 
-  openExpandedMap(): void {
+  openExpandedMap(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
     if (!this.allowExpand) {
       return;
     }
@@ -114,24 +118,33 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.locationChange.emit(location);
   }
 
+  onExpandedModalPresented(): void {
+    this.expandedMapPicker?.refreshSize();
+    setTimeout(() => this.expandedMapPicker?.refreshSize(), 180);
+  }
+
+  refreshSize(): void {
+    this.map?.invalidateSize({ animate: false, pan: false });
+  }
+
   private initMap(): void {
     this.map = L.map(this.mapRoot.nativeElement, {
       zoomControl: true,
       preferCanvas: true,
+      doubleClickZoom: false,
     });
 
     if (this.value) {
       this.map.setView([this.value.latitude, this.value.longitude], 15);
     } else {
-      this.map.fitWorld();
+      this.map.setView(this.initialCenter, 12);
     }
 
-    const mapboxToken = environment.mapboxToken?.trim();
-    const rawStyle = environment.mapboxStyleUrl ?? "mapbox://styles/mapbox/streets-v12";
-
-    if (mapboxToken) {
-      const styleId = this.normalizeMapboxStyleId(rawStyle);
-      this.attachMapboxLayerWithFallback(mapboxToken, styleId);
+    if (environment.mapProvider === "mapbox" && environment.mapboxToken?.trim()) {
+      this.attachMapboxLayerWithFallback(
+        environment.mapboxToken.trim(),
+        this.normalizeMapboxStyleId(environment.mapboxStyleUrl),
+      );
     } else {
       this.attachOpenStreetMapLayer();
     }
@@ -161,29 +174,6 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     setTimeout(() => {
       this.map?.invalidateSize(false);
     }, 120);
-  }
-
-  private normalizeMapboxStyleId(input: string): string {
-    const value = String(input || "").trim();
-    if (!value) {
-      return "mapbox/streets-v12";
-    }
-
-    if (value.startsWith("mapbox://styles/")) {
-      return value.replace(/^mapbox:\/\/styles\//, "");
-    }
-
-    const stylePathMatch = value.match(/\/styles\/v1\/([^/?#]+\/[^/?#.]+)/i);
-    if (stylePathMatch?.[1]) {
-      return stylePathMatch[1];
-    }
-
-    const iframeMatch = value.match(/\/styles\/v1\/([^/?#]+\/[^/?#]+)\.html/i);
-    if (iframeMatch?.[1]) {
-      return iframeMatch[1];
-    }
-
-    return value;
   }
 
   useDeviceLocation(): void {
@@ -230,6 +220,18 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
+  private normalizeMapboxStyleId(input: string): string {
+    const value = String(input || "").trim();
+    if (!value) {
+      return "mapbox/streets-v12";
+    }
+    if (value.startsWith("mapbox://styles/")) {
+      return value.replace(/^mapbox:\/\/styles\//, "");
+    }
+    const stylePathMatch = value.match(/\/styles\/v1\/([^/?#]+\/[^/?#.]+)/i);
+    return stylePathMatch?.[1] ?? value;
+  }
+
   private attachMapboxLayerWithFallback(mapboxToken: string, styleId: string): void {
     if (!this.map) {
       return;
@@ -238,47 +240,32 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     const mapboxLayer = L.tileLayer(
       `https://api.mapbox.com/styles/v1/${styleId}/tiles/256/{z}/{x}/{y}?access_token=${mapboxToken}`,
       {
-        tileSize: 256,
-        zoomOffset: 0,
-        maxZoom: 18,
-        updateWhenIdle: true,
-        updateWhenZooming: false,
+        maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; OpenStreetMap contributors',
       },
     );
 
-    let hasLoadedAnyTile = false;
-    const switchToFallback = (): void => {
-      if (hasLoadedAnyTile || !this.map) {
-        return;
-      }
-      console.warn("[MapPicker] Mapbox failed to load tiles. Switching to OpenStreetMap fallback...");
-      this.detachActiveTileLayer();
-      this.attachOpenStreetMapLayer();
-    };
-
+    let hasLoadedTiles = false;
     mapboxLayer.on("tileload", () => {
-      console.log("[MapPicker] Mapbox tile loaded successfully!");
-      hasLoadedAnyTile = true;
+      hasLoadedTiles = true;
       if (this.tileFallbackTimeoutId) {
         clearTimeout(this.tileFallbackTimeoutId);
         this.tileFallbackTimeoutId = undefined;
       }
     });
-
-    mapboxLayer.on("tileerror", (event) => {
-      console.error("[MapPicker] Mapbox tile loading error:", event);
-      switchToFallback();
+    mapboxLayer.on("tileerror", (_event: L.TileErrorEvent) => {
+      if (!hasLoadedTiles) {
+        this.attachOpenStreetMapLayer();
+      }
     });
 
     this.detachActiveTileLayer();
     this.activeTileLayer = mapboxLayer.addTo(this.map);
-
-    // If Mapbox is slow or blocked, fail fast to OSM so the user never sees a white map.
     this.tileFallbackTimeoutId = setTimeout(() => {
-      console.warn("[MapPicker] Mapbox loading timed out after 3.5s. Attempting OpenStreetMap fallback...");
-      switchToFallback();
+      if (!hasLoadedTiles) {
+        this.attachOpenStreetMapLayer();
+      }
     }, 3500);
   }
 
@@ -286,19 +273,17 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (!this.map) {
       return;
     }
+    if (this.tileFallbackTimeoutId) {
+      clearTimeout(this.tileFallbackTimeoutId);
+      this.tileFallbackTimeoutId = undefined;
+    }
     this.detachActiveTileLayer();
-    console.log("[MapPicker] Attaching OpenStreetMap tile layer...");
-
     const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors",
     });
 
-    osmLayer.on("tileload", () => {
-      console.log("[MapPicker] OpenStreetMap tile loaded successfully!");
-    });
-
-    osmLayer.on("tileerror", (event) => {
+    osmLayer.on("tileerror", (event: L.TileErrorEvent) => {
       console.error("[MapPicker] OpenStreetMap tile loading error:", event);
     });
 

@@ -2,6 +2,7 @@
   [isOpen]="isOpen"
   [canDismiss]="canDismiss"
   [cssClass]="modalCssClass"
+  (didPresent)="onDidPresent()"
   (didDismiss)="onDidDismiss()"
 >
   <ng-template>

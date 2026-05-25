@@ -2,6 +2,7 @@ export const environment = {
   production: false,
   apiUrl: 'https://mobile.juanobando.dev/api',
   wsUrl: 'https://mobile.juanobando.dev',
+  mapProvider: 'leaflet' as 'leaflet' | 'mapbox',
   mapboxToken:
     'pk.eyJ1IjoiaGtldmluaCIsImEiOiJjbWx1eWtjY24wMmtwM2pxMndjeG41N3BsIn0._tkY0GrJ-UZnt5smMTpCrA',
   mapboxStyleUrl: 'mapbox://styles/hkevinh/cmluynvuo005u01rzfgc3216b',

@@ -2,14 +2,14 @@
   <div class="map-picker__toolbar">
     <div class="map-picker__toolbar-copy">
       <span class="map-picker__label">Mapa</span>
-      <small>Ajusta el pin con toque o zoom.</small>
+      <small>Toca para ubicar el pin. Usa +/- para acercar.</small>
     </div>
 
     @if (allowExpand && !fullscreenMode) {
       <button
         type="button"
         class="map-picker__expand-btn"
-        (click)="openExpandedMap()"
+        (click)="openExpandedMap($event)"
         aria-label="Expandir mapa"
       >
         <ion-icon name="expand-outline"></ion-icon>
@@ -54,10 +54,12 @@
     title="Ubicacion de la cancha"
     subtitle="Explora el mapa con mayor detalle y ajusta el pin con precision."
     (isOpenChange)="onExpandedMapOpenChange($event)"
+    (presented)="onExpandedModalPresented()"
     (dismissed)="onExpandedModalDismissed()"
   >
     <div class="map-picker__fullscreen-body">
       <app-map-picker
+        #expandedMapPicker
         [value]="value"
         [autoDetectLocation]="false"
         [allowExpand]="false"
