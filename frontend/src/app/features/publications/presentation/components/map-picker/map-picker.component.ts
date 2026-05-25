@@ -27,6 +27,8 @@ import { environment } from "src/environments/environment";
 export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild("mapRoot", { static: true })
   mapRoot!: ElementRef<HTMLDivElement>;
+  @ViewChild("expandedMapPicker")
+  private expandedMapPicker?: MapPickerComponent;
 
   @Input() value: CourtLocation | null = null;
   @Input() autoDetectLocation = true;
@@ -93,7 +95,9 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.bindMarkerDragEvents(this.marker);
   }
 
-  openExpandedMap(): void {
+  openExpandedMap(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
     if (!this.allowExpand) {
       return;
     }
@@ -112,6 +116,15 @@ export class MapPickerComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.locationError = null;
     this.value = location;
     this.locationChange.emit(location);
+  }
+
+  onExpandedModalPresented(): void {
+    this.expandedMapPicker?.refreshSize();
+    setTimeout(() => this.expandedMapPicker?.refreshSize(), 180);
+  }
+
+  refreshSize(): void {
+    this.map?.invalidateSize({ animate: false, pan: false });
   }
 
   private initMap(): void {

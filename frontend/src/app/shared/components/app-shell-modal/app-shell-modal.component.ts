@@ -16,6 +16,7 @@ export class AppShellModalComponent {
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() dismissed = new EventEmitter<void>();
+  @Output() presented = new EventEmitter<void>();
 
   get modalCssClass(): string {
     const classes = ["app-shell-modal"];
@@ -39,5 +40,9 @@ export class AppShellModalComponent {
   onDidDismiss(): void {
     this.isOpenChange.emit(false);
     this.dismissed.emit();
+  }
+
+  onDidPresent(): void {
+    this.presented.emit();
   }
 }
