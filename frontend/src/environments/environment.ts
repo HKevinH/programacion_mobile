@@ -2,6 +2,8 @@ export const environment = {
   production: false,
   apiUrl: 'http://localhost:3000/api',
   wsUrl: 'http://localhost:3000',
+  // Leaflet uses OpenStreetMap tiles by default. Change to 'mapbox' when needed.
+  mapProvider: 'leaflet' as 'leaflet' | 'mapbox',
   mapboxToken:
     'pk.eyJ1IjoiaGtldmluaCIsImEiOiJjbWx1eWtjY24wMmtwM2pxMndjeG41N3BsIn0._tkY0GrJ-UZnt5smMTpCrA',
   mapboxStyleUrl: 'mapbox://styles/hkevinh/cmluynvuo005u01rzfgc3216b',
