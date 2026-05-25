@@ -17,8 +17,8 @@ const config: CapacitorConfig = {
   webDir: 'www',
   "plugins": {
     "Keyboard": {
-      "resize": "body",
-      "resizeOnFullScreen": true
+      "resize": "none",
+      "resizeOnFullScreen": false
     },
     "PushNotifications": {
       "presentationOptions": iosPresentationOptions

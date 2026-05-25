@@ -4,14 +4,14 @@
 }
 
 .auth-background {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     z-index: 0;
     overflow: hidden;
-    background: var(--app-background);
+    pointer-events: none;
 }
 
 .bg-shape {
@@ -57,12 +57,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     min-height: 100%;
-    padding: 24px 20px 80px;
+    padding: 48px 20px 80px;
     max-width: 440px;
     margin: 0 auto;
-    overflow-y: auto;
 }
 
 .auth-header {
@@ -74,12 +73,10 @@
 .auth-logo {
     width: 200px;
     height: 200px;
-    border-radius: 20%;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 40px; // Esquinas más suaves
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    border-radius: 40px;
+    background: linear-gradient(145deg, var(--ion-color-primary), var(--ion-color-tertiary));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;

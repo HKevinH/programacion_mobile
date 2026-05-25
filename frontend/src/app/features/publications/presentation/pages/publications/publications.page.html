@@ -66,38 +66,45 @@
                   <small class="discover-card__sport">{{ resolveSportName(court, sports) }}</small>
                 </div>
 
-                <h3>{{ court.name }}</h3>
+                <div class="discover-card__body">
+                  <h3>{{ court.name }}</h3>
 
-                @if (services$ | async; as services) {
-                  @if (resolveServiceNames(court.serviceIds, services).length > 0) {
-                    <div class="discover-card__services">
-                      @for (service of resolveServiceNames(court.serviceIds, services); track service.name) {
-                        <div class="discover-card__service-chip">
-                          <ion-icon [name]="service.iconKey"></ion-icon>
-                          <span>{{ service.name }}</span>
-                        </div>
-                      }
-                    </div>
+                  @if (services$ | async; as services) {
+                    @if (resolveServiceNames(court.serviceIds, services).length > 0) {
+                      <div class="discover-card__services">
+                        @for (service of resolveServiceNames(court.serviceIds, services).slice(0, 3); track service.name) {
+                          <div class="discover-card__service-chip">
+                            <ion-icon [name]="service.iconKey"></ion-icon>
+                            <span>{{ service.name }}</span>
+                          </div>
+                        }
+                        @if (resolveServiceNames(court.serviceIds, services).length > 3) {
+                          <div class="discover-card__service-chip discover-card__service-chip--more">
+                            +{{ resolveServiceNames(court.serviceIds, services).length - 3 }}
+                          </div>
+                        }
+                      </div>
+                    }
                   }
-                }
 
-                <p class="discover-card__location">{{ resolveLocationLabel(court) }}</p>
-                @if (court.address) {
-                  <p class="discover-card__address-row">
-                    <ion-icon name="location-outline"></ion-icon>
-                    <span>{{ court.address }}</span>
+                  <p class="discover-card__location"><span>{{ resolveLocationLabel(court) }}</span></p>
+                  @if (court.address) {
+                    <p class="discover-card__address-row">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <span>{{ court.address }}</span>
+                    </p>
+                  }
+                  <p
+                    class="discover-card__rating"
+                    [class.discover-card__rating--empty]="!hasReviewScore(court)"
+                    (click)="openReviewsModal(court); $event.stopPropagation()"
+                    role="button"
+                    tabindex="0"
+                  >
+                    <ion-icon name="star"></ion-icon>
+                    <span>{{ reviewBadge(court) }}</span>
                   </p>
-                }
-                <p 
-                  class="discover-card__rating"
-                  [class.discover-card__rating--empty]="!hasReviewScore(court)"
-                  (click)="openReviewsModal(court); $event.stopPropagation()"
-                  role="button"
-                  tabindex="0"
-                >
-                  <ion-icon name="star"></ion-icon>
-                  <span>{{ reviewBadge(court) }}</span>
-                </p>
+                </div>
 
                 <div class="discover-card__footer">
                   <div class="discover-card__pricing">

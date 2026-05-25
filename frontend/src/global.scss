@@ -56,6 +56,15 @@ select {
     font-family: var(--app-font-family);
 }
 
+// ─── Remove input highlight line globally ───
+ion-input,
+ion-textarea {
+    --highlight-height: 0 !important;
+    --highlight-color-focused: transparent !important;
+    --highlight-color-invalid: transparent !important;
+    --highlight-color-valid: transparent !important;
+}
+
 // ─── Transitions ───
 ion-content,
 ion-page,
@@ -316,6 +325,12 @@ ion-toast.app-push-toast::part(message) {
 ion-toast.app-push-toast::part(button) {
     font-weight: 700;
     letter-spacing: 0.01em;
+    color: var(--ion-color-primary);
+}
+
+ion-toast.app-push-toast::part(button cancel) {
+    color: var(--app-text-muted);
+    font-weight: 600;
 }
 
 // ─── Utility classes ───
