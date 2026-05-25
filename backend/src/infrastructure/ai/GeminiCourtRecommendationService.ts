@@ -71,7 +71,6 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
         body: JSON.stringify({
           generationConfig: {
             temperature: 0.25,
-            responseMimeType: "application/json",
           },
           contents: [
             {
@@ -87,6 +86,7 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
                       scoreRange: "0_to_1",
                       reasonLanguage: "es",
                       maxReasonLength: 120,
+                      responseFormat: "respond with raw JSON only, no markdown, no code blocks",
                     },
                     context: {
                       favoriteSportIds: input.favoriteSportIds,
