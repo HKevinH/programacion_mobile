@@ -19,6 +19,7 @@ export class OopsPageComponent implements OnDestroy {
   private readonly destroy$ = new Subject<void>();
   type: OopsType = '404';
   isDarkMode = false;
+  debugMessage: string | null = null;
   readonly helpfulLinks: OopsLink[] = [
     { label: 'Inicio', route: '/home' },
     { label: 'Buscar', route: '/home/publications' },
@@ -38,6 +39,8 @@ export class OopsPageComponent implements OnDestroy {
     if (routeType === 'offline' || routeType === 'app-error' || routeType === '404') {
       this.type = routeType;
     }
+
+    this.debugMessage = this.route.snapshot.queryParamMap.get('message');
 
     this.themeService.theme$
       .pipe(takeUntil(this.destroy$))

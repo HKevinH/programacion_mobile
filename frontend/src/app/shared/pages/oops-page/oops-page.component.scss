@@ -94,6 +94,48 @@
   flex-wrap: wrap;
 }
 
+.oops-debug {
+  margin-top: 24px;
+  padding: 12px;
+  background: #f1f3f4;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #3c4043;
+  cursor: pointer;
+  border: 1px solid #dadce0;
+  max-height: 250px;
+  overflow: auto;
+
+  summary {
+    font-weight: 600;
+    outline: none;
+    user-select: none;
+  }
+}
+
+.oops-debug-content {
+  margin-top: 8px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #e8eaed;
+}
+
+.oops-page--dark .oops-debug {
+  background: #2a2b2d;
+  color: #e8eaed;
+  border-color: #3c4043;
+
+  .oops-debug-content {
+    background: #1e1e1f;
+    border-color: #2a2b2d;
+    color: #f1f3f4;
+  }
+}
+
 .oops-visual {
   margin: 0;
   display: flex;

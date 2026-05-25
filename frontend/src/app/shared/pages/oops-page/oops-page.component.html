@@ -21,6 +21,13 @@
           Inicio
         </ion-button>
       </div>
+
+      @if (debugMessage) {
+        <details class="oops-debug">
+          <summary>Detalles del error para soporte</summary>
+          <pre class="oops-debug-content">{{ debugMessage }}</pre>
+        </details>
+      }
     </article>
 
     <figure class="oops-visual" aria-hidden="true">
