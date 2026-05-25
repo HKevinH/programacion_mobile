@@ -288,6 +288,34 @@
           @if (recommendationAnswer) {
           <p class="assistant-box__answer">{{ recommendationAnswer }}</p>
           }
+          @if (recommendedCourts.length > 0) {
+          <div class="assistant-courts">
+            @for (court of recommendedCourts; track court.id) {
+            <div class="assistant-court-card" (click)="selectRecommendedCourt(court)">
+              @if (court.imageUrls.length > 0) {
+              <img class="assistant-court-card__image" [src]="court.imageUrls[0]" alt="" appImageFallback />
+              }
+              <div class="assistant-court-card__body">
+                <div class="assistant-court-card__title-row">
+                  <h4 class="assistant-court-card__name">{{ court.name }}</h4>
+                  @if (court.distanceKm != null) {
+                  <small class="assistant-court-card__distance">{{ court.distanceKm.toFixed(1) }} km</small>
+                  }
+                </div>
+                @if (court.aiReason) {
+                <p class="assistant-court-card__reason">{{ court.aiReason }}</p>
+                }
+                <div class="assistant-court-card__footer">
+                  @if (hasReviewScore(court)) {
+                  <span class="assistant-court-card__rating">⭐ {{ reviewBadge(court) }}</span>
+                  }
+                  <span class="assistant-court-card__price">{{ court.rentalPrice | colombianCurrency }}</span>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+          }
         </div>
       </ion-content>
     </ng-template>
@@ -363,7 +391,7 @@
         </label>
         <div class="filter-group__input-wrapper">
           <ion-select [(ngModel)]="filterSportId" placeholder="Todos los deportes" interface="popover">
-            <ion-select-option [value]="undefined">Todos los deportes</ion-select-option>
+            <ion-select-option value="">Todos los deportes</ion-select-option>
             @for (sport of sports$ | async; track sport.id) {
               <ion-select-option [value]="sport.id">{{ sport.name }}</ion-select-option>
             }

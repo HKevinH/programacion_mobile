@@ -60,6 +60,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
   recommendationAnswer = "";
   recommendationProvider: "gemini" | "openrouter" | "none" | null = null;
   recommendedCourtIds = new Set<string>();
+  recommendedCourts: Court[] = [];
 
   isReviewModalOpen = false;
   loadingReviews = false;
@@ -521,12 +522,16 @@ export class PublicationsPage implements OnInit, OnDestroy {
   }
 
   private loadDiscoverCourts(): Observable<Court[]> {
+    const sportId = !this.filterSportId || this.filterSportId === 'undefined' || this.filterSportId === 'null'
+      ? undefined
+      : this.filterSportId;
+
     return this.courtDiscoverState.loadDiscoverCourts({
       limit: 20,
       radiusKm: this.filterRadiusKm,
       sort: "relevance",
       useAI: false,
-      sportId: this.filterSportId,
+      sportId: sportId,
       maxPrice: this.filterMaxPrice,
     });
   }
@@ -556,6 +561,7 @@ export class PublicationsPage implements OnInit, OnDestroy {
     this.isRecommendationLoading = false;
     this.recommendationAnswer = "";
     this.recommendationProvider = null;
+    this.recommendedCourts = [];
   }
 
   closeRecommendationAssistant(): void {
@@ -565,6 +571,14 @@ export class PublicationsPage implements OnInit, OnDestroy {
     this.recommendationAnswer = "";
     this.recommendationProvider = null;
     this.recommendedCourtIds.clear();
+    this.recommendedCourts = [];
+  }
+
+  selectRecommendedCourt(court: Court): void {
+    this.courtDiscoverState.setRecommendedCourts(this.recommendedCourts);
+    this.recommendedCourtIds = new Set(this.recommendedCourts.map(c => c.id));
+    this.selectedCourtId = court.id;
+    this.isRecommendationModalOpen = false;
   }
 
   askForRecommendations(): void {
@@ -595,10 +609,8 @@ export class PublicationsPage implements OnInit, OnDestroy {
         next: (result) => {
           this.recommendationAnswer = result.message;
           this.recommendationProvider = result.provider;
+          this.recommendedCourts = result.courts;
           this.recommendedCourtIds = new Set(result.courts.map((court) => court.id));
-          if (result.courts.length > 0) {
-            this.selectedCourtId = result.courts[0].id;
-          }
         },
         error: (error: unknown) => {
           this.recommendationProvider = null;

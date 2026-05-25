@@ -41,6 +41,10 @@ export class CourtDiscoverState {
 
   constructor(private readonly getDiscoverCourtsUseCase: GetDiscoverCourtsUseCase) {}
 
+  setRecommendedCourts(courts: Court[]): void {
+    this.patchState({ courts, personalizationApplied: false });
+  }
+
   loadDiscoverCourts(params?: {
     limit?: number;
     radiusKm?: number;

@@ -138,10 +138,12 @@ export class AskCourtRecommendationsUseCase {
       ? aiResult.message
       : this.buildFallbackMessage(courts);
 
+    const aiContributed = aiResult.suggestions.length > 0 || (aiResult.message !== null && aiResult.message.length > 0);
+
     return {
       message,
       courts,
-      provider: this.detectProvider(),
+      provider: aiContributed ? this.detectProvider() : "none",
     };
   }
 

@@ -218,6 +218,7 @@ export class MyReservationsPage implements OnInit, OnDestroy {
               }
               : item,
           );
+          this.applyFilter();
         },
         error: (error: unknown) => {
           this.reviewMessageByReservationId[reservation.id] =

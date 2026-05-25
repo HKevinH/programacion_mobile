@@ -56,6 +56,12 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
     const baseUrl = (this.config.baseUrl ?? "https://generativelanguage.googleapis.com").replace(/\/+$/, "");
     const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(this.config.model)}:generateContent?key=${encodeURIComponent(this.config.apiKey)}`;
 
+    this.logger.info("[GeminiCourtRecommendationService] calling API", {
+      model: this.config.model,
+      candidatesCount: input.candidates.length,
+      hasApiKey: this.config.apiKey.length > 0,
+    });
+
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -118,12 +124,27 @@ export class GeminiCourtRecommendationService implements CourtRecommendationAISe
       const json = (await response.json()) as GeminiGenerateContentResponse;
       const textContent = json.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!textContent) {
+        this.logger.warn("[GeminiCourtRecommendationService] empty text in response", {
+          candidatesCount: json.candidates?.length ?? 0,
+          partsCount: json.candidates?.[0]?.content?.parts?.length ?? 0,
+        });
         return { message: null, suggestions: [] };
       }
 
       const parsed = this.parseJson(textContent);
+      if (!parsed) {
+        this.logger.warn("[GeminiCourtRecommendationService] JSON parse failed", {
+          textPreview: textContent.slice(0, 200),
+        });
+        return { message: null, suggestions: [] };
+      }
+
       const suggestions = this.parseSuggestions(parsed);
       const message = typeof parsed?.message === "string" ? parsed.message.trim().slice(0, 400) : null;
+      this.logger.info("[GeminiCourtRecommendationService] success", {
+        suggestionsCount: suggestions.length,
+        hasMessage: message !== null,
+      });
       return { message, suggestions };
     } catch (error) {
       this.logger.warn("[GeminiCourtRecommendationService] failed", {
